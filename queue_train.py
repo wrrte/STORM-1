@@ -2,6 +2,8 @@
 import argparse
 from contextlib import contextmanager
 import fcntl
+import hashlib
+from itertools import islice
 import json
 import os
 from pathlib import Path
@@ -9,7 +11,6 @@ import re
 import shlex
 import signal
 import sqlite3
-import hashlib
 import shutil
 import socket
 import subprocess
@@ -25,7 +26,7 @@ SEED_DIR = ROOT / "config_files/game_seeds"
 PAIR_PREFIX = "JointTrainAgent.Retrieval."
 # Private runner exit code for a completed job recovered entirely from saved progress.
 NO_BRANCH_NEEDED = 20
-# New seeds encode the model in million-sized ranges. Legacy seeds keep their values.
+# Default ranges for automatic allocation. Explicit seeds can be used across models.
 SEED_RANGES = {name: ((i + 1) * 1000000, (i + 2) * 1000000 - 1)
                for i, name in enumerate(("A6000", "3090", "TITAN_RTX", "PRO6000_BLACKWELL",
                                           "4090", "5090", "RTX6000_ADA"))}
@@ -127,7 +128,7 @@ def detect_device(index):
 
 
 def read_seed_files(directory=SEED_DIR):
-    selections, owners = {}, {}
+    selections = {}
     for path in sorted(Path(directory).glob("type_*.json")):
         data = json.loads(path.read_text())
         model = gpu_type(data["gpu_type"])
@@ -137,8 +138,6 @@ def read_seed_files(directory=SEED_DIR):
             key = pair_key(entry["game"], entry["seed"])
             if key in selections:
                 raise ValueError(f"Duplicate game/seed {key}")
-            if owners.setdefault(entry["seed"], model) != model:
-                raise ValueError(f"Seed {entry['seed']} belongs to multiple GPU types")
             if type(entry.get("enabled", True)) is not bool:
                 raise ValueError(f"Invalid enabled flag in {path}")
             if not isinstance(entry.get("warmups", []), list):
@@ -157,6 +156,38 @@ def save_seed_files(selections, directory=SEED_DIR):
             dict(gpu_type=model, game_seeds=entries), ensure_ascii=False, indent=2) + "\n")
 
 
+def has_table(db, name):
+    return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
+
+
+def game_seed_owners(db):
+    """Read pair assignments without upgrading the queue in reporting tools."""
+    if has_table(db, "game_seeds"):
+        return {pair_key(game, seed): model for game, seed, model in
+                db.execute("SELECT game,seed,gpu_type FROM game_seeds")}
+
+    if not has_table(db, "jobs"):
+        return {}
+    observed = {}
+    for model, payload in db.execute("SELECT gpu_type,payload FROM jobs"):
+        job = json.loads(payload)
+        observed.setdefault(pair_key(job["game"], job["seed"]), set()).add(gpu_type(model))
+
+    legacy = {}
+    if has_table(db, "seeds"):
+        legacy = {seed: gpu_type(model) for seed, model in db.execute("SELECT seed,gpu_type FROM seeds")}
+    owners = {}
+    for pair, models in observed.items():
+        if len(models) == 1:
+            owners[pair] = next(iter(models))
+        else:
+            previous = legacy.get(int(pair.rsplit(":", 1)[1]))
+            if previous not in models:
+                raise ValueError(f"Cannot resolve GPU assignment for {pair}: {', '.join(sorted(models))}")
+            owners[pair] = previous
+    return owners
+
+
 class TrainingQueue:
     """SQLite transactions make claims, recovery and reprioritization atomic."""
     def __init__(self, directory=QUEUE_DIR, seed_directory=None):
@@ -166,7 +197,8 @@ class TrainingQueue:
         self.database = self.directory / "queue.sqlite3"
         with self.connect() as db:
             db.executescript("""
-                CREATE TABLE IF NOT EXISTS seeds(seed INTEGER PRIMARY KEY, gpu_type TEXT NOT NULL);
+                BEGIN IMMEDIATE;
+                CREATE TABLE IF NOT EXISTS seed_reservations(seed INTEGER PRIMARY KEY);
                 CREATE TABLE IF NOT EXISTS seed_ranges(gpu_type TEXT PRIMARY KEY, start INTEGER UNIQUE, end INTEGER);
                 CREATE TABLE IF NOT EXISTS jobs(
                     seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE NOT NULL,
@@ -177,6 +209,16 @@ class TrainingQueue:
                     seq INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT, event TEXT, details TEXT, time REAL);
                 CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY, value TEXT);
             """)
+            if not has_table(db, "game_seeds"):
+                owners = game_seed_owners(db)
+                db.execute("""CREATE TABLE game_seeds(
+                    game TEXT COLLATE NOCASE NOT NULL, seed INTEGER NOT NULL, gpu_type TEXT NOT NULL,
+                    PRIMARY KEY(game,seed))""")
+                for pair, model in owners.items():
+                    game, seed = pair.rsplit(":", 1)
+                    db.execute("INSERT INTO game_seeds VALUES(?,?,?)", (canonical_game(game), int(seed), model))
+                if has_table(db, "seeds"):
+                    db.execute("INSERT INTO seed_reservations SELECT seed FROM seeds")
 
     @contextmanager
     def connect(self):
@@ -199,27 +241,22 @@ class TrainingQueue:
                    (job_id, event, json.dumps(details), time.time()))
 
     @staticmethod
-    def check_seed(db, seed, model):
-        pair_key("Alien", seed)
-        for owner, (start, end) in SEED_RANGES.items():
-            if start <= seed <= end and owner != model:
-                raise ValueError(f"Seed {seed} is in the reserved {owner} range")
-        reserved = db.execute("SELECT gpu_type FROM seed_ranges WHERE start<=? AND end>=?", (seed, seed)).fetchone()
-        if reserved and reserved[0] != model:
-            raise ValueError(f"Seed {seed} is in the reserved {reserved[0]} range")
-        previous = db.execute("SELECT gpu_type FROM seeds WHERE seed=?", (seed,)).fetchone()
+    def check_seed(db, game, seed, model):
+        pair_key(game, seed)
+        game = canonical_game(game)
+        previous = db.execute("SELECT gpu_type FROM game_seeds WHERE game=? AND seed=?", (game, seed)).fetchone()
         if previous and previous[0] != model:
-            raise ValueError(f"Seed {seed} belongs to {previous[0]}, not {model}; choose another seed")
+            raise ValueError(f"{game}/{seed} is assigned to {previous[0]}; requested GPU is {model}")
 
     @staticmethod
-    def own_seed(db, seed, model):
-        TrainingQueue.check_seed(db, seed, model)
-        db.execute("INSERT OR IGNORE INTO seeds VALUES(?,?)", (seed, model))
+    def own_seed(db, game, seed, model):
+        TrainingQueue.check_seed(db, game, seed, model)
+        db.execute("INSERT OR IGNORE INTO game_seeds VALUES(?,?,?)", (canonical_game(game), seed, model))
 
     def register_selections(self, selections):
         with self.connect() as db:
             for entry in selections.values():
-                self.own_seed(db, entry["seed"], gpu_type(entry["gpu_type"]))
+                self.own_seed(db, entry["game"], entry["seed"], gpu_type(entry["gpu_type"]))
 
     def allocate_seeds(self, model, count, *, reserve=True):
         model = gpu_type(model)
@@ -233,19 +270,21 @@ class TrainingQueue:
                 start, end = row
             else:
                 start = max(8000000, db.execute("SELECT COALESCE(MAX(end),0)+1 FROM seed_ranges").fetchone()[0])
-                while db.execute("SELECT 1 FROM seeds WHERE seed BETWEEN ? AND ? AND gpu_type!=?",
-                                 (start, start + 999999, model)).fetchone():
-                    start += 1000000
                 end = start + 999999
-            last = db.execute("SELECT MAX(seed) FROM seeds WHERE seed BETWEEN ? AND ?", (start, end)).fetchone()[0]
+            last = db.execute("""SELECT MAX(seed) FROM (
+                SELECT seed FROM seed_reservations WHERE seed BETWEEN ? AND ?
+                UNION ALL SELECT seed FROM game_seeds WHERE gpu_type=? AND seed BETWEEN ? AND ?
+                )""", (start, end, model, start, end)).fetchone()[0]
             next_seed = start if last is None else last + 1
-            if next_seed + count - 1 > min(end, 2**32 - 1):
+            limit = min(end, 2**32 - 1)
+            occupied = {seed for (seed,) in db.execute(
+                "SELECT DISTINCT seed FROM game_seeds WHERE seed BETWEEN ? AND ?", (next_seed, limit))}
+            result = list(islice((seed for seed in range(next_seed, limit + 1) if seed not in occupied), count))
+            if len(result) != count:
                 raise ValueError(f"Seed range for {model} exhausted")
-            result = list(range(next_seed, next_seed + count))
             if reserve:
                 db.execute("INSERT OR IGNORE INTO seed_ranges VALUES(?,?,?)", (model, start, end))
-                for seed in result:
-                    self.own_seed(db, seed, model)
+                db.executemany("INSERT INTO seed_reservations VALUES(?)", ((seed,) for seed in result))
             return result
 
     def enqueue_jobs(self, specs, model=None, python=sys.executable, priority=0):
@@ -291,7 +330,7 @@ class TrainingQueue:
                 elif (self.directory.parent / 'results' / 'experiments' / experiment / 'manifest.json').exists():
                     raise ValueError(f'Experiment {experiment!r} already has a saved report; use a new --experiment name')
             for job, kind, fingerprint, experiment in prepared:
-                self.own_seed(db, job['seed'], kind)
+                self.own_seed(db, job['game'], job['seed'], kind)
                 sql = 'SELECT id FROM jobs WHERE fingerprint=?'
                 # Named cohorts remain one fixed set even after completion/failure.
                 # Use queue_train.py retry to resume a failed member.
@@ -599,9 +638,9 @@ def main(argv=None):
             queue.retry(args.job_id)
         elif args.action == "seeds":
             with queue.connect() as db:
-                for row in db.execute("SELECT seed,gpu_type FROM seeds ORDER BY seed"):
-                    if not args.gpu_type or row[1] == gpu_type(args.gpu_type):
-                        print(f"{row[0]} -> {row[1]}")
+                for game, seed, model in db.execute("SELECT game,seed,gpu_type FROM game_seeds ORDER BY game,seed"):
+                    if not args.gpu_type or model == gpu_type(args.gpu_type):
+                        print(f"{game}/{seed} -> {model}")
         else:
             recovered = queue.recover()
             if recovered:

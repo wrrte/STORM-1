@@ -17,7 +17,7 @@ import yaml
 from collect_warmup_scores import TARGET_STEP, inventory, read_json
 from enqueue_train import build_specs
 from prune_3090_warmups import ALLOCATION
-from queue_train import PAIR_PREFIX, ROOT, SEED_DIR, canonical_game, gpu_type, read_seed_files
+from queue_train import PAIR_PREFIX, ROOT, SEED_DIR, canonical_game, game_seed_owners, gpu_type, pair_key, read_seed_files
 from results.hash_target_common import effective_config, local_result, read_jobs, resolved_warmup, stage_config, stage_specs
 from select_shared_warmups import (
     FINAL_EVAL_STEP, SEED_COUNTS, Snapshot, WarmupAllocation, build_workbook, candidate_pools,
@@ -30,6 +30,7 @@ REFERENCE = ROOT / "results/converted_results.xlsx"
 TEMPLATE = ROOT / "results/shared_warmup_selection.xlsx"
 EVALUATION = dict(checkpoint_step=FINAL_EVAL_STEP, episodes=20, seed=0,
                   precision="bf16", sample_max_steps=102_000)
+TITAN = "TITAN_RTX"
 SWEEP_STATES = {
     "pending": "대기", "running": "실행 중", "completed": "완료", "failed": "실패",
     "held": "보류", "paused": "중지", "cancelled": "취소",
@@ -62,16 +63,21 @@ def required_seeds(path, model="3090"):
         workbook.close()
 
 
-def local_warmups(model, required, selections, *, root=ROOT):
+def warmup_identity(row):
+    return row["warmup_source"], row["game"], row["seed"], row["warmup_saved_step"]
+
+
+def local_warmups(model, required, selections, *, root=ROOT, archived_warmups=()):
     physical, _, _ = inventory(root)
     ownership = defaultdict(set)
-    for entry in selections.values():
-        ownership[entry["seed"]].add(entry["gpu_type"])
+    for pair, entry in selections.items():
+        ownership[pair].add(entry["gpu_type"])
     queue_dir = root / "training_queue"
-    database = (queue_dir / "queue.sqlite3").as_uri() + "?mode=ro"
-    with closing(sqlite3.connect(database, uri=True, timeout=10)) as db:
-        for seed, owner in db.execute("SELECT seed, gpu_type FROM seeds"):
-            ownership[seed].add(owner)
+    database = queue_dir / "queue.sqlite3"
+    if database.is_file():
+        with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True, timeout=10)) as db:
+            for pair, owner in game_seed_owners(db).items():
+                ownership[pair].add(owner)
     cache = queue_dir / "warmup_inventory.json"
     cached = {row["source"]: row for row in read_json(cache)["available"]} if cache.is_file() else {}
     snapshots = {}
@@ -79,12 +85,15 @@ def local_warmups(model, required, selections, *, root=ROOT):
         if row["game"] not in required:
             continue
         path = root / source
+        if path.resolve() != path:
+            continue
         origin = path / "queue_origin.json"
-        owners = set(ownership[row["seed"]])
-        if origin.is_file():
-            owners.add(gpu_type(read_json(origin)["gpu_type"]))
-        if owners == {model} and path.resolve() == path:
-            snapshots[source] = row
+        origin_owner = gpu_type(read_json(origin)["gpu_type"]) if origin.is_file() else None
+        owners = ownership[pair_key(row["game"], row["seed"])] | ({origin_owner} if origin_owner else set())
+        # A same-host archive can establish provenance for legacy snapshots.
+        archived = origin_owner in (None, model) and warmup_identity(row) in archived_warmups
+        if owners == {model} or archived:
+            snapshots[source] = {**row, "queue_owner_conflicts": sorted(owners - {model})}
 
     pairs = {(row["game"], row["seed"]) for row in snapshots.values()}
     specs = {(job["game"], job["seed"]): job for job in build_specs(
@@ -156,7 +165,9 @@ def sweep_scores(job, config, pairs, source, snapshot):
 def queue_scores(model, references, snapshots):
     baseline_jobs, sweeps, sweep_jobs = [], [], []
     activity = Counter()
-    for job in read_jobs(ROOT / "training_queue/queue.sqlite3").values():
+    database = ROOT / "training_queue/queue.sqlite3"
+    jobs = read_jobs(database).values() if database.is_file() else ()
+    for job in jobs:
         game = job["game"]
         if job["gpu_type"] != model or game not in references:
             continue
@@ -211,7 +222,7 @@ def add_seed_coverage(workbook, combinations, tolerance, model, selections, snap
                if entry["gpu_type"] == model and entry["game"] in combinations}
     json_paths = {(game, seed, checkpoint_path(path)) for (game, seed), entry in entries.items()
                   for path in entry.get("warmups", [])}
-    local_paths = {(row["game"], row["seed"], path) for path, row in snapshots.items()}
+    local_paths = {(row["game"], row["seed"], path): row for path, row in snapshots.items()}
     jobs_by_source = defaultdict(list)
     for job, pairs in sweep_jobs:
         source = job.get("warmup_source")
@@ -227,7 +238,7 @@ def add_seed_coverage(workbook, combinations, tolerance, model, selections, snap
             key = (snapshot.game, snapshot.seed, snapshot.path)
             best_scores[key] = max(best_scores.get(key, candidate.hns), candidate.hns)
 
-    seed_paths = json_paths | local_paths | jobs_by_source.keys()
+    seed_paths = json_paths | local_paths.keys() | jobs_by_source.keys()
     represented = {(game, seed) for game, seed, _ in seed_paths}
     seed_paths.update((game, seed, None) for game, seed in entries.keys() - represented)
     selected = {(game, seed, path): hns for game, combo in combinations.items() if combo.passes(tolerance)
@@ -244,13 +255,17 @@ def add_seed_coverage(workbook, combinations, tolerance, model, selections, snap
         branches = f"{sum(done for _, done, _ in jobs)}/{sum(total for _, _, total in jobs)}" if jobs else None
         local_status = None
         if path:
-            local_status = "재사용 가능" if key in local_paths else "호환성 미확인" if (ROOT / path).is_dir() else "없음"
+            if key in local_paths:
+                conflicts = local_paths[key]["queue_owner_conflicts"]
+                local_status = f"호환 · 큐 충돌 ({', '.join(conflicts)})" if conflicts else "재사용 가능"
+            else:
+                local_status = "호환성 미확인" if (ROOT / path).is_dir() else "없음"
         return (seed_status, path_status, status or "미등록", branches, local_status,
                 " · ".join(job["id"] for job, _, _ in jobs) or None,
                 path or ("경로 미확정" if jobs else None))
 
     common_headers = ("JSON 시드", "JSON 경로", "스윕 상태", "스윕 완료/전체", "로컬 warmup", "스윕 Job ID", "shared warmup 경로")
-    common_widths = (14, 14, 21, 18, 20, 39, 115)
+    common_widths = (14, 14, 21, 18, 27 if model == TITAN else 20, 39, 115)
     secured = make_sheet(workbook, "확보 조합", (
         "게임", "시드", "게임 조합 판정", "권장 시드 수", "조합 평균 HNS", "시드 HNS", *common_headers,
     ), (21, 14, 21, 15, 17, 15, *common_widths))
@@ -276,54 +291,76 @@ def add_seed_coverage(workbook, combinations, tolerance, model, selections, snap
 
     sources = workbook["기준"]
     sources.append(("JSON 등록", f"{SEED_DIR.relative_to(ROOT)}/type_{model}.json의 시드와 해당 경로를 각각 확인합니다."))
-    sources.append(("조합 외 시드", "충족 조합에 쓰인 경로를 제외한 로컬 재사용 가능 경로, JSON 항목, 스윕 큐 작업을 표시합니다."))
+    sources.append(("조합 외 시드", "충족 조합에 쓰인 경로를 제외한 로컬 호환 경로, JSON 항목, 스윕 큐 작업을 표시합니다."))
     sources.append(("스윕 상태", "로컬 SQLite의 해시·타겟 스윕 작업을 게임·시드·경로로 대조합니다. 경로 미확정 작업은 조합 외 시드에 표시합니다."))
     sources.append(("조합 시트 갱신", "두 시드 시트는 실행 시점의 판정을 사용합니다. 허용 오차를 바꿀 때는 --paper-tolerance로 다시 실행하세요."))
 
 
 def export(args):
-    required = required_seeds(args.allocation, args.gpu_type)
+    model = args.gpu_type
+    required = required_seeds(args.allocation, model)
     references = paper_references(args.reference)
     references = {game: references[game] for game in required}
     selections = read_seed_files()
-    snapshots = local_warmups(args.gpu_type, required, selections)
+    reports, _, old = read_reports(args.reports_dir, pattern=f"{model}/*/report.json", allow_empty=True)
+    archived_warmups = set()
+    if model == TITAN:
+        machine = socket.gethostname()
+        reports = [(path, report) for path, report in reports
+                   if report["gpu_type"] == model and report["machine"] == machine]
+        archived_warmups = {warmup_identity(row) for _, report in reports for row in report["warmups"]
+                            if row["gpu_type"] == model and row["machine"] == machine
+                            and row["warmup_target_step"] == TARGET_STEP}
+        old = [row for row in old if warmup_identity(row) in archived_warmups and row["machine"] == machine
+               and (not row.get("run_gpu") or gpu_type(row["run_gpu"]) == model)]
+    snapshots = local_warmups(model, required, selections, archived_warmups=archived_warmups)
     available_seeds = defaultdict(set)
     for row in snapshots.values():
         available_seeds[row["game"]].add(row["seed"])
     available = {game: len(seeds) for game, seeds in available_seeds.items()}
 
-    reports, _, old = read_reports(args.reports_dir, pattern=f"{args.gpu_type}/*/report.json", allow_empty=True)
     historical = [{**row, "warmup_source": source} for row in old
-                  if row["state"] == "finished" and row["gpu_type"] == args.gpu_type
+                  if row["state"] == "finished" and row["gpu_type"] == model
                   and (source := matched_source(row, snapshots))
                   and row["warmup_saved_step"] == snapshots[source]["warmup_saved_step"]]
-    baselines, sweeps, progress, activity, sweep_jobs = queue_scores(args.gpu_type, references, snapshots)
+    baselines, sweeps, progress, activity, sweep_jobs = queue_scores(model, references, snapshots)
     runs = historical + baselines + sweeps
     notes = owner_notes({Snapshot.from_row(row) for row in runs})
+    for snapshot in notes:
+        if conflicts := snapshots[snapshot.path]["queue_owner_conflicts"]:
+            notes[snapshot] = f"큐 소유권 충돌 · {', '.join(conflicts)}"
     pools = candidate_pools(runs, references, notes, args.strict_100k, all_methods=True)
-    allocation = WarmupAllocation(args.allocation, required, available, args.gpu_type, activity)
+    allocation = WarmupAllocation(args.allocation, required, available, model, activity)
     workbook = build_workbook(references, pools, reports, args, progress=progress, allocation=allocation)
-    allowed, combinations = read_warmup_combinations(workbook, gpu_type=args.gpu_type)
-    add_seed_coverage(workbook, combinations, allowed, args.gpu_type, selections, snapshots, sweep_jobs, pools)
+    allowed, combinations = read_warmup_combinations(workbook, gpu_type=model)
+    add_seed_coverage(workbook, combinations, allowed, model, selections, snapshots, sweep_jobs, pools)
+    sources = workbook["기준"]
+    if model == TITAN:
+        sources.append(("Titan 로컬 출처", "같은 호스트의 평가 아카이브와 경로·게임·시드·저장 스텝이 일치하는 로컬 체크포인트를 포함합니다."))
+        sources.append(("큐 소유권 충돌", "충돌 시드의 기존 평가는 성능 판정에 포함됩니다. 해당 시드는 현재 배정으로 Titan 큐에 등록할 수 없습니다."))
+    if not (ROOT / "training_queue/queue.sqlite3").is_file():
+        sources.append(("로컬 큐", "queue.sqlite3가 없어 평가 아카이브와 로컬 체크포인트를 사용했습니다."))
     save_workbook(workbook, args.output)
     passed = sum(combination.passes(allowed) for combination in combinations.values())
-    print(f"{args.gpu_type}: {passed}/{len(required)} games meet the seed and HNS criteria.")
+    print(f"{model}: {passed}/{len(required)} games meet the seed and HNS criteria.")
     print(f"{len(baselines)} local baseline evaluations, {len(sweeps)} local sweep stages, "
           f"{len(historical)} matching archived runs → {args.output}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--gpu-type", type=gpu_type, default="A6000")
+    parser.add_argument("--gpu-type", type=gpu_type, default="A6000", help="GPU model, e.g. A6000, 3090 or titan")
     parser.add_argument("--allocation", type=Path, default=ALLOCATION)
     parser.add_argument("--reference", type=Path, default=REFERENCE)
     latest = ROOT / "training_queue/warmup_scores_post_prune_v2"
-    parser.add_argument("--reports-dir", type=Path,
-                        default=latest if latest.is_dir() else ROOT / "training_queue/warmup_scores")
+    parser.add_argument("--reports-dir", type=Path)
     parser.add_argument("--paper-tolerance", type=tolerance, default=0.05)
     parser.add_argument("--strict-100k", action="store_true", help="Require a recorded 100k checkpoint for archived scores")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.reports_dir is None:
+        has_latest = any((latest / args.gpu_type).glob("*/report.json"))
+        args.reports_dir = latest if has_latest else ROOT / "training_queue/warmup_scores"
     args.output = args.output or ROOT / "results" / f"shared_warmup_selection_{args.gpu_type.lower()}_check.xlsx"
     if args.output.suffix.lower() != ".xlsx" or args.output.resolve() in {
             TEMPLATE.resolve(), args.reference.resolve(), args.allocation.resolve()}:

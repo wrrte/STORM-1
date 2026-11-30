@@ -179,7 +179,7 @@ def build_plan(args):
     for snap in sorted(entries):
         machines.setdefault(snap.gpu, {}).setdefault(snap.machine, {"keep": [], "delete": []})
     games, kept_models = {}, defaultdict(set)
-    owners = {entry["seed"]: entry["gpu_type"] for entry in read_seed_files(SEED_DIR).values()}
+    owners = {(entry["game"], entry["seed"]): entry["gpu_type"] for entry in read_seed_files(SEED_DIR).values()}
     for game, row in selections.items():
         kept, initial_mean, final_mean = choose_game(available[game], row, pools[game], args.warning_gpu_loss)
         before_gpu = sorted({snap.gpu for snap, *_ in row["group"]})
@@ -193,13 +193,13 @@ def build_plan(args):
                 continue
             c = kept[snap]
             item["keep"].append(entries[snap])
-            kept_models[snap.seed].add(snap.gpu)
+            kept_models[snap.game, snap.seed].add(snap.gpu)
             games[game]["keep"].append(dict(gpu_type=snap.gpu, machine=snap.machine, seed=snap.seed, source=snap.path,
                                               hns=c.hns if c else None, score_method=c.method if c else None,
                                               run_ids=c.run_ids if c else (), owner_note=notes[snap]))
-    conflicts = [dict(seed=seed, planned_gpu_types=sorted(models), existing_queue_owner=owners.get(seed))
-                 for seed, models in sorted(kept_models.items())
-                 if len(models) > 1 or (seed in owners and models != {owners[seed]})]
+    conflicts = [dict(game=pair[0], seed=pair[1], planned_gpu_types=sorted(models), existing_queue_owner=owners.get(pair))
+                 for pair, models in sorted(kept_models.items())
+                 if len(models) > 1 or (pair in owners and models != {owners[pair]})]
     plan = dict(kind=PLAN_KIND, version=1, created_at=timestamp(), round=args.round, target_step=TARGET_STEP,
                 controls=controls, warning_gpu_loss=args.warning_gpu_loss, other_gpu_loss=MAX_GPU_LOSS,
                 strict_100k=strict, machines=machines, games=games, seed_owner_conflicts=conflicts)
@@ -227,9 +227,9 @@ def main(argv=None):
     for model, machines in sorted(plan["machines"].items()):
         for machine, item in sorted(machines.items()):
             print(f"{model} @ {machine}  keep={len(item['keep'])}  delete={len(item['delete'])}")
-    print(f"{len(plan['games'])} games · {len(plan['seed_owner_conflicts'])} existing/planned seed ownership conflicts")
+    print(f"{len(plan['games'])} games · {len(plan['seed_owner_conflicts'])} existing/planned game/seed GPU conflicts")
     for conflict in plan["seed_owner_conflicts"]:
-        print(f"Owner conflict for seed {conflict['seed']}: existing={conflict['existing_queue_owner']}, "
+        print(f"GPU conflict for {conflict['game']}/{conflict['seed']}: existing={conflict['existing_queue_owner']}, "
               f"plan={','.join(conflict['planned_gpu_types'])}")
     print(f"Plan {plan['plan_id']} → {args.output}")
 

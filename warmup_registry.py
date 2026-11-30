@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 import zipfile
 
-from queue_train import ROOT, QUEUE_DIR, PAIR_PREFIX, SEED_RANGES, gpu_type, locked, write_atomic
+from queue_train import ROOT, QUEUE_DIR, PAIR_PREFIX, gpu_type, locked, pair_key, read_seed_files, write_atomic
 
 DEFAULT_CACHE = QUEUE_DIR / "shared_warmups"
 DEFAULT_MODELS = ["A6000", "3090", "TITAN_RTX"]
@@ -123,6 +123,7 @@ def aggregate(cache, round_id):
     publication_path = Path(cache) / "published" / f"{identifier(round_id)}.json"
     published = json.loads(publication_path.read_text()) if publication_path.exists() else {}
     games, owners, scans, excluded = {}, {}, [], []
+    assigned = {pair: entry["gpu_type"] for pair, entry in read_seed_files().items()}
     for path in sorted((round_dir(cache, round_id) / "machines").glob("*/*.json")):
         report = json.loads(path.read_text())
         model = gpu_type(report["gpu_type"])
@@ -139,23 +140,25 @@ def aggregate(cache, round_id):
             if set(models) != {model}:
                 raise ValueError(f"Report has inconsistent model ownership: {path}")
             for seed, sources in models[model].items():
-                from queue_train import pair_key
                 pair_key(game, int(seed))
-                owners.setdefault(seed, set()).add(model)
+                owners.setdefault((game, int(seed)), set()).add(model)
                 entry = games.setdefault(game, {}).setdefault(model, {}).setdefault(seed, dict(snapshots=[]))
                 entry["snapshots"].extend(dict(source, machine=report["machine"], scanned_at=report["scanned_at"])
                                           for source in sources)
-    conflicts = []
-    for seed, models in sorted(owners.items(), key=lambda pair: int(pair[0])):
-        reserved = next((kind for kind, (start, end) in SEED_RANGES.items() if start <= int(seed) <= end), None)
-        if len(models) > 1 or (reserved and models != {reserved}):
-            conflicts.append(dict(seed=int(seed), gpu_types=sorted(models), reserved_for=reserved))
-    conflicted = {str(item["seed"]) for item in conflicts}
+    conflicts, conflicted_models = [], {}
+    for (game, seed), models in sorted(owners.items()):
+        assigned_model = assigned.get(pair_key(game, seed))
+        if assigned_model is None and len(models) == 1:
+            continue
+        mismatches = models - {assigned_model}
+        if mismatches:
+            conflicts.append(dict(game=game, seed=seed, gpu_types=sorted(models), assigned_gpu_type=assigned_model))
+            conflicted_models[game, seed] = mismatches
     counts = {model: dict(valid_pairs=0, usable_pairs=0, snapshots=0) for model in manifest["gpu_types"]}
-    for models in games.values():
+    for game, models in games.items():
         for model, seeds in models.items():
             for seed, entry in seeds.items():
-                entry["seed_conflict"] = seed in conflicted
+                entry["seed_conflict"] = model in conflicted_models.get((game, int(seed)), ())
                 entry["compatible_requests"] = sorted({c["request"] for s in entry["snapshots"]
                                                         for c in s["checks"] if c["compatible"]})
                 entry["usable"] = bool(entry["compatible_requests"]) and not entry["seed_conflict"]
@@ -193,11 +196,12 @@ def render(report):
                 entry = seeds[seed]
                 reasons = {c["reason"] for s in entry["snapshots"] for c in s["checks"] if c["reason"]}
                 if entry["seed_conflict"]:
-                    reasons.add("seed belongs to multiple GPU types or another type's reserved range")
+                    reasons.add("game/seed appears on conflicting GPU models")
                 lines.append(f"  {seed}: {'; '.join(sorted(reasons))}")
     for conflict in report["seed_conflicts"]:
-        lines.append(f"SEED CONFLICT {conflict['seed']}: {', '.join(conflict['gpu_types'])}"
-                     + (f"; reserved for {conflict['reserved_for']}" if conflict["reserved_for"] else ""))
+        assigned = conflict["assigned_gpu_type"]
+        lines.append(f"SEED CONFLICT {conflict['game']}/{conflict['seed']}: {', '.join(conflict['gpu_types'])}"
+                     + (f"; assigned to {assigned}" if assigned else ""))
     for item in report["excluded"]:
         lines.append(f"EXCLUDED {item['machine']} {item['source']}: {item['reason']}")
     return "\n".join(lines)

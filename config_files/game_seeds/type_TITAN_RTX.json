@@ -1,0 +1,21 @@
+{
+  "gpu_type": "TITAN_RTX",
+  "game_seeds": [
+    {
+      "game": "Gopher",
+      "seed": 9997,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Gopher-9997_Shared/shared_warmup_50444"
+      ]
+    },
+    {
+      "game": "Gopher",
+      "seed": 9998,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Gopher-9998_Shared/shared_warmup_50694"
+      ]
+    }
+  ]
+}

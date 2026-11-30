@@ -96,8 +96,11 @@ def main(argv=None):
             not isinstance(pair, list) or len(pair) != 2 or not isinstance(pair[0], str) for pair in pairs):
             raise ValueError("No valid game/seed selections; supply --games and --seeds, or --game-seeds")
         with queue.connect() as db:
-            for _, seed in pairs:
-                queue.check_seed(db, seed, model)
+            for game, seed in pairs:
+                entry = selections.get(pair_key(game, seed))
+                if entry and entry["gpu_type"] != model:
+                    raise ValueError(f"{entry['game']}/{seed} is assigned to {entry['gpu_type']}; requested GPU is {model}")
+                queue.check_seed(db, game, seed, model)
         specs = build_specs(pairs, model, args.config, overrides, args.priority)
         if args.experiment:
             for spec in specs:

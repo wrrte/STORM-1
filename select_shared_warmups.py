@@ -21,7 +21,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
 from collect_warmup_scores import TARGET_STEP
-from queue_train import ROOT, SEED_RANGES, SEED_DIR, canonical_game, pair_key, read_seed_files
+from queue_train import ROOT, SEED_DIR, canonical_game, pair_key, read_seed_files
 from results.hash_target_common import experiment_name, local_result, read_jobs, stage_config, stage_specs
 from warmup_catalog import request_config
 
@@ -238,16 +238,16 @@ def collect_queue_baselines(jobs, references, *, root=ROOT):
 def owner_notes(snapshots):
     observed = defaultdict(set)
     for snapshot in snapshots:
-        observed[snapshot.seed].add(snapshot.gpu)
-    assigned = {entry["seed"]: entry["gpu_type"] for entry in read_seed_files(SEED_DIR).values()}
+        observed[pair_key(snapshot.game, snapshot.seed)].add(snapshot.gpu)
+    assigned = {pair: entry["gpu_type"] for pair, entry in read_seed_files(SEED_DIR).items()}
 
     def note(snapshot):
-        seed = snapshot.seed
-        owner = assigned.get(seed) or next((gpu for gpu, (lo, hi) in SEED_RANGES.items() if lo <= seed <= hi), None)
+        pair = pair_key(snapshot.game, snapshot.seed)
+        owner = assigned.get(pair)
         if owner and owner != snapshot.gpu:
-            return f"기존 큐 소유 GPU {owner}"
-        if len(observed[seed]) > 1:
-            return "여러 GPU에 존재 · " + ", ".join(sorted(observed[seed]))
+            return f"게임·시드 배정 GPU {owner}"
+        if not owner and len(observed[pair]) > 1:
+            return "여러 GPU에 존재 · " + ", ".join(sorted(observed[pair]))
         return ""
 
     return {snapshot: note(snapshot) for snapshot in snapshots}
@@ -697,7 +697,7 @@ def build_workbook(references, pools, reports, args, *, progress=None, allocatio
         sources.append(("반복 관측", "한 스냅샷의 같은 설정과 평가 조건의 반복은 중앙값을 사용합니다. 조합에서 동일 숫자 시드는 한 번만 셉니다."))
     sources.append(("평가 조건", "102,000 학습 스텝 · 평가 20회 · 100,000 평가 체크포인트. 스텝 미기록 legacy 포함: "
                     + ("아니요" if args.strict_100k else "예")))
-    sources.append(("GPU 소유권", "큐의 기존 소유권 또는 인벤토리의 중복 GPU를 표시합니다. 숫자 시드의 GPU 배정은 검토 후 확정할 수 있습니다."))
+    sources.append(("GPU 소유권", "같은 게임·시드의 GPU 배정과 여러 GPU에서 관측된 미배정 조합을 표시합니다."))
     sources.append(("논문 기준 파일", str(args.reference)))
     for report_path, report in reports:
         sources.append((report["gpu_type"], f"{report_path} · 스캔 {report.get('collected_at', '미기록')}"))

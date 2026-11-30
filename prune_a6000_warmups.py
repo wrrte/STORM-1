@@ -11,7 +11,7 @@ from check_shared_warmup_results import required_seeds, local_warmups
 from cleanup_warmups import protected, queue_guard, safe_source
 from collect_warmup_scores import read_json
 from prune_3090_warmups import ALLOCATION, read_comparison
-from queue_train import ROOT, canonical_game, gpu_type, locked, pair_key, read_seed_files
+from queue_train import ROOT, canonical_game, game_seed_owners, gpu_type, locked, pair_key, read_seed_files
 from results.hash_target_common import read_jobs
 from warmup_catalog import saved_identity, source_stamp, warmup_sources
 from warmup_registry import save
@@ -80,7 +80,7 @@ def disk_candidates(root, confirmed, keep, selections, owners):
         if game not in confirmed:
             continue
         origin = path / "queue_origin.json"
-        source_owners = set(owners.get(seed, ()))
+        source_owners = set(owners.get(pair_key(game, seed), ()))
         if origin.is_file():
             source_owners.add(gpu_type(read_json(origin)["gpu_type"]))
         if source_owners - {MODEL} or registered_pairs - {(game, seed)}:
@@ -147,10 +147,10 @@ def prune(comparison=COMPARISON, allocation=ALLOCATION, *, apply=False, root=ROO
 
         owners = {}
         with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True, timeout=10)) as db:
-            for seed, model in db.execute("SELECT seed,gpu_type FROM seeds"):
-                owners.setdefault(seed, set()).add(model)
-        for entry in selections.values():
-            owners.setdefault(entry["seed"], set()).add(entry["gpu_type"])
+            for pair, model in game_seed_owners(db).items():
+                owners.setdefault(pair, set()).add(model)
+        for pair, entry in selections.items():
+            owners.setdefault(pair, set()).add(entry["gpu_type"])
         candidates, issues, unknown = disk_candidates(root, confirmed, keep, selections, owners)
         jobs = [job for job in read_jobs(database).values() if job["status"] in ACTIVE | {"held", "paused"}]
         audit_path = queue / "cleanup" / f"a6000-combinations-{plan_id}.json"

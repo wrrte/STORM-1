@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 import zipfile
 
-from queue_train import (ROOT, QUEUE_DIR, SEED_DIR, PAIR_PREFIX, TrainingQueue,
+from queue_train import (ROOT, QUEUE_DIR, SEED_DIR, PAIR_PREFIX, TrainingQueue, game_seed_owners,
                          canonical_game, gpu_type, json_line, locked, pair_key, save_seed_files,
                          read_seed_files, write_atomic, override_args)
 
@@ -191,12 +191,11 @@ def discover(model, *, root=ROOT, queue_dir=QUEUE_DIR, seed_dir=SEED_DIR, refres
         cached = {item["source"]: item for item in previous.get("available", [])}
         candidates = warmup_sources(root)
         selections = read_seed_files(seed_dir)
-        # Seed ownership is shared across games, including pairs not selected yet.
-        owners = {entry["seed"]: entry["gpu_type"] for entry in selections.values()}
+        owners = {pair: entry["gpu_type"] for pair, entry in selections.items()}
         with queue.connect() as db:
-            for row in db.execute("SELECT seed,gpu_type FROM seeds"):
-                if owners.setdefault(row["seed"], row["gpu_type"]) != row["gpu_type"]:
-                    raise ValueError(f"Seed {row['seed']} ownership differs between selections and queue")
+            for pair, owner in game_seed_owners(db).items():
+                if owners.setdefault(pair, owner) != owner:
+                    raise ValueError(f"GPU assignment for {pair} differs between selections and queue")
         records, excluded = [], []
         for source in sorted(candidates):
             name, stamp = relative(source, root), source_stamp(source)
@@ -205,16 +204,21 @@ def discover(model, *, root=ROOT, queue_dir=QUEUE_DIR, seed_dir=SEED_DIR, refres
                 if refresh or not record or record.get("stamp") != json.loads(json.dumps(stamp)) or "config" not in record:
                     record = inspect_warmup(source, root=root, queue_dir=queue_dir)
                     record["stamp"] = stamp
+                pair = pair_key(record["game"], record["seed"])
                 origin = source / "queue_origin.json"
-                kind = json.loads(origin.read_text())["gpu_type"] if origin.exists() else owners.get(
-                    record["seed"], model)
-                record["gpu_type"] = gpu_type(kind)
-                if owners.get(record["seed"], record["gpu_type"]) != record["gpu_type"]:
-                    raise ValueError(f"Seed {record['seed']} belongs to {owners[record['seed']]}, "
-                                     f"not {record['gpu_type']}")
+                kind = owners.get(pair, model)
+                registered = selections.get(pair, {}).get("warmups", [])
+                if origin.exists():
+                    kind = gpu_type(json.loads(origin.read_text())["gpu_type"])
+                elif kind != model and not any((root / path).resolve() == source for path in registered):
+                    # An untagged, unregistered path has no provenance for a different GPU.
+                    continue
+                if owners.get(pair, kind) != kind:
+                    raise ValueError(f"{pair} is assigned to {owners[pair]}; warmup GPU is {kind}")
+                record["gpu_type"] = kind
                 if persist:
                     materialize(record)
-                owners[record["seed"]] = record["gpu_type"]
+                owners[pair] = kind
                 records.append(record)
             except (ValueError, KeyError, TypeError, OSError, RuntimeError, EOFError, zipfile.BadZipFile) as error:
                 excluded.append(dict(source=name, reason=f"{type(error).__name__}: {error}"))
@@ -224,7 +228,7 @@ def discover(model, *, root=ROOT, queue_dir=QUEUE_DIR, seed_dir=SEED_DIR, refres
             entry = selections.setdefault(key, dict(game=record["game"], seed=record["seed"],
                                                      gpu_type=record["gpu_type"], enabled=True, warmups=[]))
             if entry["gpu_type"] != record["gpu_type"]:
-                raise ValueError(f"Warmup GPU type conflicts with seed ownership: {record['source']}")
+                raise ValueError(f"Warmup GPU type conflicts with the assignment for {key}: {record['source']}")
             if record["source"] not in entry.setdefault("warmups", []):
                 entry["warmups"].append(record["source"])
             entry.pop("fresh", None)
@@ -232,7 +236,7 @@ def discover(model, *, root=ROOT, queue_dir=QUEUE_DIR, seed_dir=SEED_DIR, refres
             queue.register_selections(selections)
             save_seed_files(selections, seed_dir)
         report = dict(available=records, excluded=excluded,
-                      note="Legacy sources use the migrated seed type; original hardware is not inferred.")
+                      note="Untagged warmups use the supplied model or the GPU assigned to their registered path.")
         if persist:
             write_atomic(report_path, json.dumps(report, indent=2) + "\n")
     return report

@@ -200,14 +200,18 @@ python enqueue_train.py --gpu-type A6000 --game-seeds '[["Alien",6000],["Pong",6
 python queue_train.py seeds
 ```
 
-New A6000 seeds use `1000000–1999999`; RTX 3090 uses `2000000–2999999`,
-TITAN RTX `3000000–3999999`, PRO 6000 Blackwell `4000000–4999999`, RTX 4090
+GPU assignments apply to game/seed pairs. Different games can use the same
+explicit seed on different GPU models. A given game/seed pair has one assigned
+model. Existing queues upgrade automatically, retaining job assignments and
+previously allocated numbers.
+
+`--new-seeds` uses allocation ranges to produce previously unused numbers.
+A6000 uses `1000000–1999999`, RTX 3090 `2000000–2999999`, TITAN RTX
+`3000000–3999999`, PRO 6000 Blackwell `4000000–4999999`, RTX 4090
 `5000000–5999999`, RTX 5090 `6000000–6999999`, and RTX 6000 Ada
 `7000000–7999999`. Other models receive persisted nonoverlapping ranges.
-Legacy seeds retain their original values and explicit model mappings, so
-existing checkpoints remain reusable. A seed already registered to another
-model, or belonging to another model's reserved range, is rejected for every
-game. `--new-seeds --dry-run` previews numbers without reserving them.
+Explicit seeds can come from any range. `--new-seeds --dry-run` previews
+numbers without allocating them.
 
 Compatibility checks include model dimensions, replay/training-prefix settings,
 statistics EMA settings, warmup targets, dynamic warmup settings and the
@@ -231,7 +235,7 @@ Runtime data is stored under `training_queue/` (excluded from Git):
 
 | File | Purpose |
 | --- | --- |
-| `queue.sqlite3` | Authoritative pending/running/completed/failed jobs, priorities, seed ownership and execution events |
+| `queue.sqlite3` | Authoritative pending/running/completed/failed jobs, priorities, game/seed GPU assignments and execution events |
 | `warmup_inventory.json` | Inspected warmups, compatibility metadata and excluded-source reasons |
 | `leases/` | Process-held locks preventing duplicate claims/recovery |
 | `requests/` | Frozen collector configs |
@@ -343,9 +347,9 @@ No source-code commits are included in this push. Ordinary `git pull` of
 
 The display lists pending GPU models, each machine's scan time/publication
 status, usable seeds by game/model, incompatible settings, excluded files,
-and seed ownership conflicts across **all games**. A seed observed under two
-models, or inside another model's reserved range, is flagged and excluded from
-the usable count. Conflicting historical seeds are never silently renamed.
+and GPU conflicts for game/seed pairs. When the same pair appears on multiple
+models, an explicit game/seed registration determines which model can reuse it.
+Without a registration, the conflicting pair is flagged on each observed model.
 Collection completion means at least one scan for each of the three models;
 Git completion additionally requires every locally displayed scan to have
 been published. These indicators do not hide incompatibilities or conflicts.
@@ -392,7 +396,7 @@ published an inspection.
 profile. It selects snapshots missing statistics required by that profile,
 and published snapshots with recognized checkpoint/replay corruption. Other
 warmup targets (such as 30k/70k when requesting 50k), other configuration
-variants, and seed ownership conflicts alone are retained. Unknown inspection
+variants, and game/seed GPU conflicts alone are retained. Unknown inspection
 errors and directories without publication metadata are retained as well.
 
 Snapshot counts and game/seed counts differ: the RTX 3090 inventory had 264
