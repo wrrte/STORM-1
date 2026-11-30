@@ -74,7 +74,7 @@ def read_allocation(path):
     return keep, fresh, hashlib.sha256(data).hexdigest()
 
 
-def read_comparison(path, required):
+def read_comparison(path, required, *, model=MODEL):
     from openpyxl import load_workbook
     from select_shared_warmups import read_warmup_combinations
 
@@ -83,7 +83,7 @@ def read_comparison(path, required):
         report_mtime = os.fstat(stream.fileno()).st_mtime_ns
     workbook = load_workbook(BytesIO(data), read_only=True, data_only=True)
     try:
-        tolerance, combinations = read_warmup_combinations(workbook)
+        tolerance, combinations = read_warmup_combinations(workbook, gpu_type=model)
     finally:
         workbook.close()
     if {game: combo.required for game, combo in combinations.items()} != required:
@@ -98,7 +98,7 @@ def read_comparison(path, required):
                 raise ValueError(f"Repeated checkpoint in confirmed combinations: {source}")
             keep[source] = pair_key(game, seed)
     if not keep:
-        raise ValueError("The comparison has no confirmed RTX 3090 warmup combinations")
+        raise ValueError(f"The comparison has no confirmed {model} warmup combinations")
     return keep, unconfirmed, hashlib.sha256(data).hexdigest(), report_mtime
 
 

@@ -10,12 +10,6 @@
       ]
     },
     {
-      "game": "Krull",
-      "seed": 7010,
-      "enabled": true,
-      "warmups": []
-    },
-    {
       "game": "UpNDown",
       "seed": 6030,
       "enabled": true,
@@ -50,26 +44,11 @@
       "warmups": []
     },
     {
-      "game": "Krull",
-      "seed": 6000,
-      "enabled": true,
-      "warmups": []
-    },
-    {
       "game": "Freeway",
       "seed": 6000,
       "enabled": true,
       "warmups": [
-        "ckpt/Freeway-6000_Both/shared_warmup_50000",
-        "ckpt/Freeway-6000_Shared/shared_warmup_51200"
-      ]
-    },
-    {
-      "game": "Qbert",
-      "seed": 6010,
-      "enabled": true,
-      "warmups": [
-        "ckpt/Qbert-seed6010-queue-36392963f9a341929bb4f7b7b66839bb_collector_Shared/shared_warmup_50406"
+        "ckpt/Freeway-6000_Both/shared_warmup_50000"
       ]
     },
     {
@@ -89,32 +68,12 @@
       ]
     },
     {
-      "game": "Krull",
-      "seed": 6020,
-      "enabled": true,
-      "warmups": []
-    },
-    {
-      "game": "MsPacman",
-      "seed": 6000,
-      "enabled": true,
-      "warmups": [
-        "ckpt/MsPacman-6000_Both/shared_warmup_50000"
-      ]
-    },
-    {
       "game": "BattleZone",
       "seed": 6020,
       "enabled": true,
       "warmups": [
         "ckpt/BattleZone-6020_Shared/shared_warmup_50450"
       ]
-    },
-    {
-      "game": "Freeway",
-      "seed": 6020,
-      "enabled": true,
-      "warmups": []
     },
     {
       "game": "Krull",
@@ -137,8 +96,7 @@
       "seed": 6010,
       "enabled": true,
       "warmups": [
-        "ckpt/Boxing-6010_Shared/shared_warmup_51575",
-        "ckpt/Boxing-myserver-6010_Both/shared_warmup_50000"
+        "ckpt/Boxing-6010_Shared/shared_warmup_51575"
       ]
     },
     {
@@ -225,30 +183,6 @@
       "enabled": true,
       "warmups": [
         "ckpt/BattleZone-seed1000007-queue-13971c7d076f41e2ab71682abe3b1023_collector_Shared/shared_warmup_50370"
-      ]
-    },
-    {
-      "game": "UpNDown",
-      "seed": 1000020,
-      "enabled": true,
-      "warmups": [
-        "ckpt/UpNDown-seed1000020-queue-3d2ca7fb81b94642aa59ff594e4e7289_collector_Shared/shared_warmup_50472"
-      ]
-    },
-    {
-      "game": "UpNDown",
-      "seed": 1000021,
-      "enabled": true,
-      "warmups": [
-        "ckpt/UpNDown-seed1000021-queue-c4abb5839e994072a1afff4da923b102_collector_Shared/shared_warmup_50406"
-      ]
-    },
-    {
-      "game": "UpNDown",
-      "seed": 1000022,
-      "enabled": true,
-      "warmups": [
-        "ckpt/UpNDown-seed1000022-queue-9a5ef7b5117a418abc5e27c53c77c99d_collector_Shared/shared_warmup_50281"
       ]
     },
     {
@@ -471,14 +405,6 @@
       "enabled": true,
       "warmups": [
         "ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649"
-      ]
-    },
-    {
-      "game": "UpNDown",
-      "seed": 1000036,
-      "enabled": true,
-      "warmups": [
-        "ckpt/UpNDown-seed1000036-queue-ed5f1bc0b85240309ad27f6e1a3b9ce5_collector_Shared/shared_warmup_50707"
       ]
     },
     {

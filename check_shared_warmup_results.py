@@ -62,22 +62,23 @@ def required_seeds(path, model="3090"):
         workbook.close()
 
 
-def local_warmups(model, required, selections):
-    physical, _, _ = inventory(ROOT)
+def local_warmups(model, required, selections, *, root=ROOT):
+    physical, _, _ = inventory(root)
     ownership = defaultdict(set)
     for entry in selections.values():
         ownership[entry["seed"]].add(entry["gpu_type"])
-    database = (ROOT / "training_queue/queue.sqlite3").as_uri() + "?mode=ro"
+    queue_dir = root / "training_queue"
+    database = (queue_dir / "queue.sqlite3").as_uri() + "?mode=ro"
     with closing(sqlite3.connect(database, uri=True, timeout=10)) as db:
         for seed, owner in db.execute("SELECT seed, gpu_type FROM seeds"):
             ownership[seed].add(owner)
-    cache = ROOT / "training_queue/warmup_inventory.json"
+    cache = queue_dir / "warmup_inventory.json"
     cached = {row["source"]: row for row in read_json(cache)["available"]} if cache.is_file() else {}
     snapshots = {}
     for source, row in physical.items():
         if row["game"] not in required:
             continue
-        path = ROOT / source
+        path = root / source
         origin = path / "queue_origin.json"
         owners = set(ownership[row["seed"]])
         if origin.is_file():
@@ -87,17 +88,17 @@ def local_warmups(model, required, selections):
 
     pairs = {(row["game"], row["seed"]) for row in snapshots.values()}
     specs = {(job["game"], job["seed"]): job for job in build_specs(
-        sorted(pairs), model, ROOT / "config_files/STORM.yaml",
+        sorted(pairs), model, root / "config_files/STORM.yaml",
         {PAIR_PREFIX + "warmup_offset_pairs": [[TARGET_STEP, -2]],
          PAIR_PREFIX + "hash_target_pairs": [], PAIR_PREFIX + "enable": ["retrieval"]}, 0)}
     reusable = {}
     for source, row in snapshots.items():
-        path = ROOT / source
+        path = root / source
         try:
             stamp = [list(item) for item in source_stamp(path)]
             record = cached.get(source)
             if not record or record.get("stamp") != stamp:
-                record = inspect_warmup(path)
+                record = inspect_warmup(path, root=root, queue_dir=queue_dir)
             reason = compatibility({**record, "gpu_type": model}, specs[row["game"], row["seed"]])
             if reason:
                 raise ValueError(reason)

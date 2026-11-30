@@ -98,12 +98,14 @@ def queue_guard(root):
 
 def protected(root, source, record, jobs):
     path = root / source
-    references = {path.resolve(), imported_path(path, root / 'training_queue').resolve()}
+    references = {path.resolve(), path.parent.resolve(), imported_path(path, root / 'training_queue').resolve()}
     for job in jobs:
         paths = [job.get('warmup_source'), job.get('resume_warmup')]
-        for command in job.get('plan', {}).values():
-            paths.extend(command[i + 1] for i, flag in enumerate(command[:-1])
-                         if flag in ('--resume_from', '--resume_warmup'))
+        for command in (job.get('plan') or {}).values():
+            for index, token in enumerate(command):
+                flag, separator, value = token.partition('=')
+                if flag in ('--resume_from', '--resume_warmup') and (separator or index + 1 < len(command)):
+                    paths.append(value if separator else command[index + 1])
         if any((root / value).resolve() in references for value in paths if value):
             return f"pinned by queued/retryable job {job['id']}"
         if record and (job.get('game'), job.get('seed')) == (record['game'], record['seed']):
@@ -122,9 +124,10 @@ def remove_references(root, deleted, *, seed_file=None):
         changed = False
         for entry in data['game_seeds']:
             old = entry.get('warmups', [])
-            entry['warmups'] = [name for name in old if name not in deleted and
-                               str((root / name).resolve()) not in absolute]
-            changed |= old != entry['warmups']
+            remaining = [name for name in old if name not in deleted and str((root / name).resolve()) not in absolute]
+            if old != remaining:
+                entry['warmups'] = remaining
+                changed = True
         if changed:
             save(path, data)
     path = root / 'training_queue/warmup_inventory.json'
