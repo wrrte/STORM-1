@@ -30,7 +30,8 @@ from hash_target_common import (
     build_manifest, command_arg, config_mismatch, effective_config, expected_rows, get, load_manifest,
     now, number, read_csv_rows, read_jobs, report_lock, same_path, stage_config,
     report_paths, list_experiments, plan_proves_source, check_source, evaluation_fields, local_result,
-    assigned_manifest, merge_manifests, report_gpu_assignments, select_branch_rows, validate_row,
+    assigned_manifest, baseline_only, bind_baseline_warmups, merge_manifests, report_gpu_assignments,
+    select_branch_rows, validate_row,
 )
 
 
@@ -42,6 +43,8 @@ DEFAULT_EXPERIMENTS = [
     'hash-grid-anchor-rehash-3090-roadrunner-retrieval-only-20261127',
     'a6000-20261126-grid',
     'a6000-20261130-qualified-grid-additions',
+    'titan-20261130-baseline',
+    'titan-20261130-gopher-grid',
 ]
 DEFAULT_REPORT = 'hash-grid-anchor-rehash-combined'
 
@@ -96,10 +99,13 @@ def classify_run(run, job, stage, manifest, root, live=None):
 
 
 def fetch_results(manifest, live_jobs, root, workers=8, project='choemj-kaist/STORM', api=None):
+    lookup = {stage['local_name']: (job, stage) for job, stage, _ in expected_rows(manifest)
+              if job['warmup_source'] is not None}
+    if not lookup:
+        return {}, {}
     if api is None:
         import wandb
         api = wandb.Api(timeout=20)
-    lookup = {stage['local_name']: (job, stage) for job, stage, _ in expected_rows(manifest)}
     names = sorted(lookup)
     runs, seen = [], set()
     # Server-side scope filter avoids downloading the historical project.
@@ -147,6 +153,10 @@ def collect_rows(manifest, live_jobs, root, cached=None, remote=None, remote_iss
         key = job['id'], stage['key']
         live = live_jobs.get(job['id'])
         row = dict(expected, State=base_state(job, stage, live), **{'Attempt Count': 0, 'Notes': ''})
+        if job['warmup_source'] is None:
+            row['Notes'] = 'Awaiting the shared warmup selected by the queue'
+            output.append(row)
+            continue
         notes = list((remote_issues or {}).get(key, []))
         candidates = list((remote or {}).get(key, []))
         previous = (cached or {}).get(key)
@@ -192,10 +202,15 @@ def collect_rows(manifest, live_jobs, root, cached=None, remote=None, remote_iss
     return output
 
 
+def reportable(job):
+    conf = effective_config(job)
+    return bool(get(conf, PREFIX + 'hash_target_pairs')) or baseline_only(job, conf)
+
+
 def check_frozen_scope(manifest, live, experiments):
     frozen = {job['id'] for job in manifest['jobs']}
     if any(identity not in frozen and job.get('experiment_id') in experiments
-           and get(effective_config(job), PREFIX + 'hash_target_pairs') for identity, job in live.items()):
+           and reportable(job) for identity, job in live.items()):
         raise ValueError('New jobs reused a frozen experiment name. Use a different --experiment name.')
 
 
@@ -226,7 +241,7 @@ def combined_manifest(experiments, experiment, previous, sources, live, root):
     scopes = [previous] if keep_previous else []
     captured = set(previous_names) if keep_previous else set()
     live_names = {job.get('experiment_id') for job in live.values()
-                  if get(effective_config(job), PREFIX + 'hash_target_pairs')}
+                  if job.get('experiment_id') in experiments and reportable(job)}
     for name in experiments:
         if name in captured:
             continue
@@ -271,6 +286,7 @@ def main(workers=8, output_path=None, offline=False, *, manifest_path=None,
             manifest = build_manifest(live, root, gpu_type=pool, job_ids=job_ids, experiment=experiment)
         if experiments or (previous and experiment):
             check_frozen_scope(manifest, live, experiments or [experiment])
+        manifest = bind_baseline_warmups(manifest, live, root, sources.values())
         if previous and previous is not manifest:
             cached = {}
             inherit_cache(cached, read_cache(output, previous), manifest)

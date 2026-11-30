@@ -70,6 +70,52 @@ class ReportTests(unittest.TestCase):
         job=next(j for j in self.manifest['jobs'] if j['id']==identity)
         return job,next(s for s in job['stages'] if s['key']==key)
 
+    def test_baseline_only_binds_collected_warmup_in_named_and_combined_reports(self):
+        baseline = self.add_job('baseline-only', 'ChopperCommand', 'TITAN_RTX', 3000000)
+        baseline.update(experiment_id='titan-baseline', overrides={**baseline['overrides'],
+                        PREFIX+'enable':['baseline'], PREFIX+'hash_target_pairs':[]})
+        pending = {**baseline, 'warmup_source':None, 'resume_warmup':None}
+        sweep = dict(self.jobs['j0'], experiment_id='existing-grid')
+        with sqlite3.connect(self.database) as db:
+            db.executemany('UPDATE jobs SET payload=? WHERE id=?',
+                           [(json.dumps(job), job['id']) for job in (pending, sweep)])
+
+        def refresh(name, experiments=None):
+            manifest, csv_path, excel = report_paths(name, results_dir=self.root/'results')
+            collector.main(offline=True, root=self.root, experiment=name, experiments=experiments, excel_path=excel)
+            frozen = load_manifest(manifest)
+            return frozen, read_csv_rows(csv_path,frozen), excel
+
+        frozen, rows, _ = refresh('titan-baseline')
+        self.assertEqual(frozen['pairs'], [])
+        self.assertEqual(rows['baseline-only','baseline']['State'], 'pending')
+        self.assertEqual(rows['baseline-only','baseline']['Actual Warmup Step'], '')
+        combined, _, _ = refresh('combined', ['titan-baseline','existing-grid'])
+        self.assertEqual(combined['pairs'], GRID)
+        _, _, _ = refresh('remote-copy', ['titan-baseline','existing-grid'])
+
+        self.manifest = build_manifest({'baseline-only':baseline},self.root,gpu_type=None,experiment='titan-baseline')
+        _, _, local_directory = self.write_local('baseline-only','baseline',score=1900)
+        with sqlite3.connect(self.database) as db:
+            db.execute("UPDATE jobs SET status='completed',payload=? WHERE id=?", (json.dumps(baseline),baseline['id']))
+        for name, experiments in [('titan-baseline', None), ('combined', ['titan-baseline','existing-grid'])]:
+            with self.subTest(experiment=name):
+                _, rows, excel = refresh(name, experiments)
+                row = rows['baseline-only','baseline']
+                self.assertEqual((row['State'],float(row['Eval Return']),row['Actual Warmup Step']),
+                                 ('completed',1900, '50100'))
+                with excel.open('rb') as file:
+                    workbook = load_workbook(file,read_only=True,data_only=True)
+                    details = list(workbook['실행 상세'].iter_rows(min_row=7,values_only=True))
+                    self.assertTrue(any(r[0] == 'ChopperCommand' and r[7] == 1900 for r in details))
+                    workbook.close()
+        with sqlite3.connect(self.database) as db:
+            db.execute('DELETE FROM jobs WHERE id=?', (baseline['id'],))
+        (local_directory/'final_evaluation.json').unlink()
+        _, rows, _ = refresh('remote-copy', ['titan-baseline','existing-grid'])
+        self.assertEqual(rows['baseline-only','baseline']['Eval Return'], '1900.0')
+        self.assertEqual(rows['baseline-only','baseline']['Source'], 'cached:local')
+
     def write_local(self,identity='j0',key='retrieval_h9_t4',score=1000,marker=True):
         job,stage=self.job_stage(identity,key)
         directory=self.root/'runs'/stage['local_name']

@@ -16,6 +16,101 @@
       "warmups": [
         "ckpt/Gopher-9998_Shared/shared_warmup_50694"
       ]
+    },
+    {
+      "game": "ChopperCommand",
+      "seed": 3000000,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "ChopperCommand",
+      "seed": 3000001,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "KungFuMaster",
+      "seed": 3000004,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "KungFuMaster",
+      "seed": 3000005,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "KungFuMaster",
+      "seed": 3000006,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "KungFuMaster",
+      "seed": 3000007,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Gopher",
+      "seed": 9993,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Gopher-9993_Shared/shared_warmup_50716"
+      ]
+    },
+    {
+      "game": "Gopher",
+      "seed": 9994,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Gopher-9994_Shared/shared_warmup_50297"
+      ]
+    },
+    {
+      "game": "Gopher",
+      "seed": 12000,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Gopher-score-search-20261110T011417Z-9ec157-seed12000-try2_WarmupSweep/shared_warmup_30618",
+        "ckpt/Gopher-score-search-20261110T011417Z-9ec157-seed12000-try2_WarmupSweep/shared_warmup_70359"
+      ]
+    },
+    {
+      "game": "Gopher",
+      "seed": 12001,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Gopher-score-search-20261110T011417Z-9ec157-seed12001-try1_WarmupSweep/shared_warmup_31541",
+        "ckpt/Gopher-score-search-20261110T011417Z-9ec157-seed12001-try1_WarmupSweep/shared_warmup_71093"
+      ]
+    },
+    {
+      "game": "Gopher",
+      "seed": 12002,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Gopher-score-search-20261110T011417Z-9ec157-seed12002-try1_WarmupSweep/shared_warmup_31719",
+        "ckpt/Gopher-score-search-20261110T011417Z-9ec157-seed12002-try1_WarmupSweep/shared_warmup_71364"
+      ]
+    },
+    {
+      "game": "Jamesbond",
+      "seed": 9999,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Jamesbond-9999_Both/shared_warmup_50000"
+      ]
+    },
+    {
+      "game": "Pong",
+      "seed": 9999,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Pong-9999_Shared/shared_warmup_50935"
+      ]
     }
   ]
 }

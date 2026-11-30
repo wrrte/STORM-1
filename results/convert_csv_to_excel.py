@@ -188,7 +188,10 @@ def aggregate(manifest, csv_rows):
         expected = {identity for identity in jobs if (identity, setting) in records}
         expected_counts[setting] = len(expected)
         completed[setting] = frozenset(identity for identity in expected if records[identity, setting]['Eval Return'] is not None)
-    overall, interim = select_cohorts({setting: completed[setting] for setting in retrieval_settings}, jobs)
+    if retrieval_settings:
+        overall, interim = select_cohorts({setting: completed[setting] for setting in retrieval_settings}, jobs)
+    else:
+        overall = interim = completed.get('Baseline', frozenset()), ()
     comparison = comparison_statistics(jobs, games, settings, records, overall)
     included = {(record['Job ID'], record['Stage']) for (identity, setting), record in records.items()
                 if identity in comparison['common'] and setting in comparison['scored']}
@@ -267,6 +270,8 @@ def parameters(setting,manifest):
 
 
 def comparison_status(data, comparison):
+    if not data['retrieval_settings']:
+        return f'Baseline 최종 평가 {data["counts"].get("Baseline", 0)}/{len(data["jobs"])}개 완료'
     settings = len(comparison['selected'])
     games = sum(bool(jobs) for jobs in comparison['common_by_game'].values())
     if not settings:
@@ -393,7 +398,7 @@ def build_workbook(manifest,data,manifest_path):
         ws[address].comment = Comment(text,'STORM')
     end = 4+len(settings)
     table(ws,'Overview',4,end,len(labels))
-    last = add_heatmaps(ws,end+3,manifest,data)
+    last = add_heatmaps(ws,end+3,manifest,data) if manifest['pairs'] else end
     widths(ws,[8,18,12,11,16,16,16,16,19,*([22]*len(games))])
     ws.freeze_panes = 'F5'
     ws.print_title_rows = '1:4'
@@ -466,7 +471,7 @@ def build_workbook(manifest,data,manifest_path):
         line(ws,rr,[record['Game'],record['GPU Type'],int(record['Seed']),record['Setting'],record['Hash Bits'],record['Retrieval Target'],
                     STATE_LABELS[record['State']],score,hns(record['Game'],score) if score is not None else None,
                     number(record.get('Eval Checkpoint Step')),record.get('Eval Precision'),number(record.get('Eval Episodes')),
-                    int(record['Actual Warmup Step']),record['Warmup ID'],included,record.get('Notes'),
+                    number(record['Actual Warmup Step']),record['Warmup ID'],included,record.get('Notes'),
                     record.get('Run ID'),record['Job ID'],record['Stage'],record['Local Run Name'],record['Warmup Directory'],record.get('Source'),record.get('Updated At')],
              control=record['Setting']=='Baseline')
         formats(ws,rr,{8:'#,##0.00',9:'0.0000'})

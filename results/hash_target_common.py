@@ -277,7 +277,7 @@ def local_result(root, job, stage, live, manifest, *, expected_config=None):
 
 
 def resolved_warmup(job, root):
-    """Use the queue's own compatibility rules without discovery, writes, or GPU work."""
+    """Use the queue's own compatibility rules without GPU work or disk writes."""
     source, resume = job.get('warmup_source'), job.get('resume_warmup')
     if not source or not resume:
         import sys
@@ -300,32 +300,88 @@ def resolved_warmup(job, root):
     return str((root / source).resolve()), str(path.resolve()), metadata['step']
 
 
+def baseline_only(job, conf):
+    return (get(conf, PREFIX + 'enable') in (False, 'baseline', ['baseline'])
+            and not get(conf, PREFIX + 'hash_target_pairs')
+            and not get(conf, PREFIX + 'warmup_offset_pairs')
+            and not job.get('baseline_evaluation_checkpoint'))
+
+
+def warmup_fields(job, live, root, resolver):
+    source, resume, step = resolver(live, root)
+    identity = (job['game'], job['gpu_type'], job['seed'])
+    plan_sources = {}
+    for stage, command in live.get('plan', {}).items():
+        saved = command_arg(command, '--resume_from')
+        if not (same_path(saved, resume) or same_path(saved, source)):
+            raise ValueError(f'Queue plan uses a different warmup: {job["id"]}/{stage}')
+        plan_sources[stage] = saved
+    return dict(warmup_source=source, resume_warmup=resume, warmup_step=step,
+                warmup_id=digest([*identity, source])[:20], plan_sources=plan_sources)
+
+
+def bind_baseline_warmups(manifest, live_jobs, root, sources=()):
+    """Bind newly collected warmups without changing the frozen job scope."""
+    published = {job['id']: (job, source['root']) for source in sources for job in source['jobs']
+                 if job['warmup_source'] is not None}
+    jobs = []
+    changed = False
+    for job in manifest['jobs']:
+        if job['warmup_source'] is not None:
+            jobs.append(job)
+            continue
+        live = live_jobs.get(job['id'])
+        if live and live.get('warmup_source') and live.get('resume_warmup'):
+            if any(job[key] != live[key] for key in ('game', 'gpu_type', 'seed', 'name')) or job['config'] != effective_config(live):
+                raise ValueError(f'Queue job changed since capture: {job["id"]}')
+            job = {**job, **warmup_fields(job, live, root, resolved_warmup)}
+            changed = True
+        elif job['id'] in published:
+            bound, source_root = published[job['id']]
+            if any(job[key] != bound[key] for key in ('game', 'gpu_type', 'seed', 'name', 'config', 'stages')):
+                raise ValueError(f'Source manifest changed the frozen job: {job["id"]}')
+            job = {**job, **{key: bound[key] for key in ('warmup_source', 'resume_warmup', 'warmup_step', 'warmup_id', 'plan_sources')},
+                   'source_root': bound.get('source_root', source_root)}
+            changed = True
+        jobs.append(job)
+    if not changed:
+        return manifest
+    updated = freeze_manifest(manifest['root'], manifest['pairs'], manifest['evaluation'], jobs,
+                              manifest.get('experiment_name'))
+    if 'experiment_names' in manifest:
+        updated['experiment_names'] = manifest['experiment_names']
+    return updated
+
+
 def build_manifest(jobs, root, gpu_type='3090', job_ids=None, resolver=resolved_warmup,experiment=None):
     root = Path(root).resolve()
-    selected = [job for identity, job in jobs.items()
-                if (not gpu_type or job['gpu_type'] == gpu_type) and (not job_ids or identity in job_ids)
-                and (experiment is None or job.get('experiment_id')==experiment_name(experiment))
-                and get(effective_config(job), PREFIX + 'hash_target_pairs')]
-    if job_ids and set(job_ids) - {job['id'] for job in selected}:
-        raise ValueError('Some requested Job IDs are missing, in another GPU pool, or not hash/target sweeps')
+    selected = []
+    for identity, job in jobs.items():
+        if (gpu_type and job['gpu_type'] != gpu_type or job_ids and identity not in job_ids
+                or experiment is not None and job.get('experiment_id') != experiment_name(experiment)):
+            continue
+        config = effective_config(job)
+        if get(config, PREFIX + 'hash_target_pairs') or (experiment is not None or job_ids) and baseline_only(job, config):
+            selected.append((job, config))
+    if job_ids and set(job_ids) - {job['id'] for job, _ in selected}:
+        raise ValueError('Some requested Job IDs are missing, in another GPU pool, or outside the supported report scope')
     if not selected:
-        raise ValueError('No hash/target jobs in the selected queue. Enqueue first, or use an existing --manifest.')
+        raise ValueError('No reportable jobs in the selected queue. Enqueue first, or use an existing --manifest.')
     frozen, pairs, evaluation, identities = [], None, None, set()
-    for live in selected:
-        conf = effective_config(live)
-        requested = get(conf, PREFIX + 'hash_target_pairs')
+    for live, conf in selected:
+        requested = get(conf, PREFIX + 'hash_target_pairs') or []
         if any(not isinstance(p, list) or len(p) != 2 or any(type(v) is not int or v < 1 for v in p)
                or p[0] > 62 for p in requested):
             raise ValueError('Invalid hash/target pairs in queue')
         grid = sorted(tuple(p) for p in requested)
         if len(set(grid)) != len(grid):
             raise ValueError('Duplicate hash/target pairs')
-        if pairs is None:
+        if grid and pairs is None:
             pairs = grid
-        if pairs != grid:
+        if grid and pairs != grid:
             raise ValueError('Queue contains different grids; select one cohort with repeated --job-id')
         enabled = get(conf, PREFIX + 'enable')
-        if enabled not in ('Both', True, ['retrieval'], ['retrieval', 'baseline'], ['baseline', 'retrieval']):
+        if grid and enabled not in ('Both', True, ['retrieval'], ['retrieval', 'baseline'], ['baseline', 'retrieval']):
             raise ValueError('This report requires retrieval branches for the hash/target pairs')
         mode = get(conf, 'JointTrainAgent.EvalPrecision')
         # Never infer auto precision from the collector's hardware.
@@ -346,19 +402,15 @@ def build_manifest(jobs, root, gpu_type='3090', job_ids=None, resolver=resolved_
         if identity in identities:
             raise ValueError(f'Multiple jobs for {identity}; select exact --job-id values instead of mixing repeats')
         identities.add(identity)
-        source, resume, step = resolver(live, root)
         job = {key: live[key] for key in ('id', 'name', 'game', 'gpu_type', 'seed', 'created')}
-        job.update(config=conf, warmup_source=source, resume_warmup=resume, warmup_step=step,
-                   warmup_id=digest([*identity, source])[:20])
-        job['stages'] = list(stage_specs(job, pairs, include_baseline=enabled not in (True, ['retrieval'])))
-        job['plan_sources'] = {}
-        for stage, command in live.get('plan', {}).items():
-            saved = command_arg(command, '--resume_from')
-            if not (same_path(saved, resume) or same_path(saved, source)):
-                raise ValueError(f'Queue plan uses a different warmup: {live["id"]}/{stage}')
-            job['plan_sources'][stage] = saved
+        job.update(config=conf, stages=list(stage_specs(job, grid, include_baseline=enabled not in (True, ['retrieval']))))
+        if grid or (live.get('warmup_source') and live.get('resume_warmup')):
+            job.update(warmup_fields(job, live, root, resolver))
+        else:
+            job.update(warmup_source=None, resume_warmup=None, warmup_step=None,
+                       warmup_id=digest([*identity, None])[:20], plan_sources={})
         frozen.append(job)
-    return freeze_manifest(str(root), [list(p) for p in pairs], evaluation, frozen, experiment)
+    return freeze_manifest(str(root), [list(p) for p in pairs or ()], evaluation, frozen, experiment)
 
 
 def freeze_manifest(root, pairs, evaluation, jobs, experiment):
@@ -372,21 +424,25 @@ def freeze_manifest(root, pairs, evaluation, jobs, experiment):
 
 def merge_manifests(manifests, experiment):
     first = manifests[0]
-    jobs, samples = {}, {}
+    pairs = next((manifest['pairs'] for manifest in manifests if manifest['pairs']), [])
+    jobs, samples, configs = {}, {}, {}
     for manifest in manifests:
-        if any(manifest[key] != first[key] for key in ('pairs', 'evaluation')):
+        if (manifest['pairs'] and manifest['pairs'] != pairs) or manifest['evaluation'] != first['evaluation']:
             raise ValueError('Cannot combine experiments with different grids or evaluation conditions')
         for job in manifest['jobs']:
             identity = (job['game'], job['gpu_type'], job['seed'])
-            sample = (job['warmup_id'], job['warmup_step'], job['resume_warmup'],
-                      stage_config(job, job['stages'][0]))
+            sample = (job['warmup_id'], job['warmup_step'], job['resume_warmup'])
             if samples.setdefault(identity, sample) != sample:
                 raise ValueError(f'Cannot combine different warmups or retrieval settings for {identity}')
+            for stage in job['stages']:
+                config = stage_config(job, stage)
+                if configs.setdefault((identity, stage['key']), config) != config:
+                    raise ValueError(f'Cannot combine different warmups or retrieval settings for {identity}')
             if job['id'] in jobs:
                 raise ValueError(f'Job appears in multiple experiment manifests: {job["id"]}')
             source_root = job.get('source_root', manifest['root'])
             jobs[job['id']] = {**job, 'source_root': source_root} if source_root != first['root'] else job
-    return freeze_manifest(first['root'], first['pairs'], first['evaluation'], list(jobs.values()), experiment)
+    return freeze_manifest(first['root'], pairs, first['evaluation'], list(jobs.values()), experiment)
 
 
 @contextmanager
