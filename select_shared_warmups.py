@@ -93,6 +93,8 @@ class WarmupAllocation:
     path: Path
     required: dict[str, int]
     available: dict[str, int]
+    gpu_type: str = "3090"
+    baseline_activity: dict[tuple[str, str], int] | None = None
 
 
 @dataclass(frozen=True)
@@ -179,7 +181,10 @@ def read_queue_baselines(experiment, references, *, root=ROOT):
     identities = {(job["game"], job["seed"], job["gpu_type"]) for job in jobs}
     if len(identities) != len(jobs):
         raise ValueError(f"Duplicate game, seed and GPU in {experiment}")
+    return collect_queue_baselines(jobs, references, root=root)
 
+
+def collect_queue_baselines(jobs, references, *, root=ROOT):
     evaluation = dict(checkpoint_step=FINAL_EVAL_STEP, episodes=20, seed=0,
                       precision="bf16", sample_max_steps=102_000)
     machine = socket.gethostname()
@@ -417,11 +422,11 @@ def number_format(sheet, row, *columns):
         sheet[f"{column}{row}"].number_format = "0.0000"
 
 
-def read_warmup_combinations(workbook):
+def read_warmup_combinations(workbook, *, gpu_type="3090"):
     """Read the exact-size combinations and verify their saved checkpoint scores."""
     summary = workbook[SUMMARY]
     if summary[f"W{SUMMARY_HEADER}"].value != "조합 확보 여부":
-        raise ValueError("Expected an RTX 3090 warmup allocation comparison workbook")
+        raise ValueError(f"Expected a {gpu_type} warmup allocation comparison workbook")
     tolerance = summary["E1"].value
     if type(tolerance) not in (int, float) or not isfinite(tolerance) or tolerance < 0:
         raise ValueError("Invalid HNS tolerance in the comparison workbook")
@@ -453,7 +458,7 @@ def read_warmup_combinations(workbook):
             seeds = {pair_key(game, seed) for _, seed, _, _, _ in checkpoints}
             paths = {path for _, _, path, _, _ in checkpoints}
             if (len(checkpoints) != required or len(seeds) != required or len(paths) != required
-                    or any(gpu != "3090" or not isinstance(path, str) or not path
+                    or any(gpu != gpu_type or not isinstance(path, str) or not path
                            or type(hns) not in (int, float) or not isfinite(hns)
                            for gpu, _, path, hns, _ in checkpoints)
                     or not isclose(fmean(cp[3] for cp in checkpoints), mean, rel_tol=1e-9, abs_tol=1e-9)):
@@ -464,8 +469,8 @@ def read_warmup_combinations(workbook):
     return tolerance, combinations
 
 
-def mark_warmup_combinations(workbook):
-    _, combinations = read_warmup_combinations(workbook)
+def mark_warmup_combinations(workbook, *, gpu_type="3090"):
+    _, combinations = read_warmup_combinations(workbook, gpu_type=gpu_type)
     title = "확보 조합"
     if title in workbook:
         workbook.remove(workbook[title])
@@ -550,7 +555,11 @@ def write_workbook(path, references, pools, reports, args, *, progress=None, all
         summary["B1"].number_format = "0.0000"
     else:
         summary.cell(SUMMARY_HEADER, 9, "t=16 평가 시드 수")
-        for column, header, width in (("V", "실제 warmup 시드 수", 24), ("W", "조합 확보 여부", 20)):
+        allocation_headers = [("V", "실제 warmup 시드 수", 24), ("W", "조합 확보 여부", 20)]
+        if allocation.baseline_activity is not None:
+            allocation_headers.extend((("Y", "Baseline 실행", 17), ("Z", "Baseline 대기", 17),
+                                       ("AA", "Baseline 실패", 17), ("AB", "보강 현황", 20)))
+        for column, header, width in allocation_headers:
             cell = summary[f"{column}{SUMMARY_HEADER}"]
             cell.value = header
             header_cell = summary.cell(SUMMARY_HEADER, 20)
@@ -608,6 +617,10 @@ def write_workbook(path, references, pools, reports, args, *, progress=None, all
             seed_scores = [c.hns for c in sample]
             summary.cell(row, 22, allocation.available.get(game, 0))
             summary.cell(row, 23, f'=IF(OR(M{row}="논문 이상",M{row}="허용 오차 이내",M{row}="재현 성능 이상"),"확보","미확보")')
+            if allocation.baseline_activity is not None:
+                for column, state in enumerate(("running", "pending", "failed"), 25):
+                    summary.cell(row, column, allocation.baseline_activity.get((game, state), 0))
+                summary[f"AB{row}"] = f'=IF(W{row}="확보","충족",IF(SUM(Y{row}:Z{row})>0,"보강 중","보강 작업 없음"))'
         else:
             method = BASELINE if queue_only or baseline_count >= args.min_baseline_seeds else RETRIEVAL
             selected = baseline if method == BASELINE else retrieval
@@ -659,13 +672,18 @@ def write_workbook(path, references, pools, reports, args, *, progress=None, all
     sources.append(("Mean·Median HNS", "선택 조합의 평균 HNS를 게임당 하나씩 집계합니다. 조합이 있는 게임은 같은 비중으로 반영합니다."))
     if allocation:
         sources.append(("GPU 배정표", str(allocation.path)))
-        sources.append(("점수 기준", "현재 로컬에 있는 3090 shared warmup의 baseline, retrieval 스윕 및 기타 유효한 평가를 사용합니다."))
+        sources.append(("점수 기준", f"현재 로컬에 있는 {allocation.gpu_type} shared warmup의 baseline, retrieval 스윕 및 기타 유효한 평가를 사용합니다."))
         sources.append(("조합 조건", "배정표의 권장 개수만큼 서로 다른 시드를 조합하며, 시드별 평가 설정은 다를 수 있습니다."))
         sources.append(("실제 warmup 시드 수", "로컬 체크포인트와 replay 파일이 확인된 서로 다른 시드 수입니다."))
         sources.append(("권장 시드 수 미달", "현재 평가 가능한 조합의 점수와 시드를 표시합니다. Mean·Median HNS에는 권장 수를 채운 조합만 집계합니다."))
     elif queue_only:
         sources.append(("큐 실험", args.queue_experiment))
         sources.append(("점수 기준", "해당 실험의 완료 표시가 있는 로컬 baseline 최종 평가를 사용합니다. 원점수 대표 정밀도는 BF16입니다."))
+    else:
+        sources.append(("점수 기준", f"같은 baseline 설정으로 관측한 시드가 {args.min_baseline_seeds}개 미만이면 t=16 retrieval-on에서 시작합니다."))
+        sources.append(("t=16 설정 선택", "게임마다 모델과 주요 retrieval 설정이 같은 후보 중, 서로 다른 시드 수가 가장 많은 설정을 사용합니다."))
+        sources.append(("후보 보충", "같은 설정 → 다른 t=16 설정 → 다른 retrieval 설정 → retrieval-off 순서로 새 시드를 추가합니다."))
+    if progress is not None:
         seed_progress = make_sheet(workbook, "시드별 진행", (
             "게임", "GPU", "시드", "큐 상태", "평가 상태", "원점수", "HNS", "논문 HNS",
             "논문 대비 차이", "평가 스텝", "평가 정밀도", "체크포인트", "평가 파일", "큐 Job ID", "비고",
@@ -673,13 +691,9 @@ def write_workbook(path, references, pools, reports, args, *, progress=None, all
         for entry in progress:
             seed_progress.append(entry)
             number_format(seed_progress, seed_progress.max_row, "F", "G", "H", "I")
-    else:
-        sources.append(("점수 기준", f"같은 baseline 설정으로 관측한 시드가 {args.min_baseline_seeds}개 미만이면 t=16 retrieval-on에서 시작합니다."))
-        sources.append(("t=16 설정 선택", "게임마다 모델과 주요 retrieval 설정이 같은 후보 중, 서로 다른 시드 수가 가장 많은 설정을 사용합니다."))
-        sources.append(("후보 보충", "같은 설정 → 다른 t=16 설정 → 다른 retrieval 설정 → retrieval-off 순서로 새 시드를 추가합니다."))
     if allocation is None:
         sources.append(("실제 조합 시드 수", "권장 개수에 모자라면 확보 가능한 최대 개수의 조합과 그 성능을 표시합니다."))
-    if not queue_only:
+    if allocation or not queue_only:
         sources.append(("반복 관측", "한 스냅샷의 같은 설정과 평가 조건의 반복은 중앙값을 사용합니다. 조합에서 동일 숫자 시드는 한 번만 셉니다."))
     sources.append(("평가 조건", "102,000 학습 스텝 · 평가 20회 · 100,000 평가 체크포인트. 스텝 미기록 legacy 포함: "
                     + ("아니요" if args.strict_100k else "예")))
@@ -700,7 +714,7 @@ def write_workbook(path, references, pools, reports, args, *, progress=None, all
     summary.conditional_formatting.add(f"G{first_data}:G{summary.max_row}", FormulaRule(
         formula=[f'$G{first_data}="경고 · 낮은 시드 포함"'], fill=PatternFill(bgColor="FFFCE7CF")))
     sheets = [(summary, SUMMARY_HEADER), (options, 1), (detail, 1)]
-    if queue_only:
+    if progress is not None:
         sheets.append((seed_progress, 1))
     for sheet, first in sheets:
         sheet.auto_filter.ref = f"A{first}:{get_column_letter(sheet.max_column)}{sheet.max_row}"
@@ -712,7 +726,7 @@ def write_workbook(path, references, pools, reports, args, *, progress=None, all
                 cell.alignment = Alignment(vertical="center")
     append_hns_totals(summary, mean_column="X" if allocation else "K")
     if allocation:
-        mark_warmup_combinations(workbook)
+        mark_warmup_combinations(workbook, gpu_type=allocation.gpu_type)
     path.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=path.parent) as directory:
         temporary = Path(directory) / path.name

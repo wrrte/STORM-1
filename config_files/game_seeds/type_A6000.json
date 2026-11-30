@@ -375,67 +375,89 @@
       "game": "Pong",
       "seed": 1000017,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274"
+      ]
     },
     {
       "game": "Pong",
       "seed": 1000018,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894"
+      ]
     },
     {
       "game": "Qbert",
       "seed": 1000023,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/Qbert-seed1000023-queue-cbe8759bb5a64d55a9ba324e7d54bdcb_collector_Shared/shared_warmup_50586"
+      ]
     },
     {
       "game": "Assault",
       "seed": 1000024,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/Assault-seed1000024-queue-979c4a8ec55c46e9a58f8eb431b177ea_collector_Shared/shared_warmup_50325"
+      ]
     },
     {
       "game": "BankHeist",
       "seed": 1000028,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/BankHeist-seed1000028-queue-d1649ec547b548d28f5d65c219f905e2_collector_Shared/shared_warmup_50300"
+      ]
     },
     {
       "game": "Breakout",
       "seed": 1000032,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124"
+      ]
     },
     {
       "game": "UpNDown",
       "seed": 1000034,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/UpNDown-seed1000034-queue-16f3c7e2e9dc47e48253665b7b5d5fbd_collector_Shared/shared_warmup_50859"
+      ]
     },
     {
       "game": "Assault",
       "seed": 1000025,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/Assault-seed1000025-queue-49344b01b0524b5c8accaa7fbb6de0b5_collector_Shared/shared_warmup_50115"
+      ]
     },
     {
       "game": "BankHeist",
       "seed": 1000029,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146"
+      ]
     },
     {
       "game": "Breakout",
       "seed": 1000033,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/Breakout-seed1000033-queue-60eabf5406d44627a314dd83dc81cbef_collector_Shared/shared_warmup_50131"
+      ]
     },
     {
       "game": "UpNDown",
       "seed": 1000035,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/UpNDown-seed1000035-queue-692fc5dfd5b643858a9d6c4f2c9ea962_collector_Shared/shared_warmup_50069"
+      ]
     },
     {
       "game": "Assault",
@@ -447,13 +469,17 @@
       "game": "BankHeist",
       "seed": 1000030,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649"
+      ]
     },
     {
       "game": "UpNDown",
       "seed": 1000036,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/UpNDown-seed1000036-queue-ed5f1bc0b85240309ad27f6e1a3b9ce5_collector_Shared/shared_warmup_50707"
+      ]
     },
     {
       "game": "Assault",
@@ -465,11 +491,81 @@
       "game": "BankHeist",
       "seed": 1000031,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/BankHeist-seed1000031-queue-a2103637845f4d9aaacdf61f696b1f57_collector_Shared/shared_warmup_50341"
+      ]
     },
     {
       "game": "UpNDown",
       "seed": 1000037,
+      "enabled": true,
+      "warmups": [
+        "ckpt/UpNDown-seed1000037-queue-80b8b58aa2444c168f177b20bfb2b2e4_collector_Shared/shared_warmup_50098"
+      ]
+    },
+    {
+      "game": "Assault",
+      "seed": 1000038,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000040,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000042,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000043,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Pong",
+      "seed": 1000047,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Assault",
+      "seed": 1000039,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000041,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000044,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Pong",
+      "seed": 1000048,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000045,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000046,
       "enabled": true,
       "warmups": []
     }
