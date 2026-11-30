@@ -103,13 +103,14 @@ def effective_config(job):
     return conf
 
 
-def stage_specs(job, pairs):
+def stage_specs(job, pairs, include_baseline):
     for bits, target in pairs:
         yield dict(key=f'retrieval_h{bits}_t{target}', setting=f'h{bits} / t{target}',
                    hash_bits=bits, target=target,
                    local_name=f'{job["name"]}_h{bits}_t{target}_retrieval')
-    yield dict(key='baseline', setting='Baseline', hash_bits=None, target=None,
-               local_name=f'{job["name"]}_baseline')
+    if include_baseline:
+        yield dict(key='baseline', setting='Baseline', hash_bits=None, target=None,
+                   local_name=f'{job["name"]}_baseline')
 
 
 def stage_config(job, stage):
@@ -274,8 +275,9 @@ def build_manifest(jobs, root, gpu_type='3090', job_ids=None, resolver=resolved_
             pairs = grid
         if pairs != grid:
             raise ValueError('Queue contains different grids; select one cohort with repeated --job-id')
-        if get(conf, PREFIX + 'enable') not in ('Both', ['retrieval', 'baseline'], ['baseline', 'retrieval']):
-            raise ValueError('This report requires retrieval pairs and one shared baseline (enable Both)')
+        enabled = get(conf, PREFIX + 'enable')
+        if enabled not in ('Both', True, ['retrieval'], ['retrieval', 'baseline'], ['baseline', 'retrieval']):
+            raise ValueError('This report requires retrieval branches for the hash/target pairs')
         mode = get(conf, 'JointTrainAgent.EvalPrecision')
         # Never infer auto precision from the collector's hardware.
         primary = 'bf16' if mode in ('bf16', 'both') else 'fp32' if mode == 'fp32' else None
@@ -299,7 +301,7 @@ def build_manifest(jobs, root, gpu_type='3090', job_ids=None, resolver=resolved_
         job = {key: live[key] for key in ('id', 'name', 'game', 'gpu_type', 'seed', 'created')}
         job.update(config=conf, warmup_source=source, resume_warmup=resume, warmup_step=step,
                    warmup_id=digest([*identity, source])[:20])
-        job['stages'] = list(stage_specs(job, pairs))
+        job['stages'] = list(stage_specs(job, pairs, include_baseline=enabled not in (True, ['retrieval'])))
         job['plan_sources'] = {}
         for stage, command in live.get('plan', {}).items():
             saved = command_arg(command, '--resume_from')
@@ -307,13 +309,34 @@ def build_manifest(jobs, root, gpu_type='3090', job_ids=None, resolver=resolved_
                 raise ValueError(f'Queue plan uses a different warmup: {live["id"]}/{stage}')
             job['plan_sources'][stage] = saved
         frozen.append(job)
-    body = dict(schema_version=SCHEMA_VERSION, root=str(root), pairs=[list(p) for p in pairs],
-                evaluation=evaluation, jobs=frozen)
+    return freeze_manifest(str(root), [list(p) for p in pairs], evaluation, frozen, experiment)
+
+
+def freeze_manifest(root, pairs, evaluation, jobs, experiment):
+    body = dict(schema_version=SCHEMA_VERSION, root=root, pairs=pairs, evaluation=evaluation, jobs=jobs)
     body['campaign_id'] = 'hash-grid-' + digest(body)[:16]
     body['created_at'] = now()
     if experiment is not None:
         body['experiment_name']=experiment
     return body
+
+
+def merge_manifests(manifests, experiment):
+    first = manifests[0]
+    jobs, samples = {}, {}
+    for manifest in manifests:
+        if any(manifest[key] != first[key] for key in ('root', 'pairs', 'evaluation')):
+            raise ValueError('Cannot combine experiments with different roots, grids, or evaluation conditions')
+        for job in manifest['jobs']:
+            identity = (job['game'], job['gpu_type'], job['seed'])
+            sample = (job['warmup_id'], job['warmup_step'], job['resume_warmup'],
+                      stage_config(job, job['stages'][0]))
+            if samples.setdefault(identity, sample) != sample:
+                raise ValueError(f'Cannot combine different warmups or retrieval settings for {identity}')
+            if job['id'] in jobs:
+                raise ValueError(f'Job appears in multiple experiment manifests: {job["id"]}')
+            jobs[job['id']] = job
+    return freeze_manifest(first['root'], first['pairs'], first['evaluation'], list(jobs.values()), experiment)
 
 
 @contextmanager

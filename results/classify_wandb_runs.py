@@ -7,7 +7,7 @@
 
 Named experiments use results/experiments/NAME/{manifest.json,runs.csv,results.xlsx}.
 With --excel, both matched comparisons use equal total weight per game for IQM.
-The default experiment is configured by DEFAULT_EXPERIMENT in this file.
+By default, combine the hash/target sweeps in DEFAULT_EXPERIMENTS into one report.
 No queue is mutated by reporting.
 """
 import argparse
@@ -24,15 +24,22 @@ import tempfile
 import yaml
 
 from hash_target_common import (
-    ROOT, FIELDS, atomic_text,
-    build_manifest, command_arg, config_mismatch, expected_rows, get, load_manifest,
+    ROOT, FIELDS, PREFIX, atomic_text,
+    build_manifest, command_arg, config_mismatch, effective_config, expected_rows, get, load_manifest,
     now, number, read_csv_rows, read_jobs, report_lock, same_path, stage_config,
     report_paths, list_experiments, plan_proves_source, check_source, evaluation_fields, local_result,
+    merge_manifests, validate_row,
 )
 
 
-# Update this when switching the default report to a different experiment.
-DEFAULT_EXPERIMENT = 'hash-grid-anchor-rehash-20261125'
+DEFAULT_EXPERIMENTS = [
+    'hash-grid-anchor-rehash-20261125',
+    'hash-grid-anchor-rehash-3090-additions-20261126',
+    'hash-grid-anchor-rehash-3090-retrieval-only-20261127',
+    'hash-grid-anchor-rehash-3090-additions-retrieval-only-20261127',
+    'hash-grid-anchor-rehash-3090-roadrunner-retrieval-only-20261127',
+]
+DEFAULT_REPORT = 'hash-grid-anchor-rehash-combined'
 
 
 def get_run_args(run):
@@ -178,33 +185,66 @@ def collect_rows(manifest, live_jobs, root, cached=None, remote=None, remote_iss
     return output
 
 
+def check_frozen_scope(manifest, live, experiments):
+    frozen = {job['id'] for job in manifest['jobs']}
+    if any(identity not in frozen and job.get('experiment_id') in experiments
+           and get(effective_config(job), PREFIX + 'hash_target_pairs') for identity, job in live.items()):
+        raise ValueError('New jobs reused a frozen experiment name. Use a different --experiment name.')
+
+
+def read_cache(path, manifest):
+    try:
+        return read_csv_rows(path, manifest, allow_missing=True)
+    except ValueError as error:
+        print(f'Ignoring {path}: {error}', file=sys.stderr)
+        return {}
+
+
+def inherit_cache(cached, previous, manifest):
+    expected = {(row['Job ID'], row['Stage']): row for _, _, row in expected_rows(manifest)}
+    for key, row in previous.items():
+        if key not in expected or row.get('State') != 'completed' or cached.get(key, {}).get('State') == 'completed':
+            continue
+        candidate = {**row, 'Campaign ID': manifest['campaign_id']}
+        try:
+            validate_row(candidate, expected[key], manifest)
+        except ValueError:
+            continue
+        cached[key] = candidate
+
+
 def main(workers=8, output_path=None, offline=False, *, manifest_path=None,
          root=ROOT, queue_db=None, gpu_type=None, job_ids=None, project='choemj-kaist/STORM',
-         experiment=None, excel_path=None):
-    root=Path(root).resolve()
-    manifest_path,output,_=report_paths(experiment,manifest=manifest_path,csv=output_path,results_dir=root/'results')
+         experiment=None, experiments=None, excel_path=None):
+    root = Path(root).resolve()
+    manifest_path, output, _ = report_paths(experiment, manifest=manifest_path, csv=output_path, results_dir=root/'results')
     database = Path(queue_db) if queue_db else root / 'training_queue/queue.sqlite3'
-    manifest_path = Path(manifest_path)
     with report_lock(manifest_path):
         live = read_jobs(database) if database.exists() else {}
-        if manifest_path.exists():
-            manifest = load_manifest(manifest_path)
-            if experiment and manifest.get('experiment_name') not in (None,experiment):
-                raise ValueError('The selected manifest belongs to another --experiment')
-            if experiment:
-                extra={identity for identity,job in live.items() if job.get('experiment_id')==experiment} - {job['id'] for job in manifest['jobs']}
-                if extra:
-                    raise ValueError('New jobs reused a frozen experiment name. Use a different --experiment name.')
+        previous = load_manifest(manifest_path) if manifest_path.exists() else None
+        if previous and experiment and previous.get('experiment_name') not in (None, experiment):
+            raise ValueError('The selected manifest belongs to another --experiment')
+        source_paths = {name: report_paths(name, results_dir=root/'results')[:2] for name in experiments or ()}
+        sources = {name: load_manifest(path) for name, (path, _) in source_paths.items() if path.exists()}
+        if experiments and (previous is None or previous.get('experiment_names') != list(experiments)):
+            scopes = [sources[name] if name in sources else build_manifest(live, root, gpu_type=None, experiment=name)
+                      for name in experiments]
+            manifest = merge_manifests(scopes, experiment)
+            manifest['experiment_names'] = list(experiments)
+        elif previous:
+            manifest = previous
         else:
-            pool=gpu_type if gpu_type is not None else None if experiment else '3090'
-            manifest = build_manifest(live, root, gpu_type=pool, job_ids=job_ids,experiment=experiment)
-            atomic_text(manifest_path, json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
-            print(f'Frozen campaign: {len(manifest["jobs"])} jobs → {manifest_path}')
-        try:
-            cached = read_csv_rows(output, manifest, allow_missing=True)
-        except ValueError as error:
-            print(f'Ignoring previous CSV: {error}', file=sys.stderr)
+            pool = gpu_type if gpu_type is not None else None if experiment else '3090'
+            manifest = build_manifest(live, root, gpu_type=pool, job_ids=job_ids, experiment=experiment)
+        if experiments or (previous and experiment):
+            check_frozen_scope(manifest, live, experiments or [experiment])
+        if previous and previous is not manifest:
             cached = {}
+            inherit_cache(cached, read_cache(output, previous), manifest)
+        else:
+            cached = read_cache(output, manifest)
+        for name, source in sources.items():
+            inherit_cache(cached, read_cache(source_paths[name][1], source), manifest)
         if offline:
             remote, issues = {}, {}
         else:
@@ -217,6 +257,9 @@ def main(workers=8, output_path=None, offline=False, *, manifest_path=None,
         writer = csv.DictWriter(buffer, fieldnames=FIELDS, lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
+        if previous is not manifest:
+            atomic_text(manifest_path, json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
+            print(f'Frozen campaign: {len(manifest["jobs"])} jobs → {manifest_path}')
         atomic_text(output, buffer.getvalue())
         completed = sum(row['State'] == 'completed' for row in rows)
         print(f'{completed}/{len(rows)} completed branches → {output}')
@@ -229,7 +272,7 @@ def main(workers=8, output_path=None, offline=False, *, manifest_path=None,
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--workers', type=int, default=8)
-    parser.add_argument('--experiment', help=f'Experiment name used by enqueue_train.py (default: {DEFAULT_EXPERIMENT!r})')
+    parser.add_argument('--experiment', help=f'Select one experiment by name (default: merged {DEFAULT_REPORT})')
     parser.add_argument('--list-experiments', action='store_true', help='List named queues and saved experiment reports without contacting W&B')
     parser.add_argument('--output', type=Path, help='Optional override of the experiment CSV path')
     parser.add_argument('--manifest', type=Path, help='Optional override of the experiment manifest path')
@@ -256,13 +299,13 @@ if __name__ == '__main__':
             for name,count in list_experiments(live,args.root/'results'):
                 print(f'{name}: {count} job(s)')
             raise SystemExit(0)
-        experiment = args.experiment
-        if experiment is None and not (args.manifest or args.job_id or args.gpu_type):
-            experiment = DEFAULT_EXPERIMENT
+        use_defaults = args.experiment is None and not (args.manifest or args.job_id or args.gpu_type)
+        experiment = DEFAULT_REPORT if use_defaults else args.experiment
         manifest,csv_path,excel_path=report_paths(experiment,manifest=args.manifest,csv=args.output,
                                                 excel=args.excel_output,results_dir=args.root/'results')
         main(args.workers, csv_path, args.offline, manifest_path=manifest, root=args.root,
              queue_db=args.queue_db, gpu_type=args.gpu_type, job_ids=args.job_id, project=args.project,
-             experiment=experiment, excel_path=excel_path if args.excel else None)
+             experiment=experiment, experiments=DEFAULT_EXPERIMENTS if use_defaults else None,
+             excel_path=excel_path if args.excel else None)
     except (ValueError, RuntimeError, OSError, sqlite3.Error) as error:
         raise SystemExit(str(error))

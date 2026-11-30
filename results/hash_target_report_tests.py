@@ -372,21 +372,54 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(before,path.read_bytes())
 
     def test_cli_uses_configured_experiment_unless_explicitly_overridden(self):
-        default = collector.DEFAULT_EXPERIMENT
+        defaults = collector.DEFAULT_EXPERIMENTS
         alternate = 'grid-alternate'
+        anchor = self.jobs['j0']
+        replacement_name = next(name for name in defaults if 'retrieval-only' in name)
+        replacement = self.add_job('replacement', anchor['game'], anchor['gpu_type'], anchor['seed'])
+        replacement.update(warmup_source=anchor['warmup_source'], resume_warmup=anchor['resume_warmup'])
+        experiment_jobs = {defaults[0]: anchor, replacement_name: replacement}
+        for index, name in enumerate(defaults):
+            if name not in experiment_jobs:
+                experiment_jobs[name] = self.add_job(f'default-{index}', 'Alien', '3090', 4000 + index)
         with sqlite3.connect(self.database) as db:
-            for identity, name in [('j0', default), ('j1', alternate)]:
-                self.jobs[identity]['experiment_id'] = name
-                db.execute('UPDATE jobs SET payload=? WHERE id=?', (json.dumps(self.jobs[identity]), identity))
+            for name, job in {**experiment_jobs, alternate: self.jobs['j1']}.items():
+                job['experiment_id'] = name
+                if 'retrieval-only' in name:
+                    job['overrides'][PREFIX+'enable'] = ['retrieval']
+                db.execute('UPDATE jobs SET payload=? WHERE id=?', (json.dumps(job), job['id']))
+        _, _, baseline = self.write_local(key='baseline', score=900)
+        collector.main(offline=True, root=self.root, experiment=defaults[0])
+        (baseline/'final_evaluation.json').unlink()
+        self.manifest = build_manifest(self.jobs, self.root, experiment=replacement_name)
+        self.write_local(identity='replacement', score=1200)
+        self.write_local(identity='replacement', key='retrieval_h9_t8', score=1300)
+
         command = [sys.executable, '-B', 'classify_wandb_runs.py', '--offline', '--excel', '--root', str(self.root)]
-        for name, identity, extra in [(default, 'j0', []), (alternate, 'j1', ['--experiment', alternate])]:
-            with self.subTest(name=name):
-                result = subprocess.run(command + extra, cwd=ROOT/'results', capture_output=True, text=True)
-                self.assertEqual(result.returncode, 0, result.stderr)
-                manifest, csv_path, excel_path = report_paths(name, results_dir=self.root/'results')
-                self.assertEqual([job['id'] for job in load_manifest(manifest)['jobs']], [identity])
-                self.assertTrue(csv_path.is_file())
-                self.assertTrue(excel_path.is_file())
+        result = subprocess.run(command, cwd=ROOT/'results', capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        manifest, csv_path, excel_path = report_paths(collector.DEFAULT_REPORT, results_dir=self.root/'results')
+        combined = load_manifest(manifest)
+        self.assertEqual(combined['experiment_names'], defaults)
+        self.assertEqual({job['id'] for job in combined['jobs']}, {job['id'] for job in experiment_jobs.values()})
+        rows = read_csv_rows(csv_path, combined)
+        self.assertNotIn(('replacement', 'baseline'), rows)
+        data = report.aggregate(combined, rows)
+        self.assertEqual(len(data['jobs']), len(defaults) - 1)
+        self.assertEqual(data['records']['j0', 'Baseline']['Eval Return'], 900)
+        self.assertEqual(data['records']['j0', 'h9 / t4']['Eval Return'], 1200)
+        self.assertEqual(data['records']['j0', 'h9 / t8']['Eval Return'], 1300)
+        self.assertIn(('replacement', 'retrieval_h9_t4'), data['included'])
+        self.assertNotIn(('j0', 'retrieval_h9_t4'), data['included'])
+        workbook = load_workbook(excel_path, data_only=True)
+        self.assertIn('사용 표본 1/', workbook['중간 비교']['A2'].value)
+
+        result = subprocess.run(command + ['--experiment', alternate], cwd=ROOT/'results', capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        manifest, csv_path, excel_path = report_paths(alternate, results_dir=self.root/'results')
+        self.assertEqual([job['id'] for job in load_manifest(manifest)['jobs']], ['j1'])
+        self.assertTrue(csv_path.is_file())
+        self.assertTrue(excel_path.is_file())
         legacy_manifest, _, _ = report_paths(results_dir=self.root/'results')
         self.assertFalse(legacy_manifest.exists())
 

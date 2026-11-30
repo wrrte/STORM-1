@@ -131,7 +131,9 @@ def comparison_statistics(jobs, games, settings, records, cohort):
     common, selected = cohort
     common_by_game = {game: [identity for identity in jobs if identity in common and jobs[identity]['game'] == game]
                       for game in games}
-    baseline = bool(common) and all(records[identity, 'Baseline']['Eval Return'] is not None for identity in common)
+    baseline = bool(common) and all(
+        records.get((identity, 'Baseline'), {}).get('Eval Return') is not None for identity in common
+    )
     scored = {*selected, 'Baseline'} if baseline else set(selected)
     statistics, metrics = {}, {}
     for setting in settings:
@@ -159,12 +161,18 @@ def comparison_statistics(jobs, games, settings, records, cohort):
 
 
 def aggregate(manifest, csv_rows):
-    jobs = {job['id']: job for job in manifest['jobs']}
+    jobs, samples, sample_for = {}, {}, {}
+    for job in manifest['jobs']:
+        key = (job['game'], job['gpu_type'], job['seed'])
+        identity = samples.setdefault(key, job['id'])
+        jobs.setdefault(identity, job)
+        sample_for[job['id']] = identity
     games = sorted({job['game'] for job in jobs.values()})
     if set(games) - REFERENCE_SCORES.keys():
         raise ValueError(f'Missing Random/Human references: {set(games)-REFERENCE_SCORES.keys()}')
-    settings = ['Baseline'] + [f'h{h} / t{t}' for h, t in manifest['pairs']]
-    rows = {}
+    retrieval_settings = [f'h{h} / t{t}' for h, t in manifest['pairs']]
+    rows, records = {}, {}
+    state_priority = {'completed': 4, 'evaluating': 3, 'running': 2, 'pending': 1}
     for _, _, expected in expected_rows(manifest):
         key = expected['Job ID'], expected['Stage']
         row = dict(expected, State='pending', **{'Eval Return': None, 'Notes': ''})
@@ -173,16 +181,27 @@ def aggregate(manifest, csv_rows):
             raise ValueError(f'Unknown result state: {row["State"]}')
         row['Eval Return'] = number(row.get('Eval Return')) if row['State'] == 'completed' else None
         rows[key] = row
-    records = {(row['Job ID'], row['Setting']): row for row in rows.values()}
-    # A job is one frozen (game, GPU model, seed, shared warmup) observation.
-    completed = {setting: frozenset(identity for identity in jobs if records[identity, setting]['Eval Return'] is not None)
-                 for setting in settings}
-    overall, interim = select_cohorts({setting: completed[setting] for setting in settings[1:]}, jobs)
+        sample_setting = sample_for[row['Job ID']], row['Setting']
+        previous = records.get(sample_setting)
+        # For a warmup shared by multiple campaigns, prefer a validated score.
+        # Ties retain the first campaign's result.
+        if previous is None or state_priority.get(row['State'], 0) > state_priority.get(previous['State'], 0):
+            records[sample_setting] = row
+    settings = (['Baseline'] if any(setting == 'Baseline' for _, setting in records) else []) + retrieval_settings
+    expected_counts, completed = {}, {}
+    for setting in settings:
+        expected = {identity for identity in jobs if (identity, setting) in records}
+        expected_counts[setting] = len(expected)
+        completed[setting] = frozenset(identity for identity in expected if records[identity, setting]['Eval Return'] is not None)
+    overall, interim = select_cohorts({setting: completed[setting] for setting in retrieval_settings}, jobs)
     comparison = comparison_statistics(jobs, games, settings, records, overall)
-    return dict(jobs=jobs, games=games, settings=settings, rows=rows, records=records,
+    included = {(record['Job ID'], record['Stage']) for (identity, setting), record in records.items()
+                if identity in comparison['common'] and setting in comparison['scored']}
+    return dict(jobs=jobs, games=games, settings=settings, retrieval_settings=retrieval_settings,
+                rows=rows, records=records, included=included, expected_counts=expected_counts,
                 counts={setting: len(done) for setting, done in completed.items()}, **comparison,
                 interim=comparison_statistics(jobs, games, settings, records, interim),
-                provisional=any(len(done) < len(jobs) for done in completed.values()))
+                provisional=any(len(done) < expected_counts[setting] for setting, done in completed.items()))
 
 
 def set_cell(ws, row, col, value):
@@ -261,7 +280,7 @@ def comparison_status(data, comparison):
         status = '조합 간 순위 대기'
     else:
         status = 'Mean HNS 잠정 순위' if data['provisional'] else '전체 완료'
-    return (f'조합 {settings}/{len(data["settings"])-1}개 · '
+    return (f'조합 {settings}/{len(data["retrieval_settings"])}개 · '
             f'사용 표본 {len(comparison["common"])}/{len(data["jobs"])}개 · '
             f'{games}/{len(data["games"])}게임 | {status}')
 
@@ -358,12 +377,13 @@ def build_workbook(manifest,data,manifest_path):
     ws['A3'].font = Font(name=FONT,size=10,color='9C6500' if data['provisional'] else '087F8C')
     labels = ['순위','설정','hash_bits','target','완료 / 예정','Mean HNS','Median HNS','IQM','Optimality Gap',*[f'{game} 평균 점수' for game in games]]
     headers(ws,4,labels)
-    overview_settings = ['Baseline', *data['ranked'], *(s for s in settings[1:] if s not in data['selected'])]
+    overview_settings = ((['Baseline'] if 'Baseline' in settings else []) + data['ranked']
+                         + [s for s in data['retrieval_settings'] if s not in data['selected']])
     for row,setting in enumerate(overview_settings,5):
         metric = data['metrics'][setting]
         rank = data['ranks'].get(setting,'—')
         h,t = parameters(setting,manifest)
-        line(ws,row,[rank,setting,h,t,f'{data["counts"][setting]} / {len(data["jobs"])}',
+        line(ws,row,[rank,setting,h,t,f'{data["counts"][setting]} / {data["expected_counts"][setting]}',
                      metric['mean'],metric['median'],metric['iqm'],metric['gap'],
                      *[data['stats'][game,setting]['mean'] for game in games]],control=setting=='Baseline',best=rank==1)
         formats(ws,row,{**{c:'0.0000' for c in range(6,10)},**{c:'#,##0.00' for c in range(10,len(labels)+1)}})
@@ -392,7 +412,7 @@ def build_workbook(manifest,data,manifest_path):
         ws.merge_cells(start_row=top,start_column=1,end_row=top,end_column=12)
         ws.cell(top,1,f'{game} · 공통 완료 {len(data["common_by_game"][game])}개 warmup').font = Font(name=FONT,bold=True,color=NAVY,size=12)
         headers(ws,top+1,['설정','hash_bits','target','공통 warmup n','평균 점수','시드 간 SD','평균 HNS','Baseline 공통 평균','Δ Score','Δ HNS','개선율','승리 시드'])
-        available = [s for s in settings[1:] if data['stats'][game,s]['mean'] is not None]
+        available = [s for s in data['retrieval_settings'] if data['stats'][game,s]['mean'] is not None]
         best = max(available,key=lambda s:data['stats'][game,s]['mean']) if len(available) > 1 else None
         for offset,setting in enumerate(settings,top+2):
             st = data['stats'][game,setting]
@@ -432,7 +452,7 @@ def build_workbook(manifest,data,manifest_path):
         formats(ws,row,{c:'#,##0.00' for c in range(5,7+len(columns)+len(models))})
         for col,record in enumerate(individual,7):
             if record:
-                included = record['Job ID'] in data['common'] and setting in data['scored']
+                included = (record['Job ID'], record['Stage']) in data['included']
                 ws.cell(row,col).comment=Comment(f'Warmup: {record["Warmup ID"]}\nJob: {record["Job ID"]}\n공통 비교 포함: {included}\n{record.get("Notes", "")}','STORM')
                 if record['State']!='completed':
                     ws.cell(row,col).fill=PatternFill('solid',fgColor='FFF2CC' if record['State'] in ('running','evaluating') else GRAY)
@@ -446,7 +466,7 @@ def build_workbook(manifest,data,manifest_path):
                   '실제 warmup step','Warmup ID','공통 비교 포함','비고','Run ID','큐 Job ID','Stage','로컬 Run 이름','Warmup 경로','출처','갱신 시각'])
     for rr,record in enumerate(data['rows'].values(),7):
         score=record['Eval Return']
-        included = record['Job ID'] in data['common'] and record['Setting'] in data['scored']
+        included = (record['Job ID'], record['Stage']) in data['included']
         line(ws,rr,[record['Game'],record['GPU Type'],int(record['Seed']),record['Setting'],record['Hash Bits'],record['Retrieval Target'],
                     STATE_LABELS[record['State']],score,hns(record['Game'],score) if score is not None else None,
                     number(record.get('Eval Checkpoint Step')),record.get('Eval Precision'),number(record.get('Eval Episodes')),
@@ -462,8 +482,9 @@ def build_workbook(manifest,data,manifest_path):
     ws=sheet(wb,'집계 기준','집계 기준','범위와 계산 방법',8)
     rules=[
         ('실험 ID',manifest['campaign_id']),('고정 목록',str(Path(manifest_path).resolve())),
-        ('대상',f'{len(data["jobs"])}개 warmup · {len(settings)-1}개 hash/target 쌍 + baseline · {len(data["rows"])}개 예정 분기'),
-        ('수집 범위','고정 목록의 Job ID와 정확한 로컬 Run 이름에 해당하는 결과만 사용. 과거 CSV·수동 점수·고정 백업은 제외.'),
+        ('대상',f'{len(data["jobs"])}개 warmup · {len(data["retrieval_settings"])}개 hash/target 쌍'
+                f' · baseline {data["expected_counts"].get("Baseline", 0)}개 warmup · {len(data["rows"])}개 예정 분기'),
+        ('수집 범위','고정 목록의 Job ID와 정확한 로컬 Run 이름에 해당하는 결과만 사용합니다. 여러 캠페인이 같은 warmup을 쓰면 설정당 한 점수를 집계합니다.'),
         ('완료 판정','설정/게임/시드/warmup 및 최종 평가 조건을 검증. 로컬 완료 마커 또는 finished W&B run과 모든 episode 결과가 필요.'),
         ('전체 비교','같은 warmup에서 비교할 수 있는 조합 수를 최대화하고, 동률이면 공통 게임·시드 수가 많은 후보를 선택합니다. 게임별 비교와 히트맵에도 같은 표본을 사용합니다.'),
         ('중간 비교','두 조합 이상에 공통인 게임·시드 수를 최대화하고, 동률이면 조합 수가 많은 후보를 선택합니다. 사용한 게임·시드의 최종 점수를 아래에 표시합니다.'),
