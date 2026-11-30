@@ -41,6 +41,7 @@ DEFAULT_EXPERIMENTS = [
     'hash-grid-anchor-rehash-3090-additions-retrieval-only-20261127',
     'hash-grid-anchor-rehash-3090-roadrunner-retrieval-only-20261127',
     'a6000-20261126-grid',
+    'a6000-20261130-qualified-grid-additions',
 ]
 DEFAULT_REPORT = 'hash-grid-anchor-rehash-combined'
 

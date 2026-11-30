@@ -205,7 +205,7 @@ def collect_queue_baselines(jobs, references, *, root=ROOT):
 
         game, seed = job["game"], job["seed"]
         reference = references[game]
-        stage = next(stage_specs(job, []))
+        stage = next(stage_specs(job, [], include_baseline=True))
         eval_file = Path("runs") / stage["local_name"] / "final_evaluation.json"
         frozen = {**job, "config": config, "warmup_source": job.get("warmup_source"),
                   "resume_warmup": job.get("resume_warmup")}
@@ -538,7 +538,7 @@ def append_hns_totals(summary, *, mean_column="K"):
     summary.cell(last_game + 2, 5, f"=COUNT({game_means})")
 
 
-def write_workbook(path, references, pools, reports, args, *, progress=None, allocation=None):
+def build_workbook(references, pools, reports, args, *, progress=None, allocation=None):
     queue_only = progress is not None
     workbook = Workbook()
     workbook.remove(workbook.active)
@@ -725,13 +725,22 @@ def write_workbook(path, references, pools, reports, args, *, progress=None, all
             for cell in cells:
                 cell.alignment = Alignment(vertical="center")
     append_hns_totals(summary, mean_column="X" if allocation else "K")
-    if allocation:
-        mark_warmup_combinations(workbook, gpu_type=allocation.gpu_type)
+    return workbook
+
+
+def save_workbook(workbook, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=path.parent) as directory:
         temporary = Path(directory) / path.name
         workbook.save(temporary)
         temporary.replace(path)
+
+
+def write_workbook(path, references, pools, reports, args, *, progress=None, allocation=None):
+    workbook = build_workbook(references, pools, reports, args, progress=progress, allocation=allocation)
+    if allocation:
+        mark_warmup_combinations(workbook, gpu_type=allocation.gpu_type)
+    save_workbook(workbook, path)
 
 
 def tolerance(value):

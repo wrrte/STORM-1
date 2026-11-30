@@ -1,4 +1,4 @@
-"""Combine local warmup evaluations and check the GPU allocation's seed requirements."""
+"""Report local warmup combinations, seed registrations, and hash/target sweep progress."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -11,16 +11,18 @@ import sys
 from zipfile import BadZipFile
 
 from openpyxl import load_workbook
+from openpyxl.utils import get_column_letter
 import yaml
 
 from collect_warmup_scores import TARGET_STEP, inventory, read_json
 from enqueue_train import build_specs
 from prune_3090_warmups import ALLOCATION
-from queue_train import PAIR_PREFIX, ROOT, canonical_game, gpu_type, read_seed_files
+from queue_train import PAIR_PREFIX, ROOT, SEED_DIR, canonical_game, gpu_type, read_seed_files
 from results.hash_target_common import effective_config, local_result, read_jobs, resolved_warmup, stage_config, stage_specs
 from select_shared_warmups import (
-    FINAL_EVAL_STEP, SEED_COUNTS, Snapshot, WarmupAllocation, candidate_pools, collect_queue_baselines,
-    owner_notes, paper_references, read_reports, read_warmup_combinations, tolerance, write_workbook,
+    FINAL_EVAL_STEP, SEED_COUNTS, Snapshot, WarmupAllocation, build_workbook, candidate_pools,
+    collect_queue_baselines, make_sheet, number_format, owner_notes, paper_references, read_reports,
+    read_warmup_combinations, save_workbook, tolerance,
 )
 from warmup_catalog import compatibility, inspect_warmup, source_stamp
 
@@ -28,6 +30,10 @@ REFERENCE = ROOT / "results/converted_results.xlsx"
 TEMPLATE = ROOT / "results/shared_warmup_selection.xlsx"
 EVALUATION = dict(checkpoint_step=FINAL_EVAL_STEP, episodes=20, seed=0,
                   precision="bf16", sample_max_steps=102_000)
+SWEEP_STATES = {
+    "pending": "대기", "running": "실행 중", "completed": "완료", "failed": "실패",
+    "held": "보류", "paused": "중지", "cancelled": "취소",
+}
 
 
 def required_seeds(path, model="3090"):
@@ -56,10 +62,10 @@ def required_seeds(path, model="3090"):
         workbook.close()
 
 
-def local_warmups(model, required):
+def local_warmups(model, required, selections):
     physical, _, _ = inventory(ROOT)
     ownership = defaultdict(set)
-    for entry in read_seed_files().values():
+    for entry in selections.values():
         ownership[entry["seed"]].add(entry["gpu_type"])
     database = (ROOT / "training_queue/queue.sqlite3").as_uri() + "?mode=ro"
     with closing(sqlite3.connect(database, uri=True, timeout=10)) as db:
@@ -126,9 +132,10 @@ def sweep_scores(job, config, pairs, source, snapshot):
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f"Excluded sweep {job['id']}: {error}", file=sys.stderr)
         return
-    for stage in stage_specs(job, pairs):
+    completed_branches = job["completed_branches"]
+    for stage in stage_specs(job, pairs, include_baseline="baseline" in completed_branches):
         key = stage["key"]
-        if key not in job["completed_branches"]:
+        if key not in completed_branches:
             continue
         try:
             score = local_result(ROOT, frozen, stage, job, {"evaluation": EVALUATION})
@@ -146,18 +153,20 @@ def sweep_scores(job, config, pairs, source, snapshot):
 
 
 def queue_scores(model, references, snapshots):
-    baseline_jobs, sweeps = [], []
+    baseline_jobs, sweeps, sweep_jobs = [], [], []
     activity = Counter()
     for job in read_jobs(ROOT / "training_queue/queue.sqlite3").values():
         game = job["game"]
-        if job["gpu_type"] != model or game not in references or job["status"] == "held":
+        if job["gpu_type"] != model or game not in references:
             continue
         config = effective_config(job)
         training = config["JointTrainAgent"]
         retrieval = training["Retrieval"]
-        if retrieval["warmup_steps"] != TARGET_STEP:
-            continue
         pairs = retrieval.get("hash_target_pairs") or []
+        if pairs:
+            sweep_jobs.append((job, pairs))
+        if retrieval["warmup_steps"] != TARGET_STEP or job["status"] == "held":
+            continue
         if pairs:
             source = matched_source(job, snapshots)
             if source and job["completed_branches"]:
@@ -176,14 +185,107 @@ def queue_scores(model, references, snapshots):
     runs, progress = collect_queue_baselines(baseline_jobs, references)
     baselines = [{**row, "warmup_source": source} for row in runs
                  if (source := matched_source(row, snapshots))]
-    return baselines, sweeps, progress, activity
+    return baselines, sweeps, progress, activity, sweep_jobs
+
+
+def checkpoint_path(source):
+    path = (ROOT / source).resolve()
+    return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
+
+
+def combination_verdict(combo, tolerance):
+    if combo.mean_hns is None:
+        return "조합 자료 부족"
+    if not combo.passes(tolerance):
+        return "미충족"
+    if combo.mean_hns >= combo.paper_hns:
+        return "논문 이상"
+    if combo.mean_hns - combo.paper_hns >= -tolerance:
+        return "허용 오차 이내"
+    return "재현 성능 이상"
+
+
+def add_seed_coverage(workbook, combinations, tolerance, model, selections, snapshots, sweep_jobs, pools):
+    entries = {(entry["game"], entry["seed"]): entry for entry in selections.values()
+               if entry["gpu_type"] == model and entry["game"] in combinations}
+    json_paths = {(game, seed, checkpoint_path(path)) for (game, seed), entry in entries.items()
+                  for path in entry.get("warmups", [])}
+    local_paths = {(row["game"], row["seed"], path) for path, row in snapshots.items()}
+    jobs_by_source = defaultdict(list)
+    for job, pairs in sweep_jobs:
+        source = job.get("warmup_source")
+        key = (job["game"], job["seed"], checkpoint_path(source) if source else None)
+        branches = {f"retrieval_h{bits}_t{target}" for bits, target in pairs}
+        jobs_by_source[key].append((job, len(branches.intersection(job["completed_branches"])), len(branches)))
+
+    best_scores = {}
+    for methods in pools.values():
+        candidates = (candidate for settings in methods.values() for group in settings.values() for candidate in group)
+        for candidate in candidates:
+            snapshot = candidate.snapshot
+            key = (snapshot.game, snapshot.seed, snapshot.path)
+            best_scores[key] = max(best_scores.get(key, candidate.hns), candidate.hns)
+
+    seed_paths = json_paths | local_paths | jobs_by_source.keys()
+    represented = {(game, seed) for game, seed, _ in seed_paths}
+    seed_paths.update((game, seed, None) for game, seed in entries.keys() - represented)
+    selected = {(game, seed, path): hns for game, combo in combinations.items() if combo.passes(tolerance)
+                for _, seed, path, hns, _ in combo.checkpoints}
+
+    def seed_cells(key):
+        game, seed, path = key
+        entry = entries.get((game, seed))
+        seed_status = "미등록" if entry is None else "등록" if entry.get("enabled", True) else "비활성"
+        path_status = ("등록" if key in json_paths else "미등록") if path else None
+        jobs = jobs_by_source.get(key, [])
+        counts = Counter(SWEEP_STATES.get(job["status"], job["status"]) for job, _, _ in jobs)
+        status = " · ".join(f"{state} {count}" if count > 1 else state for state, count in counts.items())
+        branches = f"{sum(done for _, done, _ in jobs)}/{sum(total for _, _, total in jobs)}" if jobs else None
+        local_status = None
+        if path:
+            local_status = "재사용 가능" if key in local_paths else "호환성 미확인" if (ROOT / path).is_dir() else "없음"
+        return (seed_status, path_status, status or "미등록", branches, local_status,
+                " · ".join(job["id"] for job, _, _ in jobs) or None,
+                path or ("경로 미확정" if jobs else None))
+
+    common_headers = ("JSON 시드", "JSON 경로", "스윕 상태", "스윕 완료/전체", "로컬 warmup", "스윕 Job ID", "shared warmup 경로")
+    common_widths = (14, 14, 21, 18, 20, 39, 115)
+    secured = make_sheet(workbook, "확보 조합", (
+        "게임", "시드", "게임 조합 판정", "권장 시드 수", "조합 평균 HNS", "시드 HNS", *common_headers,
+    ), (21, 14, 21, 15, 17, 15, *common_widths))
+    extra = make_sheet(workbook, "조합 외 시드", (
+        "게임", "시드", "게임 조합 판정", "경로 최고 HNS", *common_headers,
+    ), (21, 14, 21, 17, *common_widths))
+    verdicts = {game: combination_verdict(combo, tolerance) for game, combo in combinations.items()}
+    for game, combo in combinations.items():
+        if not combo.passes(tolerance):
+            secured.append((game, None, verdicts[game], combo.required, combo.mean_hns))
+            number_format(secured, secured.max_row, "E")
+            continue
+        for _, seed, path, hns, _ in sorted(combo.checkpoints, key=lambda row: row[1]):
+            secured.append((game, seed, verdicts[game], combo.required, combo.mean_hns, hns,
+                            *seed_cells((game, seed, path))))
+            number_format(secured, secured.max_row, "E", "F")
+    for key in sorted(seed_paths - selected.keys(), key=lambda row: (row[0], row[1], row[2] or "")):
+        game, seed, _ = key
+        extra.append((game, seed, verdicts[game], best_scores.get(key), *seed_cells(key)))
+        number_format(extra, extra.max_row, "D")
+    for sheet in (secured, extra):
+        sheet.auto_filter.ref = f"A1:{get_column_letter(sheet.max_column)}{sheet.max_row}"
+
+    sources = workbook["기준"]
+    sources.append(("JSON 등록", f"{SEED_DIR.relative_to(ROOT)}/type_{model}.json의 시드와 해당 경로를 각각 확인합니다."))
+    sources.append(("조합 외 시드", "충족 조합에 쓰인 경로를 제외한 로컬 재사용 가능 경로, JSON 항목, 스윕 큐 작업을 표시합니다."))
+    sources.append(("스윕 상태", "로컬 SQLite의 해시·타겟 스윕 작업을 게임·시드·경로로 대조합니다. 경로 미확정 작업은 조합 외 시드에 표시합니다."))
+    sources.append(("조합 시트 갱신", "두 시드 시트는 실행 시점의 판정을 사용합니다. 허용 오차를 바꿀 때는 --paper-tolerance로 다시 실행하세요."))
 
 
 def export(args):
     required = required_seeds(args.allocation, args.gpu_type)
     references = paper_references(args.reference)
     references = {game: references[game] for game in required}
-    snapshots = local_warmups(args.gpu_type, required)
+    selections = read_seed_files()
+    snapshots = local_warmups(args.gpu_type, required, selections)
     available_seeds = defaultdict(set)
     for row in snapshots.values():
         available_seeds[row["game"]].add(row["seed"])
@@ -194,17 +296,15 @@ def export(args):
                   if row["state"] == "finished" and row["gpu_type"] == args.gpu_type
                   and (source := matched_source(row, snapshots))
                   and row["warmup_saved_step"] == snapshots[source]["warmup_saved_step"]]
-    baselines, sweeps, progress, activity = queue_scores(args.gpu_type, references, snapshots)
+    baselines, sweeps, progress, activity, sweep_jobs = queue_scores(args.gpu_type, references, snapshots)
     runs = historical + baselines + sweeps
     notes = owner_notes({Snapshot.from_row(row) for row in runs})
     pools = candidate_pools(runs, references, notes, args.strict_100k, all_methods=True)
     allocation = WarmupAllocation(args.allocation, required, available, args.gpu_type, activity)
-    write_workbook(args.output, references, pools, reports, args, progress=progress, allocation=allocation)
-    workbook = load_workbook(args.output, read_only=True, data_only=True)
-    try:
-        allowed, combinations = read_warmup_combinations(workbook, gpu_type=args.gpu_type)
-    finally:
-        workbook.close()
+    workbook = build_workbook(references, pools, reports, args, progress=progress, allocation=allocation)
+    allowed, combinations = read_warmup_combinations(workbook, gpu_type=args.gpu_type)
+    add_seed_coverage(workbook, combinations, allowed, args.gpu_type, selections, snapshots, sweep_jobs, pools)
+    save_workbook(workbook, args.output)
     passed = sum(combination.passes(allowed) for combination in combinations.values())
     print(f"{args.gpu_type}: {passed}/{len(required)} games meet the seed and HNS criteria.")
     print(f"{len(baselines)} local baseline evaluations, {len(sweeps)} local sweep stages, "
