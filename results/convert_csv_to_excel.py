@@ -12,6 +12,7 @@ from itertools import combinations
 from math import fsum
 import os
 from pathlib import Path
+import sqlite3
 from statistics import fmean, median, stdev
 import tempfile
 from zoneinfo import ZoneInfo
@@ -24,7 +25,8 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
 from hash_target_common import (
-    expected_rows, load_manifest, number, read_csv_rows, report_paths,
+    assigned_manifest, expected_rows, load_manifest, number, read_csv_rows, read_gpu_assignments,
+    report_paths, select_branch_rows,
 )
 
 # Keep these literal constants readable by baseline_campaign.py. The report uses
@@ -57,7 +59,8 @@ REPRODUCED_SCORES = {
 NAVY, LIGHT, GREEN, GRAY = '172B4D', 'F5F8FC', 'DFF2E7', 'E6EDF5'
 FONT = '맑은 고딕'
 STATE_LABELS = {'completed': '완료', 'running': '진행 중', 'pending': '대기',
-                'failed': '실패', 'interrupted': '중단', 'invalid': '검증 오류', 'evaluating': '평가 종료 대기'}
+                'paused': '일시정지', 'failed': '실패', 'interrupted': '중단',
+                'invalid': '검증 오류', 'evaluating': '평가 종료 대기'}
 IQM_DESCRIPTION = ('각 게임에 같은 총 가중치를 주고 공통 시드에 균등하게 나눕니다. '
                    'HNS를 정렬해 누적 가중치 25~75% 구간을 평균하며, 경계 점수는 해당 구간에 걸친 비중만 반영합니다.')
 
@@ -161,18 +164,15 @@ def comparison_statistics(jobs, games, settings, records, cohort):
 
 
 def aggregate(manifest, csv_rows):
-    jobs, samples, sample_for = {}, {}, {}
+    jobs, sample_ids = {}, {}
     for job in manifest['jobs']:
-        key = (job['game'], job['gpu_type'], job['seed'])
-        identity = samples.setdefault(key, job['id'])
+        identity = sample_ids.setdefault(job['warmup_id'], job['id'])
         jobs.setdefault(identity, job)
-        sample_for[job['id']] = identity
     games = sorted({job['game'] for job in jobs.values()})
     if set(games) - REFERENCE_SCORES.keys():
         raise ValueError(f'Missing Random/Human references: {set(games)-REFERENCE_SCORES.keys()}')
     retrieval_settings = [f'h{h} / t{t}' for h, t in manifest['pairs']]
-    rows, records = {}, {}
-    state_priority = {'completed': 4, 'evaluating': 3, 'running': 2, 'pending': 1}
+    rows = []
     for _, _, expected in expected_rows(manifest):
         key = expected['Job ID'], expected['Stage']
         row = dict(expected, State='pending', **{'Eval Return': None, 'Notes': ''})
@@ -180,13 +180,8 @@ def aggregate(manifest, csv_rows):
         if row['State'] not in STATE_LABELS:
             raise ValueError(f'Unknown result state: {row["State"]}')
         row['Eval Return'] = number(row.get('Eval Return')) if row['State'] == 'completed' else None
-        rows[key] = row
-        sample_setting = sample_for[row['Job ID']], row['Setting']
-        previous = records.get(sample_setting)
-        # For a warmup shared by multiple campaigns, prefer a validated score.
-        # Ties retain the first campaign's result.
-        if previous is None or state_priority.get(row['State'], 0) > state_priority.get(previous['State'], 0):
-            records[sample_setting] = row
+        rows.append(row)
+    records = {(sample_ids[row['Warmup ID']], row['Setting']): row for row in select_branch_rows(rows)}
     settings = (['Baseline'] if any(setting == 'Baseline' for _, setting in records) else []) + retrieval_settings
     expected_counts, completed = {}, {}
     for setting in settings:
@@ -198,7 +193,7 @@ def aggregate(manifest, csv_rows):
     included = {(record['Job ID'], record['Stage']) for (identity, setting), record in records.items()
                 if identity in comparison['common'] and setting in comparison['scored']}
     return dict(jobs=jobs, games=games, settings=settings, retrieval_settings=retrieval_settings,
-                rows=rows, records=records, included=included, expected_counts=expected_counts,
+                records=records, included=included, expected_counts=expected_counts,
                 counts={setting: len(done) for setting, done in completed.items()}, **comparison,
                 interim=comparison_statistics(jobs, games, settings, records, interim),
                 provisional=any(len(done) < expected_counts[setting] for setting, done in completed.items()))
@@ -456,15 +451,16 @@ def build_workbook(manifest,data,manifest_path):
                 ws.cell(row,col).comment=Comment(f'Warmup: {record["Warmup ID"]}\nJob: {record["Job ID"]}\n공통 비교 포함: {included}\n{record.get("Notes", "")}','STORM')
                 if record['State']!='completed':
                     ws.cell(row,col).fill=PatternFill('solid',fgColor='FFF2CC' if record['State'] in ('running','evaluating') else GRAY)
-    table(ws,'SeedScores',7,7+len(games)*len(settings),6+len(columns)+len(models))
+    if games:
+        table(ws,'SeedScores',7,7+len(games)*len(settings),6+len(columns)+len(models))
     widths(ws,[17,19,12,11,23,17,*([24]*(len(columns)+len(models)))])
     ws.freeze_panes='G8'
 
-    ws=sheet(wb,'실행 상세','실행 상세 | 이번 실험에 배정된 분기만 표시',
-             '1행 = 1개 warmup의 1개 설정 · 미완료 점수는 빈칸 · 같은 분기의 재시도는 한 결과만 채택',16)
+    ws=sheet(wb,'실행 상세','실행 상세 | warmup·설정별 상태와 최종 점수',
+             '같은 warmup과 설정은 한 행에 표시합니다. 검증된 완료 결과를 우선하며 미완료 점수는 빈칸으로 표시합니다.',16)
     headers(ws,6,['게임','GPU 모델','시드','설정','hash_bits','target','상태','평가 평균 점수','HNS','평가 체크포인트','평가 정밀도','평가 episodes',
                   '실제 warmup step','Warmup ID','공통 비교 포함','비고','Run ID','큐 Job ID','Stage','로컬 Run 이름','Warmup 경로','출처','갱신 시각'])
-    for rr,record in enumerate(data['rows'].values(),7):
+    for rr,record in enumerate(data['records'].values(),7):
         score=record['Eval Return']
         included = (record['Job ID'], record['Stage']) in data['included']
         line(ws,rr,[record['Game'],record['GPU Type'],int(record['Seed']),record['Setting'],record['Hash Bits'],record['Retrieval Target'],
@@ -474,7 +470,8 @@ def build_workbook(manifest,data,manifest_path):
                     record.get('Run ID'),record['Job ID'],record['Stage'],record['Local Run Name'],record['Warmup Directory'],record.get('Source'),record.get('Updated At')],
              control=record['Setting']=='Baseline')
         formats(ws,rr,{8:'#,##0.00',9:'0.0000'})
-    table(ws,'RunDetails',6,6+len(data['rows']),23)
+    if data['records']:
+        table(ws,'RunDetails',6,6+len(data['records']),23)
     widths(ws,[17,16,12,19,12,11,17,20,16,21,17,17,22,26,19,65,20,38,24,65,85,20,30])
     ws.column_dimensions.group('Q','W',outline_level=1,hidden=True)
     ws.freeze_panes='H7'
@@ -483,8 +480,8 @@ def build_workbook(manifest,data,manifest_path):
     rules=[
         ('실험 ID',manifest['campaign_id']),('고정 목록',str(Path(manifest_path).resolve())),
         ('대상',f'{len(data["jobs"])}개 warmup · {len(data["retrieval_settings"])}개 hash/target 쌍'
-                f' · baseline {data["expected_counts"].get("Baseline", 0)}개 warmup · {len(data["rows"])}개 예정 분기'),
-        ('수집 범위','고정 목록의 Job ID와 정확한 로컬 Run 이름에 해당하는 결과만 사용합니다. 여러 캠페인이 같은 warmup을 쓰면 설정당 한 점수를 집계합니다.'),
+                f' · baseline {data["expected_counts"].get("Baseline", 0)}개 warmup · {len(data["records"])}개 예정 분기'),
+        ('수집 범위','고정 목록에서 현재 GPU 배정에 맞는 작업을 집계합니다. 같은 warmup을 쓴 여러 캠페인의 점수는 설정당 하나를 집계합니다.'),
         ('완료 판정','설정/게임/시드/warmup 및 최종 평가 조건을 검증. 로컬 완료 마커 또는 finished W&B run과 모든 episode 결과가 필요.'),
         ('전체 비교','같은 warmup에서 비교할 수 있는 조합 수를 최대화하고, 동률이면 공통 게임·시드 수가 많은 후보를 선택합니다. 게임별 비교와 히트맵에도 같은 표본을 사용합니다.'),
         ('중간 비교','두 조합 이상에 공통인 게임·시드 수를 최대화하고, 동률이면 조합 수가 많은 후보를 선택합니다. 사용한 게임·시드의 최종 점수를 아래에 표시합니다.'),
@@ -511,12 +508,15 @@ def build_workbook(manifest,data,manifest_path):
     return wb
 
 
-def main(csv_path=None,output_path=None,*,manifest_path=None,experiment=None):
+def main(csv_path=None,output_path=None,*,manifest_path=None,experiment=None,gpu_assignments=None):
     manifest_path,csv_path,output_path=report_paths(experiment,manifest=manifest_path,csv=csv_path,excel=output_path)
     manifest=load_manifest(manifest_path)
     if experiment and manifest.get('experiment_name') not in (None,experiment):
         raise ValueError('The selected manifest belongs to another --experiment')
     rows=read_csv_rows(csv_path,manifest)
+    if gpu_assignments is None:
+        gpu_assignments = read_gpu_assignments(Path(manifest['root'])/'training_queue/queue.sqlite3')
+    manifest=assigned_manifest(manifest,gpu_assignments)
     data=aggregate(manifest,rows)
     wb=build_workbook(manifest,data,manifest_path)
     output_path.parent.mkdir(parents=True,exist_ok=True)
@@ -543,5 +543,5 @@ if __name__=='__main__':
     args=parser.parse_args()
     try:
         main(args.csv,args.output,manifest_path=args.manifest,experiment=args.experiment)
-    except (ValueError,OSError) as error:
+    except (ValueError,OSError,sqlite3.Error) as error:
         parser.exit(1,f'{error}\n')

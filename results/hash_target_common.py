@@ -29,6 +29,8 @@ FIELDS = ['Schema Version', 'Campaign ID', 'Job ID', 'Stage', 'Game', 'GPU Type'
           'Eval Seed', 'Episode SD', 'Run ID', 'Source', 'Created At', 'Updated At',
           'Attempt Count', 'Notes']
 STATIC_FIELDS = FIELDS[:16]
+RESULT_PRIORITY = {'paused': 0, 'failed': 1, 'interrupted': 1, 'invalid': 1,
+                   'pending': 2, 'running': 3, 'evaluating': 4, 'completed': 5}
 
 
 def digest(value):
@@ -143,6 +145,29 @@ def read_jobs(database):
         rows = db.execute('SELECT id,status,payload,created,worker FROM jobs ORDER BY seq').fetchall()
     return {identity: dict(json.loads(payload), status=status, created=created, worker=worker)
             for identity, status, payload, created, worker in rows}
+
+
+def read_gpu_assignments(database):
+    database = Path(database).resolve()
+    if not database.exists():
+        return {}
+    assignments = {}
+    with sqlite3.connect(database.as_uri() + '?mode=ro', uri=True, timeout=10) as db:
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='events'").fetchone():
+            return assignments
+        for (raw,) in db.execute("SELECT details FROM events WHERE event='paused' ORDER BY seq"):
+            details = json.loads(raw)
+            # Reallocation events record the destination model and the affected game.
+            match = re.fullmatch(r'Assigned to ([\w-]+) in final GPU allocation', details.get('reason') or '')
+            if match and details.get('game'):
+                assignments[details['game']] = match[1]
+    return assignments
+
+
+def assigned_manifest(manifest, gpu_assignments):
+    jobs = [job for job in manifest['jobs']
+            if gpu_assignments.get(job['game'], job['gpu_type']) == job['gpu_type']]
+    return {**manifest, 'jobs': jobs}
 
 
 def command_arg(command, key):
@@ -384,6 +409,17 @@ def expected_rows(manifest):
                        stage['target'], job['warmup_id'], job['warmup_source'], job['resume_warmup'],
                        job['warmup_step'], stage['local_name'], digest(stage_config(job, stage))]))
             yield job, stage, row
+
+
+def select_branch_rows(rows):
+    """Select one result per warmup and setting, retaining source job metadata."""
+    selected = {}
+    for row in rows:
+        key = row['Warmup ID'], row['Stage']
+        previous = selected.get(key)
+        if previous is None or RESULT_PRIORITY[row['State']] > RESULT_PRIORITY[previous['State']]:
+            selected[key] = row
+    return list(selected.values())
 
 
 def validate_row(row, expected, manifest):

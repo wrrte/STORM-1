@@ -28,7 +28,7 @@ from hash_target_common import (
     build_manifest, command_arg, config_mismatch, effective_config, expected_rows, get, load_manifest,
     now, number, read_csv_rows, read_jobs, report_lock, same_path, stage_config,
     report_paths, list_experiments, plan_proves_source, check_source, evaluation_fields, local_result,
-    merge_manifests, validate_row,
+    assigned_manifest, merge_manifests, read_gpu_assignments, select_branch_rows, validate_row,
 )
 
 
@@ -127,6 +127,8 @@ def fetch_results(manifest, live_jobs, root, workers=8, project='choemj-kaist/ST
 def base_state(job, stage, live):
     if not live:
         return 'pending'
+    if live['status'] == 'paused':
+        return 'paused'
     remaining = [key for key in (live.get('plan') or {s['key']: None for s in job['stages']})
                  if key not in live.get('completed_branches', [])]
     if remaining and stage['key'] == remaining[0]:
@@ -245,14 +247,16 @@ def main(workers=8, output_path=None, offline=False, *, manifest_path=None,
             cached = read_cache(output, manifest)
         for name, source in sources.items():
             inherit_cache(cached, read_cache(source_paths[name][1], source), manifest)
-        if offline:
+        gpu_assignments = read_gpu_assignments(database)
+        assigned = assigned_manifest(manifest, gpu_assignments)
+        if offline or not assigned['jobs']:
             remote, issues = {}, {}
         else:
             try:
-                remote, issues = fetch_results(manifest, live, root, workers, project)
+                remote, issues = fetch_results(assigned, live, root, workers, project)
             except Exception as error:
                 raise RuntimeError('W&B query failed. Use --offline --excel to refresh local results.') from error
-        rows = collect_rows(manifest, live, root, cached, remote, issues)
+        rows = collect_rows(assigned, live, root, cached, remote, issues)
         buffer = io.StringIO(newline='')
         writer = csv.DictWriter(buffer, fieldnames=FIELDS, lineterminator='\n')
         writer.writeheader()
@@ -261,11 +265,13 @@ def main(workers=8, output_path=None, offline=False, *, manifest_path=None,
             atomic_text(manifest_path, json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
             print(f'Frozen campaign: {len(manifest["jobs"])} jobs → {manifest_path}')
         atomic_text(output, buffer.getvalue())
-        completed = sum(row['State'] == 'completed' for row in rows)
-        print(f'{completed}/{len(rows)} completed branches → {output}')
+        branches = select_branch_rows(rows)
+        completed = sum(row['State'] == 'completed' for row in branches)
+        print(f'{completed}/{len(branches)} completed branches → {output}')
         if excel_path is not None:
             from convert_csv_to_excel import main as convert_excel
-            convert_excel(csv_path=output, output_path=excel_path, manifest_path=manifest_path, experiment=experiment)
+            convert_excel(csv_path=output, output_path=excel_path, manifest_path=manifest_path,
+                          experiment=experiment, gpu_assignments=gpu_assignments)
     return output
 
 

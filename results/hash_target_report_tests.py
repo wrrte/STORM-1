@@ -131,6 +131,49 @@ class ReportTests(unittest.TestCase):
         self.manifest_path.write_text(json.dumps(bad))
         with self.assertRaisesRegex(ValueError,'modified'):load_manifest(self.manifest_path)
 
+    def test_reports_only_show_jobs_on_the_assigned_gpu(self):
+        self.add_job('old-boxing', 'Boxing', '3090', 3333)
+        self.manifest = build_manifest(self.jobs, self.root, gpu_type=None)
+        atomic_text(self.manifest_path, json.dumps(self.manifest))
+        self.write_local('j0', score=900)
+        self.write_local('j3', score=1200)
+        csv_path = self.root/'runs.csv'
+        excel_path = self.root/'results.xlsx'
+        collector.main(output_path=csv_path, offline=True, manifest_path=self.manifest_path, root=self.root)
+
+        with sqlite3.connect(self.database) as db:
+            db.execute('CREATE TABLE events(seq INTEGER PRIMARY KEY, event TEXT, details TEXT)')
+            for game, reason in [
+                ('Alien', 'Assigned to TITAN_RTX in final GPU allocation'),
+                ('Alien', 'Assigned to A6000 in final GPU allocation'),
+                ('Boxing', 'Assigned to A6000 in final GPU allocation'),
+                ('Frostbite', 'Replaced by retrieval-only sweep'),
+            ]:
+                db.execute("INSERT INTO events(event, details) VALUES('paused', ?)",
+                           (json.dumps({'game': game, 'reason': reason}),))
+            db.execute("UPDATE jobs SET status='paused' WHERE id IN ('j0', 'j1', 'j2', 'old-boxing')")
+
+        # Re-export from a CSV captured before the allocation changed.
+        report.main(csv_path, excel_path, manifest_path=self.manifest_path)
+        before = load_workbook(excel_path, data_only=True)
+        self.assertEqual(
+            {row[:2] for row in before['실행 상세'].iter_rows(min_row=7, values_only=True)},
+            {('Alien', 'A6000'), ('Frostbite', '3090')},
+        )
+
+        collector.main(output_path=csv_path, offline=True, manifest_path=self.manifest_path,
+                       root=self.root, excel_path=excel_path)
+        rows = read_csv_rows(csv_path, self.manifest)
+        self.assertEqual({identity for identity, _ in rows}, {'j2', 'j3'})
+        self.assertEqual(rows['j2', 'retrieval_h9_t4']['State'], 'paused')
+        self.assertEqual(len(load_manifest(self.manifest_path)['jobs']), 5)
+        workbook = load_workbook(excel_path, data_only=True)
+        self.assertIn('사용 표본 1/2개', workbook['전체 비교']['A3'].value)
+        self.assertEqual(
+            {row[:2] for row in workbook['실행 상세'].iter_rows(min_row=7, values_only=True)},
+            {('Alien', 'A6000'), ('Frostbite', '3090')},
+        )
+
     def test_configuration_validation_supports_nested_and_flat_wandb_config(self):
         expected={'Models':{'Agent':{'HiddenDim':512}},'JointTrainAgent':{'EvalSeed':0}}
         flat={'Models.Agent.HiddenDim':512,'JointTrainAgent.EvalSeed':0}
@@ -388,6 +431,7 @@ class ReportTests(unittest.TestCase):
                 if 'retrieval-only' in name:
                     job['overrides'][PREFIX+'enable'] = ['retrieval']
                 db.execute('UPDATE jobs SET payload=? WHERE id=?', (json.dumps(job), job['id']))
+            db.execute("UPDATE jobs SET status='paused' WHERE id=?", (anchor['id'],))
         _, _, baseline = self.write_local(key='baseline', score=900)
         collector.main(offline=True, root=self.root, experiment=defaults[0])
         (baseline/'final_evaluation.json').unlink()
@@ -404,6 +448,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual({job['id'] for job in combined['jobs']}, {job['id'] for job in experiment_jobs.values()})
         rows = read_csv_rows(csv_path, combined)
         self.assertNotIn(('replacement', 'baseline'), rows)
+        self.assertEqual(rows['j0', 'retrieval_h9_t4']['State'], 'paused')
         data = report.aggregate(combined, rows)
         self.assertEqual(len(data['jobs']), len(defaults) - 1)
         self.assertEqual(data['records']['j0', 'Baseline']['Eval Return'], 900)
@@ -413,6 +458,15 @@ class ReportTests(unittest.TestCase):
         self.assertNotIn(('j0', 'retrieval_h9_t4'), data['included'])
         workbook = load_workbook(excel_path, data_only=True)
         self.assertIn('사용 표본 1/', workbook['중간 비교']['A2'].value)
+        details = list(workbook['실행 상세'].iter_rows(min_row=7, values_only=True))
+        self.assertEqual(len(details), len(data['records']))
+        self.assertIn(f'3/{len(details)} completed branches', result.stdout)
+        anchor_details = [row for row in details if row[:3] == ('Alien', '3090', 3333)]
+        self.assertEqual(len(anchor_details), len(GRID) + 1)
+        by_setting = {row[3]: (row[6], row[7], row[17]) for row in anchor_details}
+        self.assertEqual(by_setting['h9 / t4'], ('완료', 1200, 'replacement'))
+        self.assertEqual(by_setting['h9 / t8'], ('완료', 1300, 'replacement'))
+        self.assertEqual(by_setting['h9 / t16'], ('대기', None, 'replacement'))
 
         result = subprocess.run(command + ['--experiment', alternate], cwd=ROOT/'results', capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
