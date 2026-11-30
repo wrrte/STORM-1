@@ -16553,16 +16553,3113 @@
         "retrieval_h12_t8": "/mnt/hdd_4A/choemj/STORM-1/ckpt/RoadRunner-seed2000008-queue-894667c4b738440dbc27e19547a401a2_collector_Shared/shared_warmup_51000",
         "retrieval_h12_t16": "/mnt/hdd_4A/choemj/STORM-1/ckpt/RoadRunner-seed2000008-queue-894667c4b738440dbc27e19547a401a2_collector_Shared/shared_warmup_51000"
       }
+    },
+    {
+      "id": "2f4431982a9840b8bc1953f448c5bfce",
+      "name": "Freeway-seed6000-queue-2f4431982a9840b8bc1953f448c5bfce",
+      "game": "Freeway",
+      "gpu_type": "A6000",
+      "seed": 6000,
+      "created": 1795675175.072166,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": true
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Freeway-6000_Both/shared_warmup_50000",
+      "resume_warmup": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+      "warmup_step": 50000,
+      "warmup_id": "cb617c1abffbfaddff54",
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Freeway-seed6000-queue-2f4431982a9840b8bc1953f448c5bfce_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Freeway-seed6000-queue-2f4431982a9840b8bc1953f448c5bfce_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Freeway-seed6000-queue-2f4431982a9840b8bc1953f448c5bfce_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Freeway-seed6000-queue-2f4431982a9840b8bc1953f448c5bfce_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Freeway-seed6000-queue-2f4431982a9840b8bc1953f448c5bfce_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Freeway-seed6000-queue-2f4431982a9840b8bc1953f448c5bfce_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Freeway-seed6000-queue-2f4431982a9840b8bc1953f448c5bfce_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Freeway-seed6000-queue-2f4431982a9840b8bc1953f448c5bfce_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Freeway-seed6000-queue-2f4431982a9840b8bc1953f448c5bfce_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Freeway-seed6000-queue-2f4431982a9840b8bc1953f448c5bfce_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Freeway-seed6000-queue-2f4431982a9840b8bc1953f448c5bfce_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Freeway-seed6000-queue-2f4431982a9840b8bc1953f448c5bfce_h12_t16_retrieval"
+        }
+      ],
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "b072e560ea434ab19e3abb506d3c794a",
+      "name": "Freeway-seed6010-queue-b072e560ea434ab19e3abb506d3c794a",
+      "game": "Freeway",
+      "gpu_type": "A6000",
+      "seed": 6010,
+      "created": 1795675175.0728397,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": true
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Freeway-6010_Both/shared_warmup_50000",
+      "resume_warmup": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
+      "warmup_step": 50000,
+      "warmup_id": "8d709e3c6bd1a91a1c5c",
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Freeway-seed6010-queue-b072e560ea434ab19e3abb506d3c794a_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Freeway-seed6010-queue-b072e560ea434ab19e3abb506d3c794a_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Freeway-seed6010-queue-b072e560ea434ab19e3abb506d3c794a_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Freeway-seed6010-queue-b072e560ea434ab19e3abb506d3c794a_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Freeway-seed6010-queue-b072e560ea434ab19e3abb506d3c794a_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Freeway-seed6010-queue-b072e560ea434ab19e3abb506d3c794a_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Freeway-seed6010-queue-b072e560ea434ab19e3abb506d3c794a_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Freeway-seed6010-queue-b072e560ea434ab19e3abb506d3c794a_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Freeway-seed6010-queue-b072e560ea434ab19e3abb506d3c794a_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Freeway-seed6010-queue-b072e560ea434ab19e3abb506d3c794a_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Freeway-seed6010-queue-b072e560ea434ab19e3abb506d3c794a_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Freeway-seed6010-queue-b072e560ea434ab19e3abb506d3c794a_h12_t16_retrieval"
+        }
+      ],
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "622225cebf7742c2abbaec22a1d87725",
+      "name": "Boxing-seed6010-queue-622225cebf7742c2abbaec22a1d87725",
+      "game": "Boxing",
+      "gpu_type": "A6000",
+      "seed": 6010,
+      "created": 1795675175.0732052,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Boxing-6010_Shared/shared_warmup_51575",
+      "resume_warmup": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+      "warmup_step": 51575,
+      "warmup_id": "f2ab937ed2ead7d1e20d",
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Boxing-seed6010-queue-622225cebf7742c2abbaec22a1d87725_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Boxing-seed6010-queue-622225cebf7742c2abbaec22a1d87725_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Boxing-seed6010-queue-622225cebf7742c2abbaec22a1d87725_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Boxing-seed6010-queue-622225cebf7742c2abbaec22a1d87725_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Boxing-seed6010-queue-622225cebf7742c2abbaec22a1d87725_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Boxing-seed6010-queue-622225cebf7742c2abbaec22a1d87725_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Boxing-seed6010-queue-622225cebf7742c2abbaec22a1d87725_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Boxing-seed6010-queue-622225cebf7742c2abbaec22a1d87725_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Boxing-seed6010-queue-622225cebf7742c2abbaec22a1d87725_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Boxing-seed6010-queue-622225cebf7742c2abbaec22a1d87725_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Boxing-seed6010-queue-622225cebf7742c2abbaec22a1d87725_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Boxing-seed6010-queue-622225cebf7742c2abbaec22a1d87725_h12_t16_retrieval"
+        }
+      ],
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "f2062ff0ab084029ba914c507efb2a01",
+      "name": "Boxing-seed6020-queue-f2062ff0ab084029ba914c507efb2a01",
+      "game": "Boxing",
+      "gpu_type": "A6000",
+      "seed": 6020,
+      "created": 1795675175.073532,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Boxing-6020_Both/shared_warmup_50406",
+      "resume_warmup": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+      "warmup_step": 50406,
+      "warmup_id": "01e181982095291e2dbc",
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Boxing-seed6020-queue-f2062ff0ab084029ba914c507efb2a01_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Boxing-seed6020-queue-f2062ff0ab084029ba914c507efb2a01_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Boxing-seed6020-queue-f2062ff0ab084029ba914c507efb2a01_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Boxing-seed6020-queue-f2062ff0ab084029ba914c507efb2a01_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Boxing-seed6020-queue-f2062ff0ab084029ba914c507efb2a01_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Boxing-seed6020-queue-f2062ff0ab084029ba914c507efb2a01_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Boxing-seed6020-queue-f2062ff0ab084029ba914c507efb2a01_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Boxing-seed6020-queue-f2062ff0ab084029ba914c507efb2a01_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Boxing-seed6020-queue-f2062ff0ab084029ba914c507efb2a01_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Boxing-seed6020-queue-f2062ff0ab084029ba914c507efb2a01_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Boxing-seed6020-queue-f2062ff0ab084029ba914c507efb2a01_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Boxing-seed6020-queue-f2062ff0ab084029ba914c507efb2a01_h12_t16_retrieval"
+        }
+      ],
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "996bb7c4b8114aa785d37d1caa34d86b",
+      "name": "Boxing-seed6040-queue-996bb7c4b8114aa785d37d1caa34d86b",
+      "game": "Boxing",
+      "gpu_type": "A6000",
+      "seed": 6040,
+      "created": 1795675175.0738356,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
+      "warmup_step": 50048,
+      "warmup_id": "4abedee5d9e7423838c6",
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Boxing-seed6040-queue-996bb7c4b8114aa785d37d1caa34d86b_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Boxing-seed6040-queue-996bb7c4b8114aa785d37d1caa34d86b_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Boxing-seed6040-queue-996bb7c4b8114aa785d37d1caa34d86b_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Boxing-seed6040-queue-996bb7c4b8114aa785d37d1caa34d86b_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Boxing-seed6040-queue-996bb7c4b8114aa785d37d1caa34d86b_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Boxing-seed6040-queue-996bb7c4b8114aa785d37d1caa34d86b_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Boxing-seed6040-queue-996bb7c4b8114aa785d37d1caa34d86b_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Boxing-seed6040-queue-996bb7c4b8114aa785d37d1caa34d86b_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Boxing-seed6040-queue-996bb7c4b8114aa785d37d1caa34d86b_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Boxing-seed6040-queue-996bb7c4b8114aa785d37d1caa34d86b_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Boxing-seed6040-queue-996bb7c4b8114aa785d37d1caa34d86b_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Boxing-seed6040-queue-996bb7c4b8114aa785d37d1caa34d86b_h12_t16_retrieval"
+        }
+      ],
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "d16ce7cd0db14309981804e2c73cbd58",
+      "name": "BattleZone-seed6000-queue-d16ce7cd0db14309981804e2c73cbd58",
+      "game": "BattleZone",
+      "gpu_type": "A6000",
+      "seed": 6000,
+      "created": 1795675175.0741549,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "warmup_source": "/home/choemj/STORM-1/ckpt/BattleZone-6000_Shared/shared_warmup_50711",
+      "resume_warmup": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+      "warmup_step": 50711,
+      "warmup_id": "302709be939cac66aed3",
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "BattleZone-seed6000-queue-d16ce7cd0db14309981804e2c73cbd58_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "BattleZone-seed6000-queue-d16ce7cd0db14309981804e2c73cbd58_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "BattleZone-seed6000-queue-d16ce7cd0db14309981804e2c73cbd58_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "BattleZone-seed6000-queue-d16ce7cd0db14309981804e2c73cbd58_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "BattleZone-seed6000-queue-d16ce7cd0db14309981804e2c73cbd58_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "BattleZone-seed6000-queue-d16ce7cd0db14309981804e2c73cbd58_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "BattleZone-seed6000-queue-d16ce7cd0db14309981804e2c73cbd58_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "BattleZone-seed6000-queue-d16ce7cd0db14309981804e2c73cbd58_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "BattleZone-seed6000-queue-d16ce7cd0db14309981804e2c73cbd58_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "BattleZone-seed6000-queue-d16ce7cd0db14309981804e2c73cbd58_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "BattleZone-seed6000-queue-d16ce7cd0db14309981804e2c73cbd58_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "BattleZone-seed6000-queue-d16ce7cd0db14309981804e2c73cbd58_h12_t16_retrieval"
+        }
+      ],
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "fe5c924f4b1f42b8a206605160d41c60",
+      "name": "BattleZone-seed6020-queue-fe5c924f4b1f42b8a206605160d41c60",
+      "game": "BattleZone",
+      "gpu_type": "A6000",
+      "seed": 6020,
+      "created": 1795675175.074492,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "warmup_source": "/home/choemj/STORM-1/ckpt/BattleZone-6020_Shared/shared_warmup_50450",
+      "resume_warmup": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+      "warmup_step": 50450,
+      "warmup_id": "8d81abad49d6e345eedc",
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "BattleZone-seed6020-queue-fe5c924f4b1f42b8a206605160d41c60_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "BattleZone-seed6020-queue-fe5c924f4b1f42b8a206605160d41c60_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "BattleZone-seed6020-queue-fe5c924f4b1f42b8a206605160d41c60_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "BattleZone-seed6020-queue-fe5c924f4b1f42b8a206605160d41c60_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "BattleZone-seed6020-queue-fe5c924f4b1f42b8a206605160d41c60_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "BattleZone-seed6020-queue-fe5c924f4b1f42b8a206605160d41c60_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "BattleZone-seed6020-queue-fe5c924f4b1f42b8a206605160d41c60_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "BattleZone-seed6020-queue-fe5c924f4b1f42b8a206605160d41c60_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "BattleZone-seed6020-queue-fe5c924f4b1f42b8a206605160d41c60_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "BattleZone-seed6020-queue-fe5c924f4b1f42b8a206605160d41c60_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "BattleZone-seed6020-queue-fe5c924f4b1f42b8a206605160d41c60_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "BattleZone-seed6020-queue-fe5c924f4b1f42b8a206605160d41c60_h12_t16_retrieval"
+        }
+      ],
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "45f2fce84d5a4f12b975ca3d298e41c5",
+      "name": "Krull-seed6050-queue-45f2fce84d5a4f12b975ca3d298e41c5",
+      "game": "Krull",
+      "gpu_type": "A6000",
+      "seed": 6050,
+      "created": 1795675175.0747592,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
+      "warmup_step": 50452,
+      "warmup_id": "f328dd04340c72d174e5",
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Krull-seed6050-queue-45f2fce84d5a4f12b975ca3d298e41c5_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Krull-seed6050-queue-45f2fce84d5a4f12b975ca3d298e41c5_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Krull-seed6050-queue-45f2fce84d5a4f12b975ca3d298e41c5_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Krull-seed6050-queue-45f2fce84d5a4f12b975ca3d298e41c5_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Krull-seed6050-queue-45f2fce84d5a4f12b975ca3d298e41c5_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Krull-seed6050-queue-45f2fce84d5a4f12b975ca3d298e41c5_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Krull-seed6050-queue-45f2fce84d5a4f12b975ca3d298e41c5_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Krull-seed6050-queue-45f2fce84d5a4f12b975ca3d298e41c5_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Krull-seed6050-queue-45f2fce84d5a4f12b975ca3d298e41c5_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Krull-seed6050-queue-45f2fce84d5a4f12b975ca3d298e41c5_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Krull-seed6050-queue-45f2fce84d5a4f12b975ca3d298e41c5_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Krull-seed6050-queue-45f2fce84d5a4f12b975ca3d298e41c5_h12_t16_retrieval"
+        }
+      ],
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "959cf59666a54ba29874b73abc69891a",
+      "name": "Krull-seed6070-queue-959cf59666a54ba29874b73abc69891a",
+      "game": "Krull",
+      "gpu_type": "A6000",
+      "seed": 6070,
+      "created": 1795675175.0750682,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
+      "warmup_step": 51367,
+      "warmup_id": "81d813191fdcbfe64c6a",
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Krull-seed6070-queue-959cf59666a54ba29874b73abc69891a_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Krull-seed6070-queue-959cf59666a54ba29874b73abc69891a_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Krull-seed6070-queue-959cf59666a54ba29874b73abc69891a_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Krull-seed6070-queue-959cf59666a54ba29874b73abc69891a_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Krull-seed6070-queue-959cf59666a54ba29874b73abc69891a_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Krull-seed6070-queue-959cf59666a54ba29874b73abc69891a_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Krull-seed6070-queue-959cf59666a54ba29874b73abc69891a_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Krull-seed6070-queue-959cf59666a54ba29874b73abc69891a_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Krull-seed6070-queue-959cf59666a54ba29874b73abc69891a_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Krull-seed6070-queue-959cf59666a54ba29874b73abc69891a_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Krull-seed6070-queue-959cf59666a54ba29874b73abc69891a_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Krull-seed6070-queue-959cf59666a54ba29874b73abc69891a_h12_t16_retrieval"
+        }
+      ],
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "31f96b5682524f869661311768fcffdb",
+      "name": "Krull-seed7000-queue-31f96b5682524f869661311768fcffdb",
+      "game": "Krull",
+      "gpu_type": "A6000",
+      "seed": 7000,
+      "created": 1795675175.0753617,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
+      "warmup_step": 51060,
+      "warmup_id": "5c492102c779235c1c53",
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Krull-seed7000-queue-31f96b5682524f869661311768fcffdb_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Krull-seed7000-queue-31f96b5682524f869661311768fcffdb_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Krull-seed7000-queue-31f96b5682524f869661311768fcffdb_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Krull-seed7000-queue-31f96b5682524f869661311768fcffdb_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Krull-seed7000-queue-31f96b5682524f869661311768fcffdb_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Krull-seed7000-queue-31f96b5682524f869661311768fcffdb_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Krull-seed7000-queue-31f96b5682524f869661311768fcffdb_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Krull-seed7000-queue-31f96b5682524f869661311768fcffdb_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Krull-seed7000-queue-31f96b5682524f869661311768fcffdb_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Krull-seed7000-queue-31f96b5682524f869661311768fcffdb_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Krull-seed7000-queue-31f96b5682524f869661311768fcffdb_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Krull-seed7000-queue-31f96b5682524f869661311768fcffdb_h12_t16_retrieval"
+        }
+      ],
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "98f7c36ee0d14ae7872c3ea5fde25fc3",
+      "name": "Krull-seed7020-queue-98f7c36ee0d14ae7872c3ea5fde25fc3",
+      "game": "Krull",
+      "gpu_type": "A6000",
+      "seed": 7020,
+      "created": 1795675175.075649,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
+      "warmup_step": 50529,
+      "warmup_id": "2cdb59561f1d1f715c41",
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Krull-seed7020-queue-98f7c36ee0d14ae7872c3ea5fde25fc3_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Krull-seed7020-queue-98f7c36ee0d14ae7872c3ea5fde25fc3_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Krull-seed7020-queue-98f7c36ee0d14ae7872c3ea5fde25fc3_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Krull-seed7020-queue-98f7c36ee0d14ae7872c3ea5fde25fc3_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Krull-seed7020-queue-98f7c36ee0d14ae7872c3ea5fde25fc3_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Krull-seed7020-queue-98f7c36ee0d14ae7872c3ea5fde25fc3_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Krull-seed7020-queue-98f7c36ee0d14ae7872c3ea5fde25fc3_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Krull-seed7020-queue-98f7c36ee0d14ae7872c3ea5fde25fc3_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Krull-seed7020-queue-98f7c36ee0d14ae7872c3ea5fde25fc3_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Krull-seed7020-queue-98f7c36ee0d14ae7872c3ea5fde25fc3_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Krull-seed7020-queue-98f7c36ee0d14ae7872c3ea5fde25fc3_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Krull-seed7020-queue-98f7c36ee0d14ae7872c3ea5fde25fc3_h12_t16_retrieval"
+        }
+      ],
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "d16d338e3d774900854385d98f7150e6",
+      "name": "UpNDown-seed6030-queue-d16d338e3d774900854385d98f7150e6",
+      "game": "UpNDown",
+      "gpu_type": "A6000",
+      "seed": 6030,
+      "created": 1795675175.075935,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "warmup_source": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+      "warmup_step": 50056,
+      "warmup_id": "5b5811f2bde4b6109e25",
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "UpNDown-seed6030-queue-d16d338e3d774900854385d98f7150e6_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "UpNDown-seed6030-queue-d16d338e3d774900854385d98f7150e6_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "UpNDown-seed6030-queue-d16d338e3d774900854385d98f7150e6_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "UpNDown-seed6030-queue-d16d338e3d774900854385d98f7150e6_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "UpNDown-seed6030-queue-d16d338e3d774900854385d98f7150e6_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "UpNDown-seed6030-queue-d16d338e3d774900854385d98f7150e6_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "UpNDown-seed6030-queue-d16d338e3d774900854385d98f7150e6_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "UpNDown-seed6030-queue-d16d338e3d774900854385d98f7150e6_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "UpNDown-seed6030-queue-d16d338e3d774900854385d98f7150e6_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "UpNDown-seed6030-queue-d16d338e3d774900854385d98f7150e6_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "UpNDown-seed6030-queue-d16d338e3d774900854385d98f7150e6_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "UpNDown-seed6030-queue-d16d338e3d774900854385d98f7150e6_h12_t16_retrieval"
+        }
+      ],
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056"
+      },
+      "source_root": "/home/choemj/STORM-1"
     }
   ],
-  "campaign_id": "hash-grid-8151c3e6a84321da",
-  "created_at": "2026-11-27T09:34:54.095507+00:00",
+  "campaign_id": "hash-grid-f969de5162fda8ab",
+  "created_at": "2026-11-30T05:57:11.513757+00:00",
   "experiment_name": "hash-grid-anchor-rehash-combined",
   "experiment_names": [
     "hash-grid-anchor-rehash-20261125",
     "hash-grid-anchor-rehash-3090-additions-20261126",
     "hash-grid-anchor-rehash-3090-retrieval-only-20261127",
     "hash-grid-anchor-rehash-3090-additions-retrieval-only-20261127",
-    "hash-grid-anchor-rehash-3090-roadrunner-retrieval-only-20261127"
+    "hash-grid-anchor-rehash-3090-roadrunner-retrieval-only-20261127",
+    "a6000-20261126-grid"
   ]
 }

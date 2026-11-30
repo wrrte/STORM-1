@@ -20,6 +20,7 @@ ROOT = HERE.parent
 DEFAULT_MANIFEST = HERE / 'hash_target_campaign.json'
 DEFAULT_CSV = HERE / 'hash_target_runs.csv'
 DEFAULT_EXCEL = HERE / 'hash_target_results.xlsx'
+GPU_ALLOCATION_FILE = 'warmup_gpu_assignment_kangaroo_3090_20261126.xlsx'
 SCHEMA_VERSION = 1
 PREFIX = 'JointTrainAgent.Retrieval.'
 FIELDS = ['Schema Version', 'Campaign ID', 'Job ID', 'Stage', 'Game', 'GPU Type', 'Seed',
@@ -161,6 +162,29 @@ def read_gpu_assignments(database):
             match = re.fullmatch(r'Assigned to ([\w-]+) in final GPU allocation', details.get('reason') or '')
             if match and details.get('game'):
                 assignments[details['game']] = match[1]
+    return assignments
+
+
+def report_gpu_assignments(manifest, database, results_dir):
+    assignments = {}
+    allocation = Path(results_dir) / GPU_ALLOCATION_FILE
+    if manifest.get('experiment_names') and allocation.is_file():
+        from openpyxl import load_workbook
+
+        workbook = load_workbook(allocation, read_only=True, data_only=True)
+        try:
+            rows = workbook['게임 배정'].iter_rows(max_col=2, values_only=True)
+            if next(rows) != ('GPU', '게임'):
+                raise ValueError(f'Unexpected assignment headers: {allocation}')
+            for model, game in rows:
+                if not model and not game:
+                    continue
+                if not model or not game or game in assignments:
+                    raise ValueError(f'Invalid GPU assignment for {game!r}: {allocation}')
+                assignments[game] = str(model)
+        finally:
+            workbook.close()
+    assignments.update(read_gpu_assignments(database))
     return assignments
 
 
@@ -350,8 +374,8 @@ def merge_manifests(manifests, experiment):
     first = manifests[0]
     jobs, samples = {}, {}
     for manifest in manifests:
-        if any(manifest[key] != first[key] for key in ('root', 'pairs', 'evaluation')):
-            raise ValueError('Cannot combine experiments with different roots, grids, or evaluation conditions')
+        if any(manifest[key] != first[key] for key in ('pairs', 'evaluation')):
+            raise ValueError('Cannot combine experiments with different grids or evaluation conditions')
         for job in manifest['jobs']:
             identity = (job['game'], job['gpu_type'], job['seed'])
             sample = (job['warmup_id'], job['warmup_step'], job['resume_warmup'],
@@ -360,7 +384,8 @@ def merge_manifests(manifests, experiment):
                 raise ValueError(f'Cannot combine different warmups or retrieval settings for {identity}')
             if job['id'] in jobs:
                 raise ValueError(f'Job appears in multiple experiment manifests: {job["id"]}')
-            jobs[job['id']] = job
+            source_root = job.get('source_root', manifest['root'])
+            jobs[job['id']] = {**job, 'source_root': source_root} if source_root != first['root'] else job
     return freeze_manifest(first['root'], first['pairs'], first['evaluation'], list(jobs.values()), experiment)
 
 

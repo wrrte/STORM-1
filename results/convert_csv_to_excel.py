@@ -25,7 +25,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
 from hash_target_common import (
-    assigned_manifest, expected_rows, load_manifest, number, read_csv_rows, read_gpu_assignments,
+    assigned_manifest, expected_rows, load_manifest, number, read_csv_rows, report_gpu_assignments,
     report_paths, select_branch_rows,
 )
 
@@ -515,7 +515,15 @@ def main(csv_path=None,output_path=None,*,manifest_path=None,experiment=None,gpu
         raise ValueError('The selected manifest belongs to another --experiment')
     rows=read_csv_rows(csv_path,manifest)
     if gpu_assignments is None:
-        gpu_assignments = read_gpu_assignments(Path(manifest['root'])/'training_queue/queue.sqlite3')
+        results_dir = manifest_path.parent
+        if results_dir.parent.name == 'experiments':
+            results_dir = results_dir.parent.parent
+        database = Path(manifest['root'])/'training_queue/queue.sqlite3'
+        if manifest.get('experiment_names'):
+            local_database = results_dir.parent/'training_queue/queue.sqlite3'
+            if local_database.is_file():
+                database = local_database
+        gpu_assignments = report_gpu_assignments(manifest, database, results_dir)
     manifest=assigned_manifest(manifest,gpu_assignments)
     data=aggregate(manifest,rows)
     wb=build_workbook(manifest,data,manifest_path)

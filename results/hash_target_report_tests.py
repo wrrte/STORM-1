@@ -16,13 +16,13 @@ import sys
 from types import SimpleNamespace
 import unittest
 
-from openpyxl import load_workbook
+from openpyxl import Workbook, load_workbook
 import yaml
 
 import classify_wandb_runs as collector
 import convert_csv_to_excel as report
 from hash_target_common import (
-    ROOT, FIELDS, PREFIX, atomic_text, build_manifest, config_mismatch, effective_config,
+    ROOT, FIELDS, GPU_ALLOCATION_FILE, PREFIX, atomic_text, build_manifest, config_mismatch, effective_config,
     expected_rows, load_manifest, read_csv_rows, stage_config, report_paths, list_experiments, read_jobs,
 )
 sys.path.insert(0,str(ROOT))
@@ -476,6 +476,56 @@ class ReportTests(unittest.TestCase):
         self.assertTrue(excel_path.is_file())
         legacy_manifest, _, _ = report_paths(results_dir=self.root/'results')
         self.assertFalse(legacy_manifest.exists())
+
+    def test_combined_report_adds_local_gpu_to_remote_frozen_scope_offline(self):
+        experiment = 'combined'
+        old_names = ['remote-original', 'remote-additions']
+        local_name = 'local-a6000'
+        local = self.jobs['j3']
+        local['experiment_id'] = local_name
+        local['overrides'][PREFIX + 'enable'] = ['retrieval']
+        with sqlite3.connect(self.database) as db:
+            db.execute('UPDATE jobs SET payload=? WHERE id=?', (json.dumps(local), local['id']))
+        self.write_local(identity=local['id'], score=1200)
+
+        remote_root = self.root / 'remote'
+        old = build_manifest({name: self.jobs[name] for name in ('j0', 'j2')}, remote_root,
+                             gpu_type='3090', experiment=None)
+        old['experiment_name'] = experiment
+        old['experiment_names'] = old_names
+        results_dir = self.root / 'results'
+        manifest_path, output, excel = report_paths(experiment, results_dir=results_dir)
+        atomic_text(manifest_path, json.dumps(old))
+        with output.open('w', newline='') as target:
+            writer = csv.DictWriter(target, fieldnames=FIELDS)
+            writer.writeheader()
+            for _, _, row in expected_rows(old):
+                if row['Stage'] == 'retrieval_h9_t4':
+                    row.update(collector.evaluation_fields(1500, [1500] * 20, 'bf16', 100000, 20, 0, old))
+                    writer.writerow(row)
+        allocation = Workbook()
+        sheet = allocation.active
+        sheet.title = '게임 배정'
+        sheet.append(('GPU', '게임'))
+        sheet.append(('A6000', 'Alien'))
+        sheet.append(('3090', 'Frostbite'))
+        allocation.save(results_dir / GPU_ALLOCATION_FILE)
+
+        collector.main(offline=True, root=self.root, experiment=experiment,
+                       experiments=[*old_names, local_name], excel_path=excel)
+        combined = load_manifest(manifest_path)
+        self.assertEqual(combined['experiment_names'], [*old_names, local_name])
+        self.assertEqual(next(job for job in combined['jobs'] if job['id'] == local['id'])['source_root'],
+                         str(self.root))
+        rows = read_csv_rows(output, combined)
+        stage = 'retrieval_h9_t4'
+        self.assertEqual(rows['j2', stage]['Eval Return'], '1500.0')
+        self.assertEqual(rows['j3', stage]['Eval Return'], '1200.0')
+        self.assertEqual(rows['j3', stage]['Source'], 'local')
+        self.assertNotIn(('j0', stage), rows)
+        self.assertNotIn(('j3', 'baseline'), rows)
+        self.assertTrue(excel.is_file())
+        report.main(output, excel, manifest_path=manifest_path, experiment=experiment)
 
     def test_named_report_rejects_new_jobs_reusing_an_already_frozen_name(self):
         self.jobs['j0']['experiment_id']='fixed'

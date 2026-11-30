@@ -9,6 +9,8 @@ Named experiments use results/experiments/NAME/{manifest.json,runs.csv,results.x
 With --excel, both matched comparisons use equal total weight per game for IQM.
 By default, combine the hash/target sweeps in DEFAULT_EXPERIMENTS into one report.
 No queue is mutated by reporting.
+
+--offline은 이 GPU에서 학습한 결과를 수집하는 것이므로 당연히 이 GPU의 정보를 담아야 할 테고, 이를 빼면 당연히 wandb에서 모든 GPU의 정보를 담아야 해.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -28,7 +30,7 @@ from hash_target_common import (
     build_manifest, command_arg, config_mismatch, effective_config, expected_rows, get, load_manifest,
     now, number, read_csv_rows, read_jobs, report_lock, same_path, stage_config,
     report_paths, list_experiments, plan_proves_source, check_source, evaluation_fields, local_result,
-    assigned_manifest, merge_manifests, read_gpu_assignments, select_branch_rows, validate_row,
+    assigned_manifest, merge_manifests, report_gpu_assignments, select_branch_rows, validate_row,
 )
 
 
@@ -38,6 +40,7 @@ DEFAULT_EXPERIMENTS = [
     'hash-grid-anchor-rehash-3090-retrieval-only-20261127',
     'hash-grid-anchor-rehash-3090-additions-retrieval-only-20261127',
     'hash-grid-anchor-rehash-3090-roadrunner-retrieval-only-20261127',
+    'a6000-20261126-grid',
 ]
 DEFAULT_REPORT = 'hash-grid-anchor-rehash-combined'
 
@@ -82,7 +85,8 @@ def classify_run(run, job, stage, manifest, root, live=None):
         return dict(common, State='interrupted', Notes='Run ended before final evaluation; awaiting queue continuation')
     args = get_run_args(run)
     proof = plan_proves_source(job, stage, live)
-    check_source(command_arg(args, '--resume_from'), job, stage, root, proof)
+    source_root = Path(job.get('source_root', manifest.get('root', root)))
+    check_source(command_arg(args, '--resume_from'), job, stage, source_root, proof)
     returns = [summary.get(f'eval/{precision}/episode_return_{i}', summary.get(f'eval/episode_return_{i}'))
                for i in range(manifest['evaluation']['episodes'])]
     fields = evaluation_fields(score, returns, precision, summary.get('eval/checkpoint_step'),
@@ -215,6 +219,35 @@ def inherit_cache(cached, previous, manifest):
         cached[key] = candidate
 
 
+def combined_manifest(experiments, experiment, previous, sources, live, root):
+    previous_names = set(previous.get('experiment_names', [])) if previous else set()
+    keep_previous = bool(previous_names) and previous_names.issubset(experiments)
+    scopes = [previous] if keep_previous else []
+    captured = set(previous_names) if keep_previous else set()
+    live_names = {job.get('experiment_id') for job in live.values()
+                  if get(effective_config(job), PREFIX + 'hash_target_pairs')}
+    for name in experiments:
+        if name in captured:
+            continue
+        if name in sources:
+            scopes.append(sources[name])
+        elif name in live_names:
+            scopes.append(build_manifest(live, root, gpu_type=None, experiment=name))
+        elif name in previous_names:
+            raise ValueError(f'Missing source manifest for retained experiment {name!r}')
+        else:
+            print(f'Waiting for a local queue or saved manifest for {name}.', file=sys.stderr)
+            continue
+        captured.add(name)
+    if not scopes:
+        raise ValueError('No configured experiments are available in the local queue or saved manifests')
+    if keep_previous and len(scopes) == 1:
+        return previous
+    manifest = merge_manifests(scopes, experiment)
+    manifest['experiment_names'] = [name for name in experiments if name in captured]
+    return manifest
+
+
 def main(workers=8, output_path=None, offline=False, *, manifest_path=None,
          root=ROOT, queue_db=None, gpu_type=None, job_ids=None, project='choemj-kaist/STORM',
          experiment=None, experiments=None, excel_path=None):
@@ -228,11 +261,8 @@ def main(workers=8, output_path=None, offline=False, *, manifest_path=None,
             raise ValueError('The selected manifest belongs to another --experiment')
         source_paths = {name: report_paths(name, results_dir=root/'results')[:2] for name in experiments or ()}
         sources = {name: load_manifest(path) for name, (path, _) in source_paths.items() if path.exists()}
-        if experiments and (previous is None or previous.get('experiment_names') != list(experiments)):
-            scopes = [sources[name] if name in sources else build_manifest(live, root, gpu_type=None, experiment=name)
-                      for name in experiments]
-            manifest = merge_manifests(scopes, experiment)
-            manifest['experiment_names'] = list(experiments)
+        if experiments:
+            manifest = combined_manifest(experiments, experiment, previous, sources, live, root)
         elif previous:
             manifest = previous
         else:
@@ -247,7 +277,7 @@ def main(workers=8, output_path=None, offline=False, *, manifest_path=None,
             cached = read_cache(output, manifest)
         for name, source in sources.items():
             inherit_cache(cached, read_cache(source_paths[name][1], source), manifest)
-        gpu_assignments = read_gpu_assignments(database)
+        gpu_assignments = report_gpu_assignments(manifest, database, root/'results')
         assigned = assigned_manifest(manifest, gpu_assignments)
         if offline or not assigned['jobs']:
             remote, issues = {}, {}
