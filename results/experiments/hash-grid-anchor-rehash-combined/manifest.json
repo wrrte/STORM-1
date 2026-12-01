@@ -25760,10 +25760,4138 @@
       "warmup_id": "848d48242c41b6f1f5cb",
       "plan_sources": {},
       "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "327df7e885b0483aa72f2e035b8385bc",
+      "name": "Assault-seed1000001-queue-327df7e885b0483aa72f2e035b8385bc",
+      "game": "Assault",
+      "gpu_type": "A6000",
+      "seed": 1000001,
+      "created": 1796100643.1723468,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Assault-seed1000001-queue-327df7e885b0483aa72f2e035b8385bc_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Assault-seed1000001-queue-327df7e885b0483aa72f2e035b8385bc_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Assault-seed1000001-queue-327df7e885b0483aa72f2e035b8385bc_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Assault-seed1000001-queue-327df7e885b0483aa72f2e035b8385bc_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Assault-seed1000001-queue-327df7e885b0483aa72f2e035b8385bc_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Assault-seed1000001-queue-327df7e885b0483aa72f2e035b8385bc_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Assault-seed1000001-queue-327df7e885b0483aa72f2e035b8385bc_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Assault-seed1000001-queue-327df7e885b0483aa72f2e035b8385bc_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Assault-seed1000001-queue-327df7e885b0483aa72f2e035b8385bc_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Assault-seed1000001-queue-327df7e885b0483aa72f2e035b8385bc_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Assault-seed1000001-queue-327df7e885b0483aa72f2e035b8385bc_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Assault-seed1000001-queue-327df7e885b0483aa72f2e035b8385bc_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+      "warmup_step": 50796,
+      "warmup_id": "692df2ac19dd2384e434",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "26ee056cbd4448fca2f05804e29aaf07",
+      "name": "Assault-seed1000038-queue-26ee056cbd4448fca2f05804e29aaf07",
+      "game": "Assault",
+      "gpu_type": "A6000",
+      "seed": 1000038,
+      "created": 1796100643.172857,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Assault-seed1000038-queue-26ee056cbd4448fca2f05804e29aaf07_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Assault-seed1000038-queue-26ee056cbd4448fca2f05804e29aaf07_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Assault-seed1000038-queue-26ee056cbd4448fca2f05804e29aaf07_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Assault-seed1000038-queue-26ee056cbd4448fca2f05804e29aaf07_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Assault-seed1000038-queue-26ee056cbd4448fca2f05804e29aaf07_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Assault-seed1000038-queue-26ee056cbd4448fca2f05804e29aaf07_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Assault-seed1000038-queue-26ee056cbd4448fca2f05804e29aaf07_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Assault-seed1000038-queue-26ee056cbd4448fca2f05804e29aaf07_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Assault-seed1000038-queue-26ee056cbd4448fca2f05804e29aaf07_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Assault-seed1000038-queue-26ee056cbd4448fca2f05804e29aaf07_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Assault-seed1000038-queue-26ee056cbd4448fca2f05804e29aaf07_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Assault-seed1000038-queue-26ee056cbd4448fca2f05804e29aaf07_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+      "warmup_step": 51558,
+      "warmup_id": "b1a9df8310ce6e81c00b",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "813fc9d270f0429db834a9075d2f4b7e",
+      "name": "BankHeist-seed1000002-queue-813fc9d270f0429db834a9075d2f4b7e",
+      "game": "BankHeist",
+      "gpu_type": "A6000",
+      "seed": 1000002,
+      "created": 1796100643.1731696,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "BankHeist-seed1000002-queue-813fc9d270f0429db834a9075d2f4b7e_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "BankHeist-seed1000002-queue-813fc9d270f0429db834a9075d2f4b7e_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "BankHeist-seed1000002-queue-813fc9d270f0429db834a9075d2f4b7e_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "BankHeist-seed1000002-queue-813fc9d270f0429db834a9075d2f4b7e_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "BankHeist-seed1000002-queue-813fc9d270f0429db834a9075d2f4b7e_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "BankHeist-seed1000002-queue-813fc9d270f0429db834a9075d2f4b7e_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "BankHeist-seed1000002-queue-813fc9d270f0429db834a9075d2f4b7e_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "BankHeist-seed1000002-queue-813fc9d270f0429db834a9075d2f4b7e_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "BankHeist-seed1000002-queue-813fc9d270f0429db834a9075d2f4b7e_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "BankHeist-seed1000002-queue-813fc9d270f0429db834a9075d2f4b7e_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "BankHeist-seed1000002-queue-813fc9d270f0429db834a9075d2f4b7e_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "BankHeist-seed1000002-queue-813fc9d270f0429db834a9075d2f4b7e_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+      "warmup_step": 50490,
+      "warmup_id": "157181358b5d0f1b706f",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "4c9415e2a4a64436b6ef282ef9b3d7c4",
+      "name": "BankHeist-seed1000029-queue-4c9415e2a4a64436b6ef282ef9b3d7c4",
+      "game": "BankHeist",
+      "gpu_type": "A6000",
+      "seed": 1000029,
+      "created": 1796100643.1734643,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "BankHeist-seed1000029-queue-4c9415e2a4a64436b6ef282ef9b3d7c4_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "BankHeist-seed1000029-queue-4c9415e2a4a64436b6ef282ef9b3d7c4_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "BankHeist-seed1000029-queue-4c9415e2a4a64436b6ef282ef9b3d7c4_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "BankHeist-seed1000029-queue-4c9415e2a4a64436b6ef282ef9b3d7c4_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "BankHeist-seed1000029-queue-4c9415e2a4a64436b6ef282ef9b3d7c4_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "BankHeist-seed1000029-queue-4c9415e2a4a64436b6ef282ef9b3d7c4_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "BankHeist-seed1000029-queue-4c9415e2a4a64436b6ef282ef9b3d7c4_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "BankHeist-seed1000029-queue-4c9415e2a4a64436b6ef282ef9b3d7c4_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "BankHeist-seed1000029-queue-4c9415e2a4a64436b6ef282ef9b3d7c4_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "BankHeist-seed1000029-queue-4c9415e2a4a64436b6ef282ef9b3d7c4_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "BankHeist-seed1000029-queue-4c9415e2a4a64436b6ef282ef9b3d7c4_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "BankHeist-seed1000029-queue-4c9415e2a4a64436b6ef282ef9b3d7c4_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+      "warmup_step": 50146,
+      "warmup_id": "d32525e1ff92a8f37a3e",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "9ee240f2552744d1a74dafe8d4215a75",
+      "name": "BankHeist-seed1000030-queue-9ee240f2552744d1a74dafe8d4215a75",
+      "game": "BankHeist",
+      "gpu_type": "A6000",
+      "seed": 1000030,
+      "created": 1796100643.1737418,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "BankHeist-seed1000030-queue-9ee240f2552744d1a74dafe8d4215a75_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "BankHeist-seed1000030-queue-9ee240f2552744d1a74dafe8d4215a75_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "BankHeist-seed1000030-queue-9ee240f2552744d1a74dafe8d4215a75_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "BankHeist-seed1000030-queue-9ee240f2552744d1a74dafe8d4215a75_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "BankHeist-seed1000030-queue-9ee240f2552744d1a74dafe8d4215a75_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "BankHeist-seed1000030-queue-9ee240f2552744d1a74dafe8d4215a75_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "BankHeist-seed1000030-queue-9ee240f2552744d1a74dafe8d4215a75_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "BankHeist-seed1000030-queue-9ee240f2552744d1a74dafe8d4215a75_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "BankHeist-seed1000030-queue-9ee240f2552744d1a74dafe8d4215a75_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "BankHeist-seed1000030-queue-9ee240f2552744d1a74dafe8d4215a75_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "BankHeist-seed1000030-queue-9ee240f2552744d1a74dafe8d4215a75_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "BankHeist-seed1000030-queue-9ee240f2552744d1a74dafe8d4215a75_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+      "warmup_step": 50649,
+      "warmup_id": "2911c4b0cba461a4a9fb",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "6642effa68b44b8a9dafd7c0a0a219a5",
+      "name": "BankHeist-seed1000041-queue-6642effa68b44b8a9dafd7c0a0a219a5",
+      "game": "BankHeist",
+      "gpu_type": "A6000",
+      "seed": 1000041,
+      "created": 1796100643.174012,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "BankHeist-seed1000041-queue-6642effa68b44b8a9dafd7c0a0a219a5_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "BankHeist-seed1000041-queue-6642effa68b44b8a9dafd7c0a0a219a5_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "BankHeist-seed1000041-queue-6642effa68b44b8a9dafd7c0a0a219a5_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "BankHeist-seed1000041-queue-6642effa68b44b8a9dafd7c0a0a219a5_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "BankHeist-seed1000041-queue-6642effa68b44b8a9dafd7c0a0a219a5_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "BankHeist-seed1000041-queue-6642effa68b44b8a9dafd7c0a0a219a5_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "BankHeist-seed1000041-queue-6642effa68b44b8a9dafd7c0a0a219a5_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "BankHeist-seed1000041-queue-6642effa68b44b8a9dafd7c0a0a219a5_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "BankHeist-seed1000041-queue-6642effa68b44b8a9dafd7c0a0a219a5_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "BankHeist-seed1000041-queue-6642effa68b44b8a9dafd7c0a0a219a5_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "BankHeist-seed1000041-queue-6642effa68b44b8a9dafd7c0a0a219a5_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "BankHeist-seed1000041-queue-6642effa68b44b8a9dafd7c0a0a219a5_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+      "warmup_step": 50285,
+      "warmup_id": "940de81f4efde254680a",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "679980c49f31495c886135097e178d13",
+      "name": "Breakout-seed1000009-queue-679980c49f31495c886135097e178d13",
+      "game": "Breakout",
+      "gpu_type": "A6000",
+      "seed": 1000009,
+      "created": 1796100643.1742857,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Breakout-seed1000009-queue-679980c49f31495c886135097e178d13_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Breakout-seed1000009-queue-679980c49f31495c886135097e178d13_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Breakout-seed1000009-queue-679980c49f31495c886135097e178d13_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Breakout-seed1000009-queue-679980c49f31495c886135097e178d13_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Breakout-seed1000009-queue-679980c49f31495c886135097e178d13_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Breakout-seed1000009-queue-679980c49f31495c886135097e178d13_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Breakout-seed1000009-queue-679980c49f31495c886135097e178d13_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Breakout-seed1000009-queue-679980c49f31495c886135097e178d13_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Breakout-seed1000009-queue-679980c49f31495c886135097e178d13_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Breakout-seed1000009-queue-679980c49f31495c886135097e178d13_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Breakout-seed1000009-queue-679980c49f31495c886135097e178d13_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Breakout-seed1000009-queue-679980c49f31495c886135097e178d13_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+      "warmup_step": 50167,
+      "warmup_id": "b06b59c94f9a321f4c4b",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "c15f81c9dca645288e0cbade6f7477bb",
+      "name": "Breakout-seed1000032-queue-c15f81c9dca645288e0cbade6f7477bb",
+      "game": "Breakout",
+      "gpu_type": "A6000",
+      "seed": 1000032,
+      "created": 1796100643.174557,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Breakout-seed1000032-queue-c15f81c9dca645288e0cbade6f7477bb_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Breakout-seed1000032-queue-c15f81c9dca645288e0cbade6f7477bb_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Breakout-seed1000032-queue-c15f81c9dca645288e0cbade6f7477bb_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Breakout-seed1000032-queue-c15f81c9dca645288e0cbade6f7477bb_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Breakout-seed1000032-queue-c15f81c9dca645288e0cbade6f7477bb_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Breakout-seed1000032-queue-c15f81c9dca645288e0cbade6f7477bb_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Breakout-seed1000032-queue-c15f81c9dca645288e0cbade6f7477bb_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Breakout-seed1000032-queue-c15f81c9dca645288e0cbade6f7477bb_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Breakout-seed1000032-queue-c15f81c9dca645288e0cbade6f7477bb_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Breakout-seed1000032-queue-c15f81c9dca645288e0cbade6f7477bb_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Breakout-seed1000032-queue-c15f81c9dca645288e0cbade6f7477bb_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Breakout-seed1000032-queue-c15f81c9dca645288e0cbade6f7477bb_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+      "warmup_step": 50124,
+      "warmup_id": "0f65497771d63e59da44",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "9777e4db42634a208ad597ff845335a1",
+      "name": "CrazyClimber-seed1000011-queue-9777e4db42634a208ad597ff845335a1",
+      "game": "CrazyClimber",
+      "gpu_type": "A6000",
+      "seed": 1000011,
+      "created": 1796100643.1748295,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000011-queue-9777e4db42634a208ad597ff845335a1_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000011-queue-9777e4db42634a208ad597ff845335a1_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000011-queue-9777e4db42634a208ad597ff845335a1_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000011-queue-9777e4db42634a208ad597ff845335a1_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000011-queue-9777e4db42634a208ad597ff845335a1_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000011-queue-9777e4db42634a208ad597ff845335a1_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000011-queue-9777e4db42634a208ad597ff845335a1_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000011-queue-9777e4db42634a208ad597ff845335a1_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000011-queue-9777e4db42634a208ad597ff845335a1_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000011-queue-9777e4db42634a208ad597ff845335a1_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000011-queue-9777e4db42634a208ad597ff845335a1_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000011-queue-9777e4db42634a208ad597ff845335a1_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+      "warmup_step": 52386,
+      "warmup_id": "019b13fc256edd966b88",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "2149627ce56a425384566d6aaede5b18",
+      "name": "CrazyClimber-seed1000014-queue-2149627ce56a425384566d6aaede5b18",
+      "game": "CrazyClimber",
+      "gpu_type": "A6000",
+      "seed": 1000014,
+      "created": 1796100643.175099,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000014-queue-2149627ce56a425384566d6aaede5b18_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000014-queue-2149627ce56a425384566d6aaede5b18_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000014-queue-2149627ce56a425384566d6aaede5b18_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000014-queue-2149627ce56a425384566d6aaede5b18_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000014-queue-2149627ce56a425384566d6aaede5b18_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000014-queue-2149627ce56a425384566d6aaede5b18_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000014-queue-2149627ce56a425384566d6aaede5b18_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000014-queue-2149627ce56a425384566d6aaede5b18_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000014-queue-2149627ce56a425384566d6aaede5b18_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000014-queue-2149627ce56a425384566d6aaede5b18_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000014-queue-2149627ce56a425384566d6aaede5b18_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000014-queue-2149627ce56a425384566d6aaede5b18_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+      "warmup_step": 51904,
+      "warmup_id": "e4e78776fd5dc418bb94",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "f815fc82998c46e291b37d736e7f98bb",
+      "name": "CrazyClimber-seed1000043-queue-f815fc82998c46e291b37d736e7f98bb",
+      "game": "CrazyClimber",
+      "gpu_type": "A6000",
+      "seed": 1000043,
+      "created": 1796100643.175369,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000043-queue-f815fc82998c46e291b37d736e7f98bb_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000043-queue-f815fc82998c46e291b37d736e7f98bb_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000043-queue-f815fc82998c46e291b37d736e7f98bb_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000043-queue-f815fc82998c46e291b37d736e7f98bb_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000043-queue-f815fc82998c46e291b37d736e7f98bb_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000043-queue-f815fc82998c46e291b37d736e7f98bb_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000043-queue-f815fc82998c46e291b37d736e7f98bb_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000043-queue-f815fc82998c46e291b37d736e7f98bb_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000043-queue-f815fc82998c46e291b37d736e7f98bb_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000043-queue-f815fc82998c46e291b37d736e7f98bb_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000043-queue-f815fc82998c46e291b37d736e7f98bb_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000043-queue-f815fc82998c46e291b37d736e7f98bb_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+      "warmup_step": 50502,
+      "warmup_id": "7e3cb0001f5655e1a7fd",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "3962ebed536f4bb88b8f780b64c21edd",
+      "name": "CrazyClimber-seed1000044-queue-3962ebed536f4bb88b8f780b64c21edd",
+      "game": "CrazyClimber",
+      "gpu_type": "A6000",
+      "seed": 1000044,
+      "created": 1796100643.1756327,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000044-queue-3962ebed536f4bb88b8f780b64c21edd_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000044-queue-3962ebed536f4bb88b8f780b64c21edd_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000044-queue-3962ebed536f4bb88b8f780b64c21edd_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000044-queue-3962ebed536f4bb88b8f780b64c21edd_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000044-queue-3962ebed536f4bb88b8f780b64c21edd_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000044-queue-3962ebed536f4bb88b8f780b64c21edd_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000044-queue-3962ebed536f4bb88b8f780b64c21edd_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000044-queue-3962ebed536f4bb88b8f780b64c21edd_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000044-queue-3962ebed536f4bb88b8f780b64c21edd_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "CrazyClimber-seed1000044-queue-3962ebed536f4bb88b8f780b64c21edd_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "CrazyClimber-seed1000044-queue-3962ebed536f4bb88b8f780b64c21edd_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "CrazyClimber-seed1000044-queue-3962ebed536f4bb88b8f780b64c21edd_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+      "warmup_step": 51768,
+      "warmup_id": "f11a29b41089e14a7522",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "92da6901302c46c89d689ac1e716a497",
+      "name": "Pong-seed1000015-queue-92da6901302c46c89d689ac1e716a497",
+      "game": "Pong",
+      "gpu_type": "A6000",
+      "seed": 1000015,
+      "created": 1796100643.175901,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Pong-seed1000015-queue-92da6901302c46c89d689ac1e716a497_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Pong-seed1000015-queue-92da6901302c46c89d689ac1e716a497_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Pong-seed1000015-queue-92da6901302c46c89d689ac1e716a497_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Pong-seed1000015-queue-92da6901302c46c89d689ac1e716a497_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Pong-seed1000015-queue-92da6901302c46c89d689ac1e716a497_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Pong-seed1000015-queue-92da6901302c46c89d689ac1e716a497_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Pong-seed1000015-queue-92da6901302c46c89d689ac1e716a497_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Pong-seed1000015-queue-92da6901302c46c89d689ac1e716a497_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Pong-seed1000015-queue-92da6901302c46c89d689ac1e716a497_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Pong-seed1000015-queue-92da6901302c46c89d689ac1e716a497_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Pong-seed1000015-queue-92da6901302c46c89d689ac1e716a497_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Pong-seed1000015-queue-92da6901302c46c89d689ac1e716a497_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+      "warmup_step": 51691,
+      "warmup_id": "a85b58a6c939cbfa4c21",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "4948b731b9c64921a989a46a0b5ece1e",
+      "name": "Pong-seed1000017-queue-4948b731b9c64921a989a46a0b5ece1e",
+      "game": "Pong",
+      "gpu_type": "A6000",
+      "seed": 1000017,
+      "created": 1796100643.1761672,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Pong-seed1000017-queue-4948b731b9c64921a989a46a0b5ece1e_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Pong-seed1000017-queue-4948b731b9c64921a989a46a0b5ece1e_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Pong-seed1000017-queue-4948b731b9c64921a989a46a0b5ece1e_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Pong-seed1000017-queue-4948b731b9c64921a989a46a0b5ece1e_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Pong-seed1000017-queue-4948b731b9c64921a989a46a0b5ece1e_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Pong-seed1000017-queue-4948b731b9c64921a989a46a0b5ece1e_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Pong-seed1000017-queue-4948b731b9c64921a989a46a0b5ece1e_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Pong-seed1000017-queue-4948b731b9c64921a989a46a0b5ece1e_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Pong-seed1000017-queue-4948b731b9c64921a989a46a0b5ece1e_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Pong-seed1000017-queue-4948b731b9c64921a989a46a0b5ece1e_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Pong-seed1000017-queue-4948b731b9c64921a989a46a0b5ece1e_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Pong-seed1000017-queue-4948b731b9c64921a989a46a0b5ece1e_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+      "warmup_step": 50274,
+      "warmup_id": "620879bdd60160ebd1b7",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "b85ab91a89d04ebbb7e9d793837f3eb4",
+      "name": "Pong-seed1000018-queue-b85ab91a89d04ebbb7e9d793837f3eb4",
+      "game": "Pong",
+      "gpu_type": "A6000",
+      "seed": 1000018,
+      "created": 1796100643.1764457,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Pong-seed1000018-queue-b85ab91a89d04ebbb7e9d793837f3eb4_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Pong-seed1000018-queue-b85ab91a89d04ebbb7e9d793837f3eb4_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Pong-seed1000018-queue-b85ab91a89d04ebbb7e9d793837f3eb4_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Pong-seed1000018-queue-b85ab91a89d04ebbb7e9d793837f3eb4_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Pong-seed1000018-queue-b85ab91a89d04ebbb7e9d793837f3eb4_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Pong-seed1000018-queue-b85ab91a89d04ebbb7e9d793837f3eb4_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Pong-seed1000018-queue-b85ab91a89d04ebbb7e9d793837f3eb4_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Pong-seed1000018-queue-b85ab91a89d04ebbb7e9d793837f3eb4_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Pong-seed1000018-queue-b85ab91a89d04ebbb7e9d793837f3eb4_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Pong-seed1000018-queue-b85ab91a89d04ebbb7e9d793837f3eb4_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Pong-seed1000018-queue-b85ab91a89d04ebbb7e9d793837f3eb4_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Pong-seed1000018-queue-b85ab91a89d04ebbb7e9d793837f3eb4_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+      "warmup_step": 52894,
+      "warmup_id": "f268176be2432a0e1f4a",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "10fbb8b65abd432b93e9d54cff639956",
+      "name": "Pong-seed1000047-queue-10fbb8b65abd432b93e9d54cff639956",
+      "game": "Pong",
+      "gpu_type": "A6000",
+      "seed": 1000047,
+      "created": 1796100643.1767135,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "Pong-seed1000047-queue-10fbb8b65abd432b93e9d54cff639956_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "Pong-seed1000047-queue-10fbb8b65abd432b93e9d54cff639956_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "Pong-seed1000047-queue-10fbb8b65abd432b93e9d54cff639956_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "Pong-seed1000047-queue-10fbb8b65abd432b93e9d54cff639956_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "Pong-seed1000047-queue-10fbb8b65abd432b93e9d54cff639956_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "Pong-seed1000047-queue-10fbb8b65abd432b93e9d54cff639956_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "Pong-seed1000047-queue-10fbb8b65abd432b93e9d54cff639956_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "Pong-seed1000047-queue-10fbb8b65abd432b93e9d54cff639956_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "Pong-seed1000047-queue-10fbb8b65abd432b93e9d54cff639956_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "Pong-seed1000047-queue-10fbb8b65abd432b93e9d54cff639956_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "Pong-seed1000047-queue-10fbb8b65abd432b93e9d54cff639956_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "Pong-seed1000047-queue-10fbb8b65abd432b93e9d54cff639956_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+      "warmup_step": 52049,
+      "warmup_id": "e2a078db329bff69bd9f",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049"
+      },
+      "source_root": "/home/choemj/STORM-1"
     }
   ],
-  "campaign_id": "hash-grid-07e1ea5303f6cf6b",
-  "created_at": "2026-12-01T04:15:48.271696+00:00",
+  "campaign_id": "hash-grid-8715310a2010edcb",
+  "created_at": "2026-12-01T04:50:54.202211+00:00",
   "experiment_name": "hash-grid-anchor-rehash-combined",
   "experiment_names": [
     "hash-grid-anchor-rehash-20261125",
@@ -25774,6 +29902,7 @@
     "a6000-20261126-grid",
     "a6000-20261130-qualified-grid-additions",
     "a6000-20261201-reinforcement-baseline-03",
+    "a6000-20261201-remaining-grid",
     "titan-20261130-baseline",
     "titan-20261130-gopher-grid"
   ]

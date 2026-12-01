@@ -44,6 +44,7 @@ DEFAULT_EXPERIMENTS = [
     'a6000-20261126-grid',
     'a6000-20261130-qualified-grid-additions',
     'a6000-20261201-reinforcement-baseline-03',
+    'a6000-20261201-remaining-grid',
     'titan-20261130-baseline',
     'titan-20261130-gopher-grid',
 ]
