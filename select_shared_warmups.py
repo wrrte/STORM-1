@@ -106,8 +106,12 @@ class WorkbookCombination:
     mean_hns: float | None
     checkpoints: tuple[tuple[str, int, str, float, str], ...]
 
+    @property
+    def has_required_seeds(self):
+        return len(self.checkpoints) == self.required
+
     def passes(self, tolerance):
-        return self.mean_hns is not None and (
+        return self.has_required_seeds and self.mean_hns is not None and (
             self.mean_hns - self.paper_hns >= -tolerance
             or self.reproduced_hns is not None and self.mean_hns >= self.reproduced_hns
         )
@@ -422,8 +426,8 @@ def number_format(sheet, row, *columns):
         sheet[f"{column}{row}"].number_format = "0.0000"
 
 
-def read_warmup_combinations(workbook, *, gpu_type="3090"):
-    """Read the exact-size combinations and verify their saved checkpoint scores."""
+def read_warmup_combinations(workbook, *, gpu_type="3090", include_partial=False):
+    """Read the selected combinations and verify their saved checkpoint scores."""
     summary = workbook[SUMMARY]
     if summary[f"W{SUMMARY_HEADER}"].value != "조합 확보 여부":
         raise ValueError(f"Expected a {gpu_type} warmup allocation comparison workbook")
@@ -444,11 +448,15 @@ def read_warmup_combinations(workbook, *, gpu_type="3090"):
         if game in combinations or required not in SEED_COUNTS or (game, required) not in options:
             raise ValueError(f"Invalid recommended combination for {game}")
         paper, reproduced = row[9], row[20]
-        mean = options[game, required]
+        count = required
+        if include_partial:
+            count = next((size for size in range(required, 0, -1)
+                          if options.get((game, size)) is not None or detail.get((game, size))), required)
+        mean = options.get((game, count))
         if (type(paper) not in (int, float) or not isfinite(paper)
                 or reproduced is not None and (type(reproduced) not in (int, float) or not isfinite(reproduced))):
             raise ValueError(f"Invalid reference HNS for {game}")
-        checkpoints = tuple(detail[game, required])
+        checkpoints = tuple(detail[game, count])
         if mean is None:
             if checkpoints:
                 raise ValueError(f"Unexpected checkpoints without an exact-size mean for {game}")
@@ -457,12 +465,12 @@ def read_warmup_combinations(workbook, *, gpu_type="3090"):
                 raise ValueError(f"Invalid combination HNS for {game}")
             seeds = {pair_key(game, seed) for _, seed, _, _, _ in checkpoints}
             paths = {path for _, _, path, _, _ in checkpoints}
-            if (len(checkpoints) != required or len(seeds) != required or len(paths) != required
+            if (len(checkpoints) != count or len(seeds) != count or len(paths) != count
                     or any(gpu != gpu_type or not isinstance(path, str) or not path
                            or type(hns) not in (int, float) or not isfinite(hns)
                            for gpu, _, path, hns, _ in checkpoints)
                     or not isclose(fmean(cp[3] for cp in checkpoints), mean, rel_tol=1e-9, abs_tol=1e-9)):
-                raise ValueError(f"Invalid checkpoint combination for {game}")
+                raise ValueError(f"Invalid {count}-seed checkpoint combination for {game}")
         combinations[game] = WorkbookCombination(number, required, paper, reproduced, mean, checkpoints)
     if not combinations:
         raise ValueError("No games with fixed recommended seed counts in the comparison workbook")
