@@ -1,4 +1,4 @@
-"""Preview or prune A6000 warmups outside the qualifying combinations in a comparison workbook."""
+"""Preview or prune A6000 warmups outside the combinations selected in a comparison workbook."""
 
 import argparse
 from contextlib import closing
@@ -28,12 +28,12 @@ def relative_source(root, value):
     return path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
 
 
-def registry_update(root, registry, confirmed, keep):
+def registry_update(root, registry, games, keep):
     entries, removed_seeds, removed_paths = [], [], []
     kept_pairs = set(keep.values())
     for entry in registry["game_seeds"]:
         game, seed = canonical_game(entry["game"]), entry["seed"]
-        if game not in confirmed:
+        if game not in games:
             entries.append(entry)
             continue
         pair = pair_key(game, seed)
@@ -50,7 +50,7 @@ def registry_update(root, registry, confirmed, keep):
     return {**registry, "game_seeds": entries}, removed_seeds, removed_paths
 
 
-def disk_candidates(root, confirmed, keep, selections, owners):
+def disk_candidates(root, games, keep, selections, owners):
     registered = {}
     for entry in selections.values():
         for name in entry.get("warmups", []):
@@ -74,10 +74,10 @@ def disk_candidates(root, confirmed, keep, selections, owners):
             else:
                 raise ValueError("no saved or registered game/seed identity")
         except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
-            messages = issues if any(game in confirmed for game, _ in registered_pairs) else unknown
+            messages = issues if any(game in games for game, _ in registered_pairs) else unknown
             messages.append(f"{name}: {error}")
             continue
-        if game not in confirmed:
+        if game not in games:
             continue
         origin = path / "queue_origin.json"
         source_owners = set(owners.get(pair_key(game, seed), ()))
@@ -125,7 +125,7 @@ def deletion_plan(root, candidates, audit, jobs, report_mtime):
     return operations, issues
 
 
-def prune(comparison=COMPARISON, allocation=ALLOCATION, *, apply=False, root=ROOT):
+def prune(comparison=COMPARISON, allocation=ALLOCATION, *, all_selected=False, apply=False, root=ROOT):
     root = Path(root).resolve()
     queue = root / "training_queue"
     database = queue / "queue.sqlite3"
@@ -133,11 +133,12 @@ def prune(comparison=COMPARISON, allocation=ALLOCATION, *, apply=False, root=ROO
     if not database.is_file() or not registry_path.is_file() or registry_path.resolve() != registry_path:
         raise ValueError("The local SQLite queue and A6000 seed registry are required")
     required = required_seeds(allocation, MODEL)
-    keep, unconfirmed, plan_id, report_mtime = read_comparison(comparison, required, model=MODEL)
-    confirmed = required.keys() - unconfirmed
+    keep, unconfirmed, plan_id, report_mtime = read_comparison(
+        comparison, required, model=MODEL, include_unconfirmed=all_selected)
+    games = set(required) if all_selected else required.keys() - unconfirmed
     with locked(queue / "shared_warmups/sync.lock"), locked(queue / "catalog.lock"), queue_guard(root):
         selections = read_seed_files(registry_path.parent)
-        reusable = local_warmups(MODEL, confirmed, selections, root=root)
+        reusable = local_warmups(MODEL, games, selections, root=root)
         for name, pair in keep.items():
             row = reusable.get(name)
             if not row or pair_key(row["game"], row["seed"]) != pair:
@@ -151,7 +152,7 @@ def prune(comparison=COMPARISON, allocation=ALLOCATION, *, apply=False, root=ROO
                 owners.setdefault(pair, set()).add(model)
         for pair, entry in selections.items():
             owners.setdefault(pair, set()).add(entry["gpu_type"])
-        candidates, issues, unknown = disk_candidates(root, confirmed, keep, selections, owners)
+        candidates, issues, unknown = disk_candidates(root, games, keep, selections, owners)
         jobs = [job for job in read_jobs(database).values() if job["status"] in ACTIVE | {"held", "paused"}]
         audit_path = queue / "cleanup" / f"a6000-combinations-{plan_id}.json"
         audit = read_json(audit_path) if audit_path.exists() else dict(plan_id=plan_id, started=[], deleted=[])
@@ -161,9 +162,9 @@ def prune(comparison=COMPARISON, allocation=ALLOCATION, *, apply=False, root=ROO
         operations, conflicts = deletion_plan(root, candidates, audit, jobs, report_mtime)
         issues.extend(conflicts)
         registry = read_json(registry_path)
-        updated, removed_seeds, removed_paths = registry_update(root, registry, confirmed, keep)
+        updated, removed_seeds, removed_paths = registry_update(root, registry, games, keep)
 
-        print(f"Retaining {len(keep)} checkpoints for {len(confirmed)} games: {', '.join(sorted(confirmed))}")
+        print(f"Retaining {len(keep)} checkpoints for {len(games)} games: {', '.join(sorted(games))}")
         for name, *_ in operations:
             print(f"DELETE {name}")
         for game, seed in removed_seeds:
@@ -192,10 +193,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--comparison", type=Path, default=COMPARISON)
     parser.add_argument("--allocation", type=Path, default=ALLOCATION)
+    parser.add_argument("--all-selected", action="store_true",
+                        help="Keep the full recommended combination for every A6000 game, regardless of HNS verdict")
     parser.add_argument("--apply", action="store_true", help="Permanently apply the previewed cleanup")
     args = parser.parse_args(argv)
     try:
-        prune(args.comparison, args.allocation, apply=args.apply)
+        prune(args.comparison, args.allocation, all_selected=args.all_selected, apply=args.apply)
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, sqlite3.Error) as error:
         parser.error(str(error))
 

@@ -74,7 +74,7 @@ def read_allocation(path):
     return keep, fresh, hashlib.sha256(data).hexdigest()
 
 
-def read_comparison(path, required, *, model=MODEL):
+def read_comparison(path, required, *, model=MODEL, include_unconfirmed=False):
     from openpyxl import load_workbook
     from select_shared_warmups import read_warmup_combinations
 
@@ -88,18 +88,24 @@ def read_comparison(path, required, *, model=MODEL):
         workbook.close()
     if {game: combo.required for game, combo in combinations.items()} != required:
         raise ValueError("The comparison games or required seed counts differ from the allocation")
+    if include_unconfirmed:
+        incomplete = [game for game, combo in combinations.items() if len(combo.checkpoints) != combo.required]
+        if incomplete:
+            raise ValueError(f"The comparison lacks a full recommended combination for: {', '.join(incomplete)}")
     keep, unconfirmed = {}, set()
     for game, combo in combinations.items():
         if not combo.passes(tolerance):
             unconfirmed.add(game)
-            continue
+            if not include_unconfirmed:
+                continue
         for _, seed, source, _, _ in combo.checkpoints:
             if source in keep:
-                raise ValueError(f"Repeated checkpoint in confirmed combinations: {source}")
+                raise ValueError(f"Repeated checkpoint in selected combinations: {source}")
             keep[source] = pair_key(game, seed)
     if not keep:
         raise ValueError(f"The comparison has no confirmed {model} warmup combinations")
-    return keep, unconfirmed, hashlib.sha256(data).hexdigest(), report_mtime
+    plan_id = hashlib.sha256(data + b"\0all-selected" if include_unconfirmed else data).hexdigest()
+    return keep, unconfirmed, plan_id, report_mtime
 
 
 def preflight(root, keep, fresh, jobs, plan_id, audit, *, unconfirmed=(), comparison_mtime=None, registry=False):
