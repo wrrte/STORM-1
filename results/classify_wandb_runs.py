@@ -13,13 +13,16 @@ No queue is mutated by reporting.
 --offline은 이 GPU에서 학습한 결과를 수집하는 것이므로 당연히 이 GPU의 정보를 담아야 할 테고, 이를 빼면 당연히 wandb에서 모든 GPU의 정보를 담아야 해.
 """
 import argparse
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import csv
 import io
 import json
 from pathlib import Path
+import re
 import sqlite3
+from statistics import fmean
 import sys
 import tempfile
 
@@ -208,6 +211,127 @@ def collect_rows(manifest, live_jobs, root, cached=None, remote=None, remote_iss
     return output
 
 
+def warmup_reference_scores(manifest, rows, root, references, *, project=None, live_jobs=None):
+    """Pick a representative score for each exact warmup in the frozen cohort."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from collect_warmup_scores import TARGET_STEP, path_key
+    from select_shared_warmups import BASELINE, Reference, Snapshot, candidate_pools, eligible_run, read_reports
+
+    chosen = {}
+
+    def consider_baseline(identity, score, source, priority):
+        rank = (priority, -score, source)
+        if identity not in chosen or rank < chosen[identity][0]:
+            chosen[identity] = rank, dict(score=score, method='Baseline', source=source)
+
+    for row in select_branch_rows(rows):
+        if (row['Setting'] == 'Baseline' and row['State'] == 'completed'
+                and (score := number(row.get('Eval Return'))) is not None):
+            evidence = row.get('Run ID') or row['Job ID']
+            consider_baseline(row['Warmup ID'], score, f'현재 보고서 · {evidence}', 0)
+
+    def key(game, gpu, seed, source, step):
+        return game, gpu, seed, path_key(source, 'ckpt'), step
+
+    targets, sweep_cutoffs = defaultdict(set), {}
+    for job in manifest['jobs']:
+        identity = key(job['game'], job['gpu_type'], job['seed'], job['warmup_source'], job['warmup_step'])
+        if identity[3] is not None:
+            targets[identity].add(job['warmup_id'])
+            if any(stage['key'] != 'baseline' for stage in job['stages']):
+                prefix = identity[:4]
+                sweep_cutoffs[prefix] = min(sweep_cutoffs.get(prefix, job['created']), job['created'])
+
+    if live_jobs is None:
+        database = root / 'training_queue/queue.sqlite3'
+        live_jobs = read_jobs(database) if database.is_file() else {}
+    frozen_ids = {job['id'] for job in manifest['jobs']}
+    target_paths = {identity[:4] for identity in targets}
+    for job_id, job in live_jobs.items():
+        prefix = key(job['game'], job['gpu_type'], job['seed'], job.get('warmup_source'), None)[:4]
+        if job_id in frozen_ids or prefix not in target_paths:
+            continue
+        if get(effective_config(job), PREFIX + 'hash_target_pairs'):
+            sweep_cutoffs[prefix] = min(sweep_cutoffs.get(prefix, job['created']), job['created'])
+        if not job.get('resume_warmup') or 'baseline' not in (job.get('completed_branches') or []):
+            continue
+        try:
+            local = build_manifest({job_id: job}, root, gpu_type=None, job_ids=[job_id])
+        except (OSError, ValueError, TypeError, KeyError) as error:
+            print(f'Excluded reference job {job_id}: {error}', file=sys.stderr)
+            continue
+        matches = targets.get((*prefix, local['jobs'][0]['warmup_step']), ())
+        if len(matches) != 1 or local['evaluation'] != manifest['evaluation']:
+            continue
+        for row in collect_rows(local, {job_id: job}, root):
+            if row['State'] == 'completed' and row['Stage'] == 'baseline':
+                consider_baseline(next(iter(matches)), row['Eval Return'], f'로컬 warmup 평가 · {job_id}', 1)
+
+    archives = dict(checkpoint_step=100000, episodes=20, seed=0, precision='bf16', sample_max_steps=102000)
+    if manifest['evaluation'] != archives:
+        return {identity: score for identity, (_, score) in chosen.items()}
+
+    latest = root / 'training_queue/warmup_scores_post_prune_v2'
+    default = root / 'training_queue/warmup_scores'
+    archived_baselines, prior_scores = {}, defaultdict(dict)
+    for model in sorted({identity[1] for identity in targets}):
+        pattern = f'{model}/*/report.json'
+        for directory in (default, latest):
+            reports, _, _ = read_reports(directory, pattern=pattern, allow_empty=True)
+            for _, report in reports:
+                collected = archive_time(report.get('collected_at'))
+                for row in report['runs']:
+                    if (row['state'] != 'finished' or row['warmup_target_step'] != TARGET_STEP
+                            or (project and row['wandb_project'] != project)):
+                        continue
+                    identity = key(row['game'], row['gpu_type'], row['seed'], row['warmup_source'], row['warmup_saved_step'])
+                    matches = targets.get(identity, ())
+                    if len(matches) != 1 or not eligible_run(row, False):
+                        continue
+                    warmup_id = next(iter(matches))
+                    run = row['wandb_project'], row['run_id']
+                    if row['retrieval_enable'] is False:
+                        archived_baselines[run] = row, warmup_id
+                    elif (row['retrieval_enable'] is True and collected is not None
+                          and (cutoff := sweep_cutoffs.get(identity[:4])) is not None and collected < cutoff
+                          and not archived_sweep(row)):
+                        prior_scores[warmup_id][run] = row['final_score']
+
+    snapshot_ids = {Snapshot.from_row(row): warmup_id for row, warmup_id in archived_baselines.values()}
+    refs = {game: Reference(*references[game]) for game, *_ in targets if game in references}
+    pools = candidate_pools((row for row, _ in archived_baselines.values()), refs,
+                            dict.fromkeys(snapshot_ids, ''), False, all_methods=True)
+    for methods in pools.values():
+        for candidates in methods.get(BASELINE, {}).values():
+            for candidate in candidates:
+                evidence = f'기존 warmup 평가 · {", ".join(candidate.run_ids)}'
+                consider_baseline(snapshot_ids[candidate.snapshot], candidate.score, evidence, 2)
+    scores = {identity: score for identity, (_, score) in chosen.items()}
+    for warmup_id, observations in prior_scores.items():
+        ids = ', '.join(sorted(run_id for _, run_id in observations))
+        scores.setdefault(warmup_id, dict(score=fmean(observations.values()), method='스윕 전 평가 평균',
+                                         source=f'스윕 전 완료 평가 {len(observations)}건 · {ids}'))
+    return scores
+
+
+def archive_time(value):
+    if not isinstance(value, str):
+        return None
+    try:
+        timestamp = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    return timestamp.timestamp() if timestamp.tzinfo is not None else None
+
+
+def archived_sweep(row):
+    config = row['wandb_config']
+    names = (row.get('run_name'), row.get('branch'), get(config, 'RunMetadata.local_run_name'))
+    return bool(get(config, PREFIX + 'hash_target_pairs')) or any(
+        re.search(r'(?:^|[_-])(?:retrieval_)?h\d+_t\d+(?:$|[_-])', name) for name in names if isinstance(name, str))
+
+
 def reportable(job):
     conf = effective_config(job)
     return bool(get(conf, PREFIX + 'hash_target_pairs')) or baseline_only(job, conf)
@@ -324,9 +448,10 @@ def main(workers=8, output_path=None, offline=False, *, manifest_path=None,
         completed = sum(row['State'] == 'completed' for row in branches)
         print(f'{completed}/{len(branches)} completed branches → {output}')
         if excel_path is not None:
-            from convert_csv_to_excel import main as convert_excel
+            from convert_csv_to_excel import REFERENCE_SCORES, main as convert_excel
+            scores = warmup_reference_scores(assigned, rows, root, REFERENCE_SCORES, project=project, live_jobs=live)
             convert_excel(csv_path=output, output_path=excel_path, manifest_path=manifest_path,
-                          experiment=experiment, gpu_assignments=gpu_assignments)
+                          experiment=experiment, gpu_assignments=gpu_assignments, warmup_scores=scores)
     return output
 
 

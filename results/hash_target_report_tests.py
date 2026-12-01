@@ -313,6 +313,77 @@ class ReportTests(unittest.TestCase):
         self.assertIn('사용 표본 3/4개', ws['A2'].value)
         self.assertEqual([ws['E11'].value, ws['F11'].value], [1000, 800])
 
+    def test_warmup_reference_prioritizes_baseline_and_uses_each_tabs_exact_sample(self):
+        rows = self.completed_rows(set())
+        for identity, score in [('j0', 1000), ('j1', 1500), ('j2', 1600)]:
+            for stage in ('retrieval_h9_t4', 'retrieval_h10_t4'):
+                rows[identity, stage].update(State='completed', **{'Eval Return': score})
+        rows['j0', 'baseline'].update(State='completed', **{'Eval Return': 500})
+        rows['j0', 'retrieval_h11_t4'].update(State='completed', **{'Eval Return': 8000})
+        rows['j3', 'retrieval_h9_t4'].update(State='completed', **{'Eval Return': 999999})
+
+        def archived(identity, run_id, score, *, baseline=True, saved_step=50100):
+            job = next(j for j in self.manifest['jobs'] if j['id'] == identity)
+            source = Path(job['warmup_source']).relative_to(self.root)
+            stage = next(s for s in job['stages'] if s['key'] == ('baseline' if baseline else 'retrieval_h9_t4'))
+            return dict(game=job['game'], seed=job['seed'], gpu_type=job['gpu_type'], machine='archive',
+                        warmup_source=str(Path('/other/checkout') / source), warmup_target_step=50000,
+                        warmup_saved_step=saved_step, state='finished', wandb_project='project/storm', run_id=run_id,
+                        wandb_config=stage_config(job, stage), retrieval_enable=not baseline, branch=stage['key'],
+                        sample_max_steps=102000, final_score=score, eval_episodes=20, eval_seed=0, eval_precision='bf16',
+                        eval_checkpoint_step=100000)
+
+        rows['j2', 'retrieval_h9_t4']['Eval Return'] = 999999
+        first = dict(archived('j2','pre-grid-1',1800,baseline=False), branch='retrieval')
+        second = dict(archived('j2','pre-grid-2',3000,baseline=False), branch='value')
+        evidence = [archived('j0','old-baseline',5000), archived('j1','repeat-1',1900), archived('j1','repeat-2',2100),
+                    archived('j1','wrong-step',9000,saved_step=50101), first, second,
+                    archived('j2','old-hash-grid',9000,baseline=False)]
+        archive = self.root/'training_queue/warmup_scores/3090/archive/report.json'
+        archive.parent.mkdir(parents=True)
+        archive.write_text(json.dumps(dict(project='project/storm', collected_at='2023-11-12T00:00:00Z',
+                                          warmups=evidence, runs=evidence)))
+        latest = self.root/'training_queue/warmup_scores_post_prune_v2/3090/archive/report.json'
+        latest.parent.mkdir(parents=True)
+        late = [first, dict(archived('j2','post-cutoff',9000,baseline=False), branch='retrieval')]
+        latest.write_text(json.dumps(dict(project='project/storm', collected_at='2023-11-16T00:00:00Z',
+                                         warmups=late, runs=late)))
+        scores = collector.warmup_reference_scores(self.manifest, rows.values(), self.root, report.REFERENCE_SCORES)
+        data = report.aggregate(self.manifest, rows, warmup_scores=scores)
+        existing = report.aggregate(self.manifest, rows)
+        self.assertEqual({key: value for key, value in data.items() if key not in ('warmup_reference', 'interim')},
+                         {key: value for key, value in existing.items() if key != 'interim'})
+        self.assertEqual({key: value for key, value in data['interim'].items() if key != 'warmup_reference'},
+                         existing['interim'])
+        full, interim = data['warmup_reference'], data['interim']['warmup_reference']
+        self.assertEqual({k: v['score'] for k,v in full['selected'].items()}, {'j0':500})
+        self.assertEqual({k: v['score'] for k,v in interim['selected'].items()}, {'j0':500, 'j1':2000, 'j2':2400})
+        expected = report.calculate_metrics({'Alien':[report.hns('Alien',500),report.hns('Alien',2000)],
+                                             'Frostbite':[report.hns('Frostbite',2400)]})
+        self.assertEqual(interim['metrics'], expected)
+        wb = report.build_workbook(self.manifest, data, self.manifest_path)
+        for title, metrics, first_metric in [('전체 비교',full['metrics'],5), ('중간 비교',expected,4)]:
+            row = next(r for r in wb[title].values if r[1] == report.WARMUP_REFERENCE)
+            self.assertEqual(row[first_metric:first_metric + 4], tuple(metrics.values()))
+        missing = dict(scores)
+        missing.pop(self.manifest['jobs'][2]['warmup_id'])
+        partial = report.aggregate(self.manifest, rows, warmup_scores=missing)['interim']['warmup_reference']
+        self.assertEqual((len(partial['selected']),partial['size']), (2,3))
+        self.assertTrue(all(metric is None for metric in partial['metrics'].values()))
+
+        original = self.manifest
+        job = self.jobs['j2']
+        extra = dict(job, id='extra-baseline', name='Frostbite-extra-baseline', completed_branches=['baseline'],
+                     overrides={**job['overrides'], PREFIX+'enable':['baseline'], PREFIX+'hash_target_pairs':[]})
+        self.manifest = build_manifest({extra['id']:extra}, self.root, gpu_type=None, job_ids=[extra['id']])
+        self.write_local(extra['id'], 'baseline', score=700)
+        self.manifest = original
+        scores = collector.warmup_reference_scores(original, rows.values(), self.root, report.REFERENCE_SCORES,
+                                                    live_jobs={extra['id']:extra})
+        result = report.aggregate(original, rows, warmup_scores=scores)['interim']['warmup_reference']
+        self.assertEqual(result['selected']['j2']['score'], 700)
+        self.assertEqual(result['selected']['j2']['method'], 'Baseline')
+
     def test_comparison_ties_use_the_other_dimension(self):
         completed = {
             'A': frozenset({'j0', 'j1', 'j2'}),
@@ -612,13 +683,15 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(len(ws.conditional_formatting),4)
         self.assertEqual(len(ws._charts),0)
         self.assertIn('1/2게임 | 조합 간 순위 대기',ws['A3'].value)
-        self.assertEqual([ws[cell].value for cell in ('A6','B6','E6','J6')],['—','h9 / t4','1 / 4',1234])
-        self.assertAlmostEqual(ws['F6'].value,report.hns('Alien',1234))
-        for row in ws.iter_rows(min_row=7,max_row=17,min_col=6,max_col=11):
+        self.assertEqual([ws[cell].value for cell in ('B6','E6','J6')],[report.WARMUP_REFERENCE,'0 / 1',None])
+        self.assertEqual([ws[cell].value for cell in ('A7','B7','E7','J7')],['—','h9 / t4','1 / 4',1234])
+        self.assertAlmostEqual(ws['F7'].value,report.hns('Alien',1234))
+        for row in ws.iter_rows(min_row=8,max_row=18,min_col=6,max_col=11):
             self.assertTrue(all(cell.value is None for cell in row))
         interim=wb['중간 비교']
         self.assertIn('조합 간 순위 대기',interim['A2'].value)
-        self.assertEqual([interim[cell].value for cell in ('A5','B5','E10')],['—','h9 / t4',1234])
+        self.assertEqual([interim[cell].value for cell in ('B5','A6','B6','E11','F11')],
+                         [report.WARMUP_REFERENCE,'—','h9 / t4',None,1234])
         details=list(wb['실행 상세'].iter_rows(min_row=7,values_only=True))
         self.assertEqual(len(details),52)
         self.assertEqual([row[7] for row in details if row[7] is not None],[1234])
