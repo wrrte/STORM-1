@@ -139,8 +139,8 @@ def fetch_results(manifest, live_jobs, root, workers=8, project='choemj-kaist/ST
 def base_state(job, stage, live):
     if not live:
         return 'pending'
-    if live['status'] == 'paused':
-        return 'paused'
+    if live['status'] in ('paused', 'cancelled'):
+        return live['status']
     remaining = [key for key in (live.get('plan') or {s['key']: None for s in job['stages']})
                  if key not in live.get('completed_branches', [])]
     if remaining and stage['key'] == remaining[0]:
@@ -154,6 +154,9 @@ def collect_rows(manifest, live_jobs, root, cached=None, remote=None, remote_iss
         key = job['id'], stage['key']
         live = live_jobs.get(job['id'])
         row = dict(expected, State=base_state(job, stage, live), **{'Attempt Count': 0, 'Notes': ''})
+        if row['State'] == 'cancelled':
+            output.append(row)
+            continue
         if job['warmup_source'] is None:
             row['Notes'] = 'Awaiting the shared warmup selected by the queue'
             output.append(row)

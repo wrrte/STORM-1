@@ -30,7 +30,7 @@ FIELDS = ['Schema Version', 'Campaign ID', 'Job ID', 'Stage', 'Game', 'GPU Type'
           'Eval Seed', 'Episode SD', 'Run ID', 'Source', 'Created At', 'Updated At',
           'Attempt Count', 'Notes']
 STATIC_FIELDS = FIELDS[:16]
-RESULT_PRIORITY = {'paused': 0, 'failed': 1, 'interrupted': 1, 'invalid': 1,
+RESULT_PRIORITY = {'cancelled': -1, 'paused': 0, 'failed': 1, 'interrupted': 1, 'invalid': 1,
                    'pending': 2, 'running': 3, 'evaluating': 4, 'completed': 5}
 
 
@@ -167,7 +167,10 @@ def read_gpu_assignments(database):
 
 def report_gpu_assignments(manifest, database, results_dir):
     assignments = {}
-    allocation = Path(results_dir) / GPU_ALLOCATION_FILE
+    results_dir = Path(results_dir)
+    allocation = results_dir / GPU_ALLOCATION_FILE
+    if not allocation.is_file():
+        allocation = results_dir.parent / 'old' / GPU_ALLOCATION_FILE
     if manifest.get('experiment_names') and allocation.is_file():
         from openpyxl import load_workbook
 

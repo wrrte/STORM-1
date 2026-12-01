@@ -59,7 +59,7 @@ REPRODUCED_SCORES = {
 NAVY, LIGHT, GREEN, GRAY = '172B4D', 'F5F8FC', 'DFF2E7', 'E6EDF5'
 FONT = '맑은 고딕'
 STATE_LABELS = {'completed': '완료', 'running': '진행 중', 'pending': '대기',
-                'paused': '일시정지', 'failed': '실패', 'interrupted': '중단',
+                'cancelled': '취소', 'paused': '일시정지', 'failed': '실패', 'interrupted': '중단',
                 'invalid': '검증 오류', 'evaluating': '평가 종료 대기'}
 IQM_DESCRIPTION = ('각 게임에 같은 총 가중치를 주고 공통 시드에 균등하게 나눕니다. '
                    'HNS를 정렬해 누적 가중치 25~75% 구간을 평균하며, 경계 점수는 해당 구간에 걸친 비중만 반영합니다.')

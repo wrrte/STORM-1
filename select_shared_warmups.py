@@ -218,8 +218,10 @@ def collect_queue_baselines(jobs, references, *, root=ROOT):
         except (ValueError, KeyError, TypeError, OSError, yaml.YAMLError) as error:
             result = {"State": "invalid", "Notes": str(error)}
         if not result:
-            result = ({"State": "missing", "Notes": "완료 작업의 최종 평가 파일이 없습니다."}
-                      if job["status"] == "completed" else {"State": "waiting"})
+            if job["status"] == "completed":
+                result = {"State": "missing", "Notes": "완료 작업의 최종 평가 파일이 없습니다."}
+            else:
+                result = {"State": "cancelled" if job["status"] == "cancelled" else "waiting"}
 
         score = result.get("Eval Return")
         hns = reference.normalize(score) if score is not None else None

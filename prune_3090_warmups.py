@@ -15,7 +15,7 @@ from queue_train import ROOT, locked, pair_key
 from warmup_catalog import source_stamp, warmup_sources
 
 
-ALLOCATION = ROOT / "results/warmup_gpu_assignment_kangaroo_3090_20261126.xlsx"
+ALLOCATION = ROOT / "old/warmup_gpu_assignment_kangaroo_3090_20261126.xlsx"
 COMPARISON = ROOT / "results/shared_warmup_selection_3090_check.xlsx"
 MODEL = "3090"
 REGISTRY = Path("config_files/game_seeds/type_3090.json")
