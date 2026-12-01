@@ -74,7 +74,21 @@ def read_allocation(path):
     return keep, fresh, hashlib.sha256(data).hexdigest()
 
 
-def read_comparison(path, required, *, model=MODEL, include_unconfirmed=False):
+def verify_secured_sheet(workbook, combinations):
+    rows = workbook["확보 조합"].values
+    headers = next(rows, ())
+    required_headers = ("게임", "시드", "shared warmup 경로")
+    if any(headers.count(header) != 1 for header in required_headers):
+        raise ValueError("Invalid 확보 조합 sheet headers")
+    columns = [headers.index(header) for header in required_headers]
+    listed = [tuple(row[column] for column in columns) for row in rows if any(value is not None for value in row)]
+    expected = {(game, seed, source) for game, combo in combinations.items()
+                for _, seed, source, _, _ in combo.checkpoints}
+    if len(listed) != len(expected) or set(listed) != expected:
+        raise ValueError("The 확보 조합 sheet and the recommended checkpoint combinations differ")
+
+
+def read_comparison(path, required, *, model=MODEL, include_unconfirmed=False, require_all_confirmed=False):
     from openpyxl import load_workbook
     from select_shared_warmups import read_warmup_combinations
 
@@ -84,10 +98,15 @@ def read_comparison(path, required, *, model=MODEL, include_unconfirmed=False):
     workbook = load_workbook(BytesIO(data), read_only=True, data_only=True)
     try:
         tolerance, combinations = read_warmup_combinations(workbook, gpu_type=model)
+        if {game: combo.required for game, combo in combinations.items()} != required:
+            raise ValueError("The comparison games or required seed counts differ from the allocation")
+        if require_all_confirmed:
+            unconfirmed = [game for game, combo in combinations.items() if not combo.passes(tolerance)]
+            if unconfirmed:
+                raise ValueError(f"Games without a confirmed combination: {', '.join(unconfirmed)}")
+            verify_secured_sheet(workbook, combinations)
     finally:
         workbook.close()
-    if {game: combo.required for game, combo in combinations.items()} != required:
-        raise ValueError("The comparison games or required seed counts differ from the allocation")
     if include_unconfirmed:
         incomplete = [game for game, combo in combinations.items() if len(combo.checkpoints) != combo.required]
         if incomplete:

@@ -20,7 +20,7 @@ from warmup_registry import save
 MODEL = "A6000"
 REGISTRY = Path("config_files/game_seeds/type_A6000.json")
 COMPARISON = ROOT / "results/shared_warmup_selection_a6000_check.xlsx"
-ACTIVE = {"pending", "running", "failed"}
+ACTIVE = {"pending", "running", "failed", "held", "paused"}
 
 
 def relative_source(root, value):
@@ -28,12 +28,16 @@ def relative_source(root, value):
     return path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
 
 
-def registry_update(root, registry, games, keep):
+def in_cleanup_scope(game, games, allocated_games):
+    return game in games or (allocated_games is not None and game not in allocated_games)
+
+
+def registry_update(root, registry, games, keep, *, allocated_games=None):
     entries, removed_seeds, removed_paths = [], [], []
     kept_pairs = set(keep.values())
     for entry in registry["game_seeds"]:
         game, seed = canonical_game(entry["game"]), entry["seed"]
-        if game not in games:
+        if not in_cleanup_scope(game, games, allocated_games):
             entries.append(entry)
             continue
         pair = pair_key(game, seed)
@@ -50,18 +54,20 @@ def registry_update(root, registry, games, keep):
     return {**registry, "game_seeds": entries}, removed_seeds, removed_paths
 
 
-def disk_candidates(root, games, keep, selections, owners):
+def disk_candidates(root, games, keep, selections, owners, *, model=MODEL, allocated_games=None):
     registered = {}
     for entry in selections.values():
         for name in entry.get("warmups", []):
-            registered.setdefault(relative_source(root, name), set()).add((entry["game"], entry["seed"]))
+            key = relative_source(root, name)
+            registered.setdefault(key, set()).add((entry["game"], entry["seed"], entry["gpu_type"]))
 
     candidates, issues, unknown = {}, [], []
     for path in warmup_sources(root, include_unpublished=True):
         name = path.relative_to(root).as_posix()
         if name in keep:
             continue
-        registered_pairs = registered.get(name, set())
+        registrations = registered.get(name, ())
+        registered_pairs = {(game, seed) for game, seed, _ in registrations}
         try:
             safe_source(root, name)
             metadata = path / "warmup_metadata.json"
@@ -74,16 +80,20 @@ def disk_candidates(root, games, keep, selections, owners):
             else:
                 raise ValueError("no saved or registered game/seed identity")
         except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
-            messages = issues if any(game in games for game, _ in registered_pairs) else unknown
+            messages = issues if any(in_cleanup_scope(game, games, allocated_games)
+                                     for game, _ in registered_pairs) else unknown
             messages.append(f"{name}: {error}")
             continue
-        if game not in games:
+        if not in_cleanup_scope(game, games, allocated_games):
             continue
         origin = path / "queue_origin.json"
-        source_owners = set(owners.get(pair_key(game, seed), ()))
+        source_owners = {owner for _, _, owner in registrations}
+        if game in games:
+            source_owners.update(owners.get(pair_key(game, seed), ()))
+        # A different GPU can own the same game/seed without owning this local path.
         if origin.is_file():
             source_owners.add(gpu_type(read_json(origin)["gpu_type"]))
-        if source_owners - {MODEL} or registered_pairs - {(game, seed)}:
+        if source_owners - {model} or registered_pairs - {(game, seed)}:
             issues.append(f"{name}: conflicting GPU ownership or registered game/seed")
             continue
         candidates[name] = (game, seed)
@@ -125,20 +135,23 @@ def deletion_plan(root, candidates, audit, jobs, report_mtime):
     return operations, issues
 
 
-def prune(comparison=COMPARISON, allocation=ALLOCATION, *, all_selected=False, apply=False, root=ROOT):
+def prune(comparison=COMPARISON, allocation=ALLOCATION, *, all_selected=False, apply=False, root=ROOT,
+          model=MODEL, require_all_confirmed=False, include_unassigned=False):
     root = Path(root).resolve()
     queue = root / "training_queue"
     database = queue / "queue.sqlite3"
-    registry_path = root / REGISTRY
+    registry_file = REGISTRY.with_name(f"type_{model}.json")
+    registry_path = root / registry_file
     if not database.is_file() or not registry_path.is_file() or registry_path.resolve() != registry_path:
-        raise ValueError("The local SQLite queue and A6000 seed registry are required")
-    required = required_seeds(allocation, MODEL)
+        raise ValueError(f"The local SQLite queue and {model} seed registry are required")
+    required = required_seeds(allocation, model)
     keep, unconfirmed, plan_id, report_mtime = read_comparison(
-        comparison, required, model=MODEL, include_unconfirmed=all_selected)
+        comparison, required, model=model, include_unconfirmed=all_selected, require_all_confirmed=require_all_confirmed)
     games = set(required) if all_selected else required.keys() - unconfirmed
+    allocated_games = required.keys() if include_unassigned else None
     with locked(queue / "shared_warmups/sync.lock"), locked(queue / "catalog.lock"), queue_guard(root):
         selections = read_seed_files(registry_path.parent)
-        reusable = local_warmups(MODEL, games, selections, root=root)
+        reusable = local_warmups(model, games, selections, root=root)
         for name, pair in keep.items():
             row = reusable.get(name)
             if not row or pair_key(row["game"], row["seed"]) != pair:
@@ -148,13 +161,14 @@ def prune(comparison=COMPARISON, allocation=ALLOCATION, *, all_selected=False, a
 
         owners = {}
         with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True, timeout=10)) as db:
-            for pair, model in game_seed_owners(db).items():
-                owners.setdefault(pair, set()).add(model)
+            for pair, owner in game_seed_owners(db).items():
+                owners.setdefault(pair, set()).add(owner)
         for pair, entry in selections.items():
             owners.setdefault(pair, set()).add(entry["gpu_type"])
-        candidates, issues, unknown = disk_candidates(root, games, keep, selections, owners)
-        jobs = [job for job in read_jobs(database).values() if job["status"] in ACTIVE | {"held", "paused"}]
-        audit_path = queue / "cleanup" / f"a6000-combinations-{plan_id}.json"
+        candidates, issues, unknown = disk_candidates(root, games, keep, selections, owners, model=model,
+                                                       allocated_games=allocated_games)
+        jobs = [job for job in read_jobs(database).values() if job["status"] in ACTIVE]
+        audit_path = queue / "cleanup" / f"{model.lower()}-combinations-{plan_id}.json"
         audit = read_json(audit_path) if audit_path.exists() else dict(plan_id=plan_id, started=[], deleted=[])
         if (audit["plan_id"] != plan_id or not set(audit["deleted"]) <= set(audit["started"])
                 or set(audit["started"]) & keep.keys()):
@@ -162,7 +176,19 @@ def prune(comparison=COMPARISON, allocation=ALLOCATION, *, all_selected=False, a
         operations, conflicts = deletion_plan(root, candidates, audit, jobs, report_mtime)
         issues.extend(conflicts)
         registry = read_json(registry_path)
-        updated, removed_seeds, removed_paths = registry_update(root, registry, games, keep)
+        updated, removed_seeds, removed_paths = registry_update(root, registry, games, keep,
+                                                               allocated_games=allocated_games)
+        if require_all_confirmed:
+            registered = {relative_source(root, name): pair_key(entry["game"], entry["seed"])
+                          for entry in updated["game_seeds"] if canonical_game(entry["game"]) in games
+                          for name in entry.get("warmups", [])}
+            if registered != keep:
+                raise ValueError(f"Register the retained warmup paths in {registry_file} before pruning")
+            retained_pairs = set(keep.values())
+            for job in jobs:
+                if (job["gpu_type"] == model and in_cleanup_scope(job["game"], games, allocated_games)
+                        and pair_key(job["game"], job["seed"]) not in retained_pairs):
+                    issues.append(f"{job['game']}/{job['seed']}: unselected seed has a queued/retryable job {job['id']}")
 
         print(f"Retaining {len(keep)} checkpoints for {len(games)} games: {', '.join(sorted(games))}")
         for name, *_ in operations:
@@ -183,10 +209,10 @@ def prune(comparison=COMPARISON, allocation=ALLOCATION, *, all_selected=False, a
             print("Preview only. Add --apply to delete the listed checkpoints and registry entries.")
             return
         if operations:
-            apply_deletions(root, operations, audit_path, audit, seed_file=REGISTRY)
+            apply_deletions(root, operations, audit_path, audit, seed_file=registry_file)
         if updated != registry:
             save(registry_path, updated)
-        print(f"Applied cleanup to {REGISTRY}")
+        print(f"Applied cleanup to {registry_file}")
 
 
 def main(argv=None):
