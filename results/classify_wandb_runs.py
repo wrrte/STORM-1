@@ -47,6 +47,7 @@ DEFAULT_EXPERIMENTS = [
     'a6000-20261201-remaining-grid',
     'titan-20261130-baseline',
     'titan-20261130-gopher-grid',
+    'titan-20261201-remaining-grid',
 ]
 DEFAULT_REPORT = 'hash-grid-anchor-rehash-combined'
 
@@ -262,8 +263,9 @@ def combined_manifest(experiments, experiment, previous, sources, live, root):
         captured.add(name)
     if not scopes:
         raise ValueError('No configured experiments are available in the local queue or saved manifests')
+    scopes = [bind_baseline_warmups(scope, live, root, sources.values()) for scope in scopes]
     if keep_previous and len(scopes) == 1:
-        return previous
+        return scopes[0]
     manifest = merge_manifests(scopes, experiment)
     manifest['experiment_names'] = [name for name in experiments if name in captured]
     return manifest
@@ -291,7 +293,8 @@ def main(workers=8, output_path=None, offline=False, *, manifest_path=None,
             manifest = build_manifest(live, root, gpu_type=pool, job_ids=job_ids, experiment=experiment)
         if experiments or (previous and experiment):
             check_frozen_scope(manifest, live, experiments or [experiment])
-        manifest = bind_baseline_warmups(manifest, live, root, sources.values())
+        if not experiments:
+            manifest = bind_baseline_warmups(manifest, live, root)
         if previous and previous is not manifest:
             cached = {}
             inherit_cache(cached, read_cache(output, previous), manifest)

@@ -22342,11 +22342,13 @@
           "local_name": "ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_baseline"
         }
       ],
-      "warmup_source": null,
-      "resume_warmup": null,
-      "warmup_step": null,
-      "warmup_id": "f7c757591bdc0b03e4c0",
-      "plan_sources": {},
+      "warmup_source": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+      "warmup_step": 50257,
+      "warmup_id": "7984358288887fc84e57",
+      "plan_sources": {
+        "baseline": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257"
+      },
       "source_root": "/home/choemj/STORM-1"
     },
     {
@@ -22461,11 +22463,13 @@
           "local_name": "ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_baseline"
         }
       ],
-      "warmup_source": null,
-      "resume_warmup": null,
-      "warmup_step": null,
-      "warmup_id": "73d3b12614a3e066692e",
-      "plan_sources": {},
+      "warmup_source": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+      "warmup_step": 50047,
+      "warmup_id": "f64a8aa54ec7b28b35e9",
+      "plan_sources": {
+        "baseline": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047"
+      },
       "source_root": "/home/choemj/STORM-1"
     },
     {
@@ -22580,11 +22584,13 @@
           "local_name": "KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_baseline"
         }
       ],
-      "warmup_source": null,
-      "resume_warmup": null,
-      "warmup_step": null,
-      "warmup_id": "0c81f5dda585cdff4ce4",
-      "plan_sources": {},
+      "warmup_source": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+      "warmup_step": 52298,
+      "warmup_id": "734579884a92ee7185ca",
+      "plan_sources": {
+        "baseline": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298"
+      },
       "source_root": "/home/choemj/STORM-1"
     },
     {
@@ -22699,11 +22705,13 @@
           "local_name": "KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_baseline"
         }
       ],
-      "warmup_source": null,
-      "resume_warmup": null,
-      "warmup_step": null,
-      "warmup_id": "43e1826dfdbc20b363d3",
-      "plan_sources": {},
+      "warmup_source": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+      "warmup_step": 51124,
+      "warmup_id": "dd8c12e9f9ea602489e3",
+      "plan_sources": {
+        "baseline": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124"
+      },
       "source_root": "/home/choemj/STORM-1"
     },
     {
@@ -22818,11 +22826,13 @@
           "local_name": "KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_baseline"
         }
       ],
-      "warmup_source": null,
-      "resume_warmup": null,
-      "warmup_step": null,
-      "warmup_id": "64f2552bad9ff95e1190",
-      "plan_sources": {},
+      "warmup_source": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+      "warmup_step": 51021,
+      "warmup_id": "d5e1fbd734ddb4dd8c53",
+      "plan_sources": {
+        "baseline": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021"
+      },
       "source_root": "/home/choemj/STORM-1"
     },
     {
@@ -22937,11 +22947,13 @@
           "local_name": "KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_baseline"
         }
       ],
-      "warmup_source": null,
-      "resume_warmup": null,
-      "warmup_step": null,
-      "warmup_id": "05c56148e7cdbd38956d",
-      "plan_sources": {},
+      "warmup_source": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+      "warmup_step": 52096,
+      "warmup_id": "943fb3d51bce19ba9e25",
+      "plan_sources": {
+        "baseline": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096"
+      },
       "source_root": "/home/choemj/STORM-1"
     },
     {
@@ -29888,10 +29900,1558 @@
         "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049"
       },
       "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "9cf9cee604bd41b4af9ff6ad3fb0c851",
+      "name": "ChopperCommand-seed3000000-queue-9cf9cee604bd41b4af9ff6ad3fb0c851",
+      "game": "ChopperCommand",
+      "gpu_type": "TITAN_RTX",
+      "seed": 3000000,
+      "created": 1796101600.089893,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "ChopperCommand-seed3000000-queue-9cf9cee604bd41b4af9ff6ad3fb0c851_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "ChopperCommand-seed3000000-queue-9cf9cee604bd41b4af9ff6ad3fb0c851_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "ChopperCommand-seed3000000-queue-9cf9cee604bd41b4af9ff6ad3fb0c851_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "ChopperCommand-seed3000000-queue-9cf9cee604bd41b4af9ff6ad3fb0c851_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "ChopperCommand-seed3000000-queue-9cf9cee604bd41b4af9ff6ad3fb0c851_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "ChopperCommand-seed3000000-queue-9cf9cee604bd41b4af9ff6ad3fb0c851_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "ChopperCommand-seed3000000-queue-9cf9cee604bd41b4af9ff6ad3fb0c851_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "ChopperCommand-seed3000000-queue-9cf9cee604bd41b4af9ff6ad3fb0c851_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "ChopperCommand-seed3000000-queue-9cf9cee604bd41b4af9ff6ad3fb0c851_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "ChopperCommand-seed3000000-queue-9cf9cee604bd41b4af9ff6ad3fb0c851_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "ChopperCommand-seed3000000-queue-9cf9cee604bd41b4af9ff6ad3fb0c851_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "ChopperCommand-seed3000000-queue-9cf9cee604bd41b4af9ff6ad3fb0c851_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+      "warmup_step": 50257,
+      "warmup_id": "7984358288887fc84e57",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "5049dfb4305f42b4a665bec55c431de3",
+      "name": "ChopperCommand-seed3000001-queue-5049dfb4305f42b4a665bec55c431de3",
+      "game": "ChopperCommand",
+      "gpu_type": "TITAN_RTX",
+      "seed": 3000001,
+      "created": 1796101600.0902176,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "ChopperCommand-seed3000001-queue-5049dfb4305f42b4a665bec55c431de3_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "ChopperCommand-seed3000001-queue-5049dfb4305f42b4a665bec55c431de3_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "ChopperCommand-seed3000001-queue-5049dfb4305f42b4a665bec55c431de3_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "ChopperCommand-seed3000001-queue-5049dfb4305f42b4a665bec55c431de3_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "ChopperCommand-seed3000001-queue-5049dfb4305f42b4a665bec55c431de3_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "ChopperCommand-seed3000001-queue-5049dfb4305f42b4a665bec55c431de3_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "ChopperCommand-seed3000001-queue-5049dfb4305f42b4a665bec55c431de3_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "ChopperCommand-seed3000001-queue-5049dfb4305f42b4a665bec55c431de3_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "ChopperCommand-seed3000001-queue-5049dfb4305f42b4a665bec55c431de3_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "ChopperCommand-seed3000001-queue-5049dfb4305f42b4a665bec55c431de3_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "ChopperCommand-seed3000001-queue-5049dfb4305f42b4a665bec55c431de3_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "ChopperCommand-seed3000001-queue-5049dfb4305f42b4a665bec55c431de3_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+      "warmup_step": 50047,
+      "warmup_id": "f64a8aa54ec7b28b35e9",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "fe9111a3849141ae89d4b038b7bceb9b",
+      "name": "KungFuMaster-seed3000004-queue-fe9111a3849141ae89d4b038b7bceb9b",
+      "game": "KungFuMaster",
+      "gpu_type": "TITAN_RTX",
+      "seed": 3000004,
+      "created": 1796101600.0904164,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000004-queue-fe9111a3849141ae89d4b038b7bceb9b_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000004-queue-fe9111a3849141ae89d4b038b7bceb9b_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000004-queue-fe9111a3849141ae89d4b038b7bceb9b_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000004-queue-fe9111a3849141ae89d4b038b7bceb9b_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000004-queue-fe9111a3849141ae89d4b038b7bceb9b_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000004-queue-fe9111a3849141ae89d4b038b7bceb9b_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000004-queue-fe9111a3849141ae89d4b038b7bceb9b_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000004-queue-fe9111a3849141ae89d4b038b7bceb9b_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000004-queue-fe9111a3849141ae89d4b038b7bceb9b_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000004-queue-fe9111a3849141ae89d4b038b7bceb9b_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000004-queue-fe9111a3849141ae89d4b038b7bceb9b_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000004-queue-fe9111a3849141ae89d4b038b7bceb9b_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+      "warmup_step": 52298,
+      "warmup_id": "734579884a92ee7185ca",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "14d59029a38649659cf86d5c7fa8f6d6",
+      "name": "KungFuMaster-seed3000005-queue-14d59029a38649659cf86d5c7fa8f6d6",
+      "game": "KungFuMaster",
+      "gpu_type": "TITAN_RTX",
+      "seed": 3000005,
+      "created": 1796101600.0906093,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000005-queue-14d59029a38649659cf86d5c7fa8f6d6_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000005-queue-14d59029a38649659cf86d5c7fa8f6d6_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000005-queue-14d59029a38649659cf86d5c7fa8f6d6_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000005-queue-14d59029a38649659cf86d5c7fa8f6d6_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000005-queue-14d59029a38649659cf86d5c7fa8f6d6_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000005-queue-14d59029a38649659cf86d5c7fa8f6d6_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000005-queue-14d59029a38649659cf86d5c7fa8f6d6_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000005-queue-14d59029a38649659cf86d5c7fa8f6d6_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000005-queue-14d59029a38649659cf86d5c7fa8f6d6_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000005-queue-14d59029a38649659cf86d5c7fa8f6d6_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000005-queue-14d59029a38649659cf86d5c7fa8f6d6_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000005-queue-14d59029a38649659cf86d5c7fa8f6d6_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+      "warmup_step": 51124,
+      "warmup_id": "dd8c12e9f9ea602489e3",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "0e2f38e2320145ee81c01efdc8f069da",
+      "name": "KungFuMaster-seed3000006-queue-0e2f38e2320145ee81c01efdc8f069da",
+      "game": "KungFuMaster",
+      "gpu_type": "TITAN_RTX",
+      "seed": 3000006,
+      "created": 1796101600.090792,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000006-queue-0e2f38e2320145ee81c01efdc8f069da_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000006-queue-0e2f38e2320145ee81c01efdc8f069da_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000006-queue-0e2f38e2320145ee81c01efdc8f069da_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000006-queue-0e2f38e2320145ee81c01efdc8f069da_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000006-queue-0e2f38e2320145ee81c01efdc8f069da_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000006-queue-0e2f38e2320145ee81c01efdc8f069da_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000006-queue-0e2f38e2320145ee81c01efdc8f069da_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000006-queue-0e2f38e2320145ee81c01efdc8f069da_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000006-queue-0e2f38e2320145ee81c01efdc8f069da_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000006-queue-0e2f38e2320145ee81c01efdc8f069da_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000006-queue-0e2f38e2320145ee81c01efdc8f069da_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000006-queue-0e2f38e2320145ee81c01efdc8f069da_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+      "warmup_step": 51021,
+      "warmup_id": "d5e1fbd734ddb4dd8c53",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021"
+      },
+      "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "e734006628ba4dbf8da445afb804242a",
+      "name": "KungFuMaster-seed3000007-queue-e734006628ba4dbf8da445afb804242a",
+      "game": "KungFuMaster",
+      "gpu_type": "TITAN_RTX",
+      "seed": 3000007,
+      "created": 1796101600.0909758,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "retrieval"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                9,
+                16
+              ],
+              [
+                10,
+                4
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                16
+              ],
+              [
+                11,
+                4
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                11,
+                16
+              ],
+              [
+                12,
+                4
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": true,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "retrieval_h9_t4",
+          "setting": "h9 / t4",
+          "hash_bits": 9,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000007-queue-e734006628ba4dbf8da445afb804242a_h9_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t8",
+          "setting": "h9 / t8",
+          "hash_bits": 9,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000007-queue-e734006628ba4dbf8da445afb804242a_h9_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h9_t16",
+          "setting": "h9 / t16",
+          "hash_bits": 9,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000007-queue-e734006628ba4dbf8da445afb804242a_h9_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t4",
+          "setting": "h10 / t4",
+          "hash_bits": 10,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000007-queue-e734006628ba4dbf8da445afb804242a_h10_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t8",
+          "setting": "h10 / t8",
+          "hash_bits": 10,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000007-queue-e734006628ba4dbf8da445afb804242a_h10_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h10_t16",
+          "setting": "h10 / t16",
+          "hash_bits": 10,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000007-queue-e734006628ba4dbf8da445afb804242a_h10_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t4",
+          "setting": "h11 / t4",
+          "hash_bits": 11,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000007-queue-e734006628ba4dbf8da445afb804242a_h11_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t8",
+          "setting": "h11 / t8",
+          "hash_bits": 11,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000007-queue-e734006628ba4dbf8da445afb804242a_h11_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h11_t16",
+          "setting": "h11 / t16",
+          "hash_bits": 11,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000007-queue-e734006628ba4dbf8da445afb804242a_h11_t16_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t4",
+          "setting": "h12 / t4",
+          "hash_bits": 12,
+          "target": 4,
+          "local_name": "KungFuMaster-seed3000007-queue-e734006628ba4dbf8da445afb804242a_h12_t4_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t8",
+          "setting": "h12 / t8",
+          "hash_bits": 12,
+          "target": 8,
+          "local_name": "KungFuMaster-seed3000007-queue-e734006628ba4dbf8da445afb804242a_h12_t8_retrieval"
+        },
+        {
+          "key": "retrieval_h12_t16",
+          "setting": "h12 / t16",
+          "hash_bits": 12,
+          "target": 16,
+          "local_name": "KungFuMaster-seed3000007-queue-e734006628ba4dbf8da445afb804242a_h12_t16_retrieval"
+        }
+      ],
+      "warmup_source": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+      "resume_warmup": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+      "warmup_step": 52096,
+      "warmup_id": "943fb3d51bce19ba9e25",
+      "plan_sources": {
+        "retrieval_h9_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+        "retrieval_h9_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+        "retrieval_h9_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+        "retrieval_h10_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+        "retrieval_h10_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+        "retrieval_h10_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+        "retrieval_h11_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+        "retrieval_h11_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+        "retrieval_h11_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+        "retrieval_h12_t4": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+        "retrieval_h12_t8": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096",
+        "retrieval_h12_t16": "/home/choemj/STORM-1/ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096"
+      },
+      "source_root": "/home/choemj/STORM-1"
     }
   ],
-  "campaign_id": "hash-grid-8715310a2010edcb",
-  "created_at": "2026-12-01T04:50:54.202211+00:00",
+  "campaign_id": "hash-grid-80f89ef2e4e00f8e",
+  "created_at": "2026-12-01T05:06:55.785740+00:00",
   "experiment_name": "hash-grid-anchor-rehash-combined",
   "experiment_names": [
     "hash-grid-anchor-rehash-20261125",
@@ -29904,6 +31464,7 @@
     "a6000-20261201-reinforcement-baseline-03",
     "a6000-20261201-remaining-grid",
     "titan-20261130-baseline",
-    "titan-20261130-gopher-grid"
+    "titan-20261130-gopher-grid",
+    "titan-20261201-remaining-grid"
   ]
 }

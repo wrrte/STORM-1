@@ -96,14 +96,21 @@ class ReportTests(unittest.TestCase):
 
         self.manifest = build_manifest({'baseline-only':baseline},self.root,gpu_type=None,experiment='titan-baseline')
         _, _, local_directory = self.write_local('baseline-only','baseline',score=1900)
+        followup = dict(baseline, id='baseline-followup', name='ChopperCommand-seed3000000-queue-baseline-followup',
+                        experiment_id='followup-grid', overrides={**baseline['overrides'],
+                        PREFIX+'enable':['retrieval'], PREFIX+'hash_target_pairs':GRID})
         with sqlite3.connect(self.database) as db:
             db.execute("UPDATE jobs SET status='completed',payload=? WHERE id=?", (json.dumps(baseline),baseline['id']))
-        for name, experiments in [('titan-baseline', None), ('combined', ['titan-baseline','existing-grid'])]:
+            db.execute('INSERT INTO jobs(id,status,payload,created) VALUES(?,?,?,?)',
+                       (followup['id'],'pending',json.dumps(followup),followup['created']))
+        for name, experiments in [('titan-baseline', None), ('combined', ['titan-baseline','existing-grid','followup-grid'])]:
             with self.subTest(experiment=name):
                 _, rows, excel = refresh(name, experiments)
                 row = rows['baseline-only','baseline']
                 self.assertEqual((row['State'],float(row['Eval Return']),row['Actual Warmup Step']),
                                  ('completed',1900, '50100'))
+                if experiments:
+                    self.assertEqual(rows['baseline-followup','retrieval_h9_t4']['Warmup ID'], row['Warmup ID'])
                 with excel.open('rb') as file:
                     workbook = load_workbook(file,read_only=True,data_only=True)
                     details = list(workbook['실행 상세'].iter_rows(min_row=7,values_only=True))
