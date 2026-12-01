@@ -21,37 +21,49 @@
       "game": "ChopperCommand",
       "seed": 3000000,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/ChopperCommand-seed3000000-queue-17f11faec2c24f30b33f80df98b34d01_collector_Shared/shared_warmup_50257"
+      ]
     },
     {
       "game": "ChopperCommand",
       "seed": 3000001,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/ChopperCommand-seed3000001-queue-c9079d2f98c747feadc9777bed850522_collector_Shared/shared_warmup_50047"
+      ]
     },
     {
       "game": "KungFuMaster",
       "seed": 3000004,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/KungFuMaster-seed3000004-queue-05a7c728bbac46db8bf218de8a6c9847_collector_Shared/shared_warmup_52298"
+      ]
     },
     {
       "game": "KungFuMaster",
       "seed": 3000005,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/KungFuMaster-seed3000005-queue-f823a9bd13374d59881f7d2c763faaea_collector_Shared/shared_warmup_51124"
+      ]
     },
     {
       "game": "KungFuMaster",
       "seed": 3000006,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/KungFuMaster-seed3000006-queue-2bbcb40db80c4d40a79a8c0f428f6dfc_collector_Shared/shared_warmup_51021"
+      ]
     },
     {
       "game": "KungFuMaster",
       "seed": 3000007,
       "enabled": true,
-      "warmups": []
+      "warmups": [
+        "ckpt/KungFuMaster-seed3000007-queue-0eff2505d1564aa68e9243be59f3b48b_collector_Shared/shared_warmup_52096"
+      ]
     },
     {
       "game": "Gopher",
