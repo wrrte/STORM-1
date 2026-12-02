@@ -67,6 +67,20 @@ def get_run_args(run):
     return args
 
 
+def wandb_evaluation(run, manifest):
+    precision = manifest['evaluation']['precision']
+    summary = run.summary
+    score = summary.get(f'eval/{precision}/episode_avg_return', summary.get('eval/episode_avg_return'))
+    if number(score) is None or summary.get('eval/checkpoint_step') is None:
+        # The queue's SIGTERM handler calls wandb.finish() before exiting 143.
+        # W&B may therefore say finished even though no final evaluation occurred.
+        return dict(State='interrupted', Notes='Run ended before final evaluation; awaiting queue continuation')
+    returns = [summary.get(f'eval/{precision}/episode_return_{i}', summary.get(f'eval/episode_return_{i}'))
+               for i in range(manifest['evaluation']['episodes'])]
+    return evaluation_fields(score, returns, precision, summary.get('eval/checkpoint_step'),
+                             get(run.config, 'JointTrainAgent.EvalEpisodes'), summary.get('eval/seed'), manifest)
+
+
 def classify_run(run, job, stage, manifest, root, live=None):
     """An exact UUID-containing local run name is required; names/seeds alone never match."""
     if get(run.config, 'RunMetadata.local_run_name') != stage['local_name']:
@@ -87,21 +101,12 @@ def classify_run(run, job, stage, manifest, root, live=None):
     if run.state != 'finished':
         return dict(common, State={'running': 'running', 'crashed': 'failed', 'failed': 'failed',
                                    'killed': 'interrupted'}.get(run.state, 'pending'))
-    precision = manifest['evaluation']['precision']
-    summary = run.summary
-    score = summary.get(f'eval/{precision}/episode_avg_return', summary.get('eval/episode_avg_return'))
-    if number(score) is None or summary.get('eval/checkpoint_step') is None:
-        # The queue's SIGTERM handler calls wandb.finish() before exiting 143.
-        # W&B may therefore say finished even though no final evaluation occurred.
-        return dict(common, State='interrupted', Notes='Run ended before final evaluation; awaiting queue continuation')
-    args = get_run_args(run)
-    proof = plan_proves_source(job, stage, live)
-    source_root = Path(job.get('source_root', manifest.get('root', root)))
-    check_source(command_arg(args, '--resume_from'), job, stage, source_root, proof)
-    returns = [summary.get(f'eval/{precision}/episode_return_{i}', summary.get(f'eval/episode_return_{i}'))
-               for i in range(manifest['evaluation']['episodes'])]
-    fields = evaluation_fields(score, returns, precision, summary.get('eval/checkpoint_step'),
-                               get(run.config, 'JointTrainAgent.EvalEpisodes'), summary.get('eval/seed'), manifest)
+    fields = wandb_evaluation(run, manifest)
+    if fields['State'] == 'completed':
+        args = get_run_args(run)
+        proof = plan_proves_source(job, stage, live)
+        source_root = Path(job.get('source_root', manifest.get('root', root)))
+        check_source(command_arg(args, '--resume_from'), job, stage, source_root, proof)
     return dict(common, **fields)
 
 
@@ -319,6 +324,66 @@ def warmup_reference_scores(manifest, rows, root, references, *, project=None, l
     return scores
 
 
+def fetch_warmup_baselines(manifest, missing, project, api, workers):
+    """Find completed W&B baselines for warmups that have no local or archived reference."""
+    if not missing:
+        return {}
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from collect_warmup_scores import arguments, path_key
+
+    snapshots, seeds = defaultdict(set), defaultdict(set)
+    for job in manifest['jobs']:
+        game, seed, warmup_id = job['game'], job['seed'], job['warmup_id']
+        for source in (job['warmup_source'], job['resume_warmup']):
+            path = path_key(source, 'ckpt', 'training_queue')
+            if path is not None:
+                snapshots[game, seed, path].add(warmup_id)
+                if warmup_id in missing:
+                    seeds[game].add(seed)
+    if not seeds:
+        return {}
+
+    def inspect(run):
+        config = run.config
+        game, seed = get(config, 'RunMetadata.game'), get(config, 'RunMetadata.seed')
+        precision = get(config, 'JointTrainAgent.EvalPrecision')
+        evaluation = manifest['evaluation']
+        if (run.state != 'finished' or seed not in seeds.get(game, ())
+                or get(config, PREFIX + 'enable') is not False
+                or get(config, 'JointTrainAgent.SampleMaxSteps') != evaluation['sample_max_steps']
+                or ('bf16' if precision == 'both' else precision) != evaluation['precision']):
+            return None
+        try:
+            fields = wandb_evaluation(run, manifest)
+            if fields['State'] != 'completed':
+                return None
+            flags = arguments(get_run_args(run), {'--resume_from', '--resume_warmup'})
+        except Exception as error:
+            print(f'W&B baseline {run.id}: could not verify final evaluation ({type(error).__name__})', file=sys.stderr)
+            return None
+        path = path_key(flags.get('--resume_from') or flags.get('--resume_warmup'), 'ckpt', 'training_queue')
+        matches = snapshots.get((game, seed, path), ())
+        if len(matches) == 1:
+            warmup_id = next(iter(matches))
+            if warmup_id in missing:
+                return warmup_id, (run.created_at, run.id), fields['Eval Return']
+        return None
+
+    filters = {'state': 'finished', 'config.' + PREFIX + 'enable': False,
+               'config.RunMetadata.game': {'$in': sorted(seeds)},
+               'config.RunMetadata.seed': {'$in': sorted(set().union(*seeds.values()))}}
+    chosen = {}
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        runs = api.runs(project, filters=filters, per_page=100, lazy=False)
+        for match in executor.map(inspect, runs):
+            if match is not None:
+                warmup_id, order, score = match
+                if warmup_id not in chosen or chosen[warmup_id][0] < order:
+                    chosen[warmup_id] = order, dict(score=score, method='Baseline', source=f'W&B baseline · {order[1]}')
+    return {identity: score for identity, (_, score) in chosen.items()}
+
+
 def archive_time(value):
     if not isinstance(value, str):
         return None
@@ -432,11 +497,14 @@ def main(workers=DEFAULT_WORKERS, output_path=None, offline=False, *, manifest_p
             inherit_cache(cached, read_cache(source_paths[name][1], source), manifest)
         gpu_assignments = report_gpu_assignments(manifest, database, root/'results')
         assigned = assigned_manifest(manifest, gpu_assignments)
-        if offline or not assigned['jobs']:
+        api = None
+        if offline or not any(job['warmup_source'] is not None for job in assigned['jobs']):
             remote, issues = {}, {}
         else:
             try:
-                remote, issues = fetch_results(assigned, live, root, workers, project)
+                import wandb
+                api = wandb.Api(timeout=20)
+                remote, issues = fetch_results(assigned, live, root, workers, project, api=api)
             except Exception as error:
                 raise RuntimeError('W&B query failed. Use --offline --excel to refresh local results.') from error
         rows = collect_rows(assigned, live, root, cached, remote, issues)
@@ -454,6 +522,13 @@ def main(workers=DEFAULT_WORKERS, output_path=None, offline=False, *, manifest_p
         if excel_path is not None:
             from convert_csv_to_excel import REFERENCE_SCORES, main as convert_excel
             scores = warmup_reference_scores(assigned, rows, root, REFERENCE_SCORES, project=project, live_jobs=live)
+            if api is not None and assigned['pairs']:
+                missing = {row['Warmup ID'] for row in branches if row['State'] == 'completed'
+                           and row['Stage'] != 'baseline' and row['Warmup ID'] not in scores}
+                try:
+                    scores.update(fetch_warmup_baselines(assigned, missing, project, api, workers))
+                except Exception as error:
+                    print(f'W&B warmup baseline query failed: {error}', file=sys.stderr)
             convert_excel(csv_path=output, output_path=excel_path, manifest_path=manifest_path,
                           experiment=experiment, gpu_assignments=gpu_assignments, warmup_scores=scores)
     return output

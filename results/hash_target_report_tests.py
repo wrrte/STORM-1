@@ -16,6 +16,7 @@ import sys
 from threading import Event
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from openpyxl import Workbook, load_workbook
 import yaml
@@ -151,11 +152,11 @@ class ReportTests(unittest.TestCase):
             rows[job['id'],stage['key']]=row
         return rows
 
-    def fake_run(self,identity='j0',key='retrieval_h9_t4',run_id='new',score=1000,state='finished'):
+    def fake_run(self,identity='j0',key='retrieval_h9_t4',run_id='new',score=1000,state='finished',resume=None):
         job,stage=self.job_stage(identity,key)
         config=stage_config(job,stage)
         config['RunMetadata']=dict(local_run_name=stage['local_name'],game=job['game'],seed=job['seed'])
-        args=['--resume_from',job['resume_warmup']]
+        args=['--resume_from',resume or job['resume_warmup']]
         def download(root,replace):
             path=Path(root)/'wandb-metadata.json'
             path.write_text(json.dumps(dict(args=args)))
@@ -440,6 +441,38 @@ class ReportTests(unittest.TestCase):
         bad.config['JointTrainAgent']['Retrieval']['hash_bits']=12
         job,stage=self.job_stage()
         with self.assertRaisesRegex(ValueError,'configuration'):collector.classify_run(bad,job,stage,self.manifest,self.root)
+
+    def test_online_excel_fills_missing_reference_from_external_baseline_for_exact_snapshot(self):
+        retrieval = [self.fake_run(key=stage, run_id=stage) for stage in ('retrieval_h9_t4', 'retrieval_h10_t4')]
+        baseline = self.fake_run(key='baseline', run_id='earlier-baseline', score=700,
+                                 resume='/another/server/STORM-1/ckpt/j0-shared/shared_warmup_50100')
+        wrong = self.fake_run(key='baseline', run_id='wrong-snapshot', score=9999,
+                              resume='/another/server/STORM-1/ckpt/j0-shared/shared_warmup_50101')
+        for run in (baseline, wrong):
+            run.config['RunMetadata']['local_run_name'] = run.id
+        wrong.created_at = '2026-11-25T07:00:00Z'
+        baseline_queries = []
+
+        def runs(project, *, filters, **kwargs):
+            if filters.get('config.' + PREFIX + 'enable') is False:
+                baseline_queries.append(filters)
+                return [baseline, wrong, *retrieval]
+            return retrieval
+
+        excel = self.root/'results.xlsx'
+        options = dict(root=self.root, queue_db=self.root/'no-local-queue.sqlite3',
+                       manifest_path=self.manifest_path, excel_path=excel)
+        with patch('wandb.Api', return_value=SimpleNamespace(runs=runs)):
+            collector.main(**options)
+            with excel.open('rb') as file:
+                worksheet = load_workbook(file)['중간 비교']
+            row = next(cells for cells in worksheet.rows if cells[0].value == 'Alien' and cells[2].value == 3333)
+            self.assertEqual(row[4].value, 700)
+            self.assertIn('earlier-baseline', row[4].comment.text)
+            self.assertEqual(baseline_queries[0]['config.RunMetadata.game'], {'$in': ['Alien']})
+            self.assertEqual(baseline_queries[0]['config.RunMetadata.seed'], {'$in': [3333]})
+            collector.main(offline=True, **options)
+        self.assertEqual(len(baseline_queries), 1)
 
     def test_wandb_inspects_runs_during_listing(self):
         first = self.fake_run(run_id='first')
