@@ -53,6 +53,7 @@ DEFAULT_EXPERIMENTS = [
     'titan-20261201-remaining-grid',
 ]
 DEFAULT_REPORT = 'hash-grid-anchor-rehash-combined'
+DEFAULT_WORKERS = 100
 
 
 def get_run_args(run):
@@ -104,7 +105,7 @@ def classify_run(run, job, stage, manifest, root, live=None):
     return dict(common, **fields)
 
 
-def fetch_results(manifest, live_jobs, root, workers=8, project='choemj-kaist/STORM', api=None):
+def fetch_results(manifest, live_jobs, root, workers=DEFAULT_WORKERS, project='choemj-kaist/STORM', api=None):
     lookup = {stage['local_name']: (job, stage) for job, stage, _ in expected_rows(manifest)
               if job['warmup_source'] is not None}
     if not lookup:
@@ -112,16 +113,7 @@ def fetch_results(manifest, live_jobs, root, workers=8, project='choemj-kaist/ST
     if api is None:
         import wandb
         api = wandb.Api(timeout=20)
-    names = sorted(lookup)
-    runs, seen = [], set()
-    # Server-side scope filter avoids downloading the historical project.
-    for start in range(0, len(names), 80):
-        for run in api.runs(project, filters={'config.RunMetadata.local_run_name': {'$in': names[start:start+80]}},
-                            per_page=100, lazy=False):
-            local_name = get(run.config, 'RunMetadata.local_run_name')
-            if local_name in lookup and run.id not in seen:
-                runs.append(run)
-                seen.add(run.id)
+
     def inspect(run):
         name = get(run.config, 'RunMetadata.local_run_name')
         job, stage = lookup[name]
@@ -130,14 +122,26 @@ def fetch_results(manifest, live_jobs, root, workers=8, project='choemj-kaist/ST
             return (job['id'], stage['key']), row, None
         except Exception as error:
             return (job['id'], stage['key']), None, f'{run.id}: {error}'
+    names = sorted(lookup)
+    seen, pending = set(), []
     grouped, issues = {}, {}
+    print(f'W&B: querying {len(names)} branch name(s), with up to {workers} concurrent run inspections.', flush=True)
     with ThreadPoolExecutor(max_workers=workers) as executor:
-        for key, row, error in executor.map(inspect, runs):
+        # Stream scoped results from the paginator and collect inspections in query order.
+        for start in range(0, len(names), 80):
+            filters = {'config.RunMetadata.local_run_name': {'$in': names[start:start + 80]}}
+            for run in api.runs(project, filters=filters, per_page=100, lazy=False):
+                local_name = get(run.config, 'RunMetadata.local_run_name')
+                if local_name in lookup and run.id not in seen:
+                    seen.add(run.id)
+                    pending.append(executor.submit(inspect, run))
+        for future in pending:
+            key, row, error = future.result()
             if row:
                 grouped.setdefault(key, []).append(row)
             if error:
                 issues.setdefault(key, []).append(error)
-    print(f'W&B: {len(runs)} run(s) matching this campaign only.')
+    print(f'W&B: {len(seen)} run(s) matching this campaign only.')
     return grouped, issues
 
 
@@ -395,7 +399,7 @@ def combined_manifest(experiments, experiment, previous, sources, live, root):
     return manifest
 
 
-def main(workers=8, output_path=None, offline=False, *, manifest_path=None,
+def main(workers=DEFAULT_WORKERS, output_path=None, offline=False, *, manifest_path=None,
          root=ROOT, queue_db=None, gpu_type=None, job_ids=None, project='choemj-kaist/STORM',
          experiment=None, experiments=None, excel_path=None):
     root = Path(root).resolve()
@@ -457,7 +461,8 @@ def main(workers=8, output_path=None, offline=False, *, manifest_path=None,
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--workers', type=int, default=8)
+    parser.add_argument('--workers', type=int, default=DEFAULT_WORKERS,
+                        help='Maximum number of concurrent W&B run inspections (default: %(default)s)')
     parser.add_argument('--experiment', help=f'Select one experiment by name (default: merged {DEFAULT_REPORT})')
     parser.add_argument('--list-experiments', action='store_true', help='List named queues and saved experiment reports without contacting W&B')
     parser.add_argument('--output', type=Path, help='Optional override of the experiment CSV path')

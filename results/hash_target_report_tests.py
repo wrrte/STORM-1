@@ -13,6 +13,7 @@ import sqlite3
 import subprocess
 import tempfile
 import sys
+from threading import Event
 from types import SimpleNamespace
 import unittest
 
@@ -439,6 +440,28 @@ class ReportTests(unittest.TestCase):
         bad.config['JointTrainAgent']['Retrieval']['hash_bits']=12
         job,stage=self.job_stage()
         with self.assertRaisesRegex(ValueError,'configuration'):collector.classify_run(bad,job,stage,self.manifest,self.root)
+
+    def test_wandb_inspects_runs_during_listing(self):
+        first = self.fake_run(run_id='first')
+        second = self.fake_run(run_id='second')
+        inspecting = Event()
+        original_file = first.file
+
+        def first_file(name):
+            inspecting.set()
+            return original_file(name)
+
+        def runs(project, **kwargs):
+            yield first
+            self.assertTrue(inspecting.wait(timeout=5), 'Inspection did not start during W&B listing')
+            yield second
+            yield first
+
+        first.file = first_file
+        self.assertEqual(collector.parse_args(['--excel']).workers, 100)
+        remote, issues = collector.fetch_results(self.manifest, self.jobs, self.root, api=SimpleNamespace(runs=runs))
+        self.assertEqual([row['Run ID'] for row in remote['j0', 'retrieval_h9_t4']], ['first', 'second'])
+        self.assertFalse(issues)
 
     def test_failed_wandb_run_with_score_is_not_complete_and_retry_scores_are_not_averaged(self):
         job,stage=self.job_stage()
