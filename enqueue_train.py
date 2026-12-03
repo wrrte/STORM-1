@@ -21,13 +21,20 @@ def validate_overrides(config_path, overrides):
     configure_storm_retrieval_run(load_config(config_path), args, extra, ROOT / "train.py")
 
 
-def build_specs(pairs, model, config, overrides, priority):
+def build_specs(pairs, model, config, overrides, priority, *, context_coverage=False):
     from utils import load_config
     from warmup_catalog import request_config, game_overrides
     from storm_warmup_sweep import parse_warmup_offset_pairs
     text = load_config(config).dump()
     template = dict(gpu_type=model, config=str(config.absolute()), config_text=text, overrides=overrides)
     conf = request_config(template)
+    if context_coverage:
+        from frostbite_coverage import validate_coverage_config
+        for game, seed in pairs:
+            pair_key(game, seed)
+            validate_coverage_config(conf, f"ALE/{canonical_game(game)}-v5")
+        return [dict(template, game=canonical_game(game), seed=seed, priority=priority,
+                     context_coverage=True) for game, seed in pairs]
     requested = conf.JointTrainAgent.Retrieval
     targets = parse_warmup_offset_pairs(requested.warmup_offset_pairs or [
         [requested.warmup_steps, requested.anchor_offset]], conf.JointTrainAgent.SampleMaxSteps)
@@ -59,6 +66,8 @@ def main(argv=None):
     parser.add_argument("--set", nargs=2, action="append", default=[], metavar=("KEY", "VALUE"))
     parser.add_argument("--priority", type=int, default=0, help="Higher numbers run first; FIFO for ties")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--context-coverage", action="store_true",
+                        help="Queue standalone Frostbite pure STORM runs with imagination batch recording")
     args = parser.parse_args(argv)
     try:
         import yaml
@@ -75,13 +84,17 @@ def main(argv=None):
             if key in overrides or key == "BasicSettings.Seed":
                 raise ValueError(f"Use the dedicated option for {key}")
             overrides[key] = yaml.safe_load(value)
-        overrides[PAIR_PREFIX + "save_warmup"] = True
+        if args.context_coverage:
+            from frostbite_coverage import coverage_overrides
+            overrides = coverage_overrides(overrides)
+        else:
+            overrides[PAIR_PREFIX + "save_warmup"] = True
         validate_overrides(args.config, overrides)
         queue = TrainingQueue()
         if list(SEED_DIR.glob("gpu_*.json")) and not list(SEED_DIR.glob("type_*.json")):
             raise ValueError("Migrate the old selections first: python queue_train.py migrate --gpu-type A6000")
         from warmup_catalog import discover, choose_warmup
-        report = discover(model, persist=not args.dry_run)
+        report = None if args.context_coverage else discover(model, persist=not args.dry_run)
         selections = read_seed_files()
         if args.new_seeds is not None:
             args.seeds = queue.allocate_seeds(model, args.new_seeds, reserve=not args.dry_run)
@@ -101,12 +114,16 @@ def main(argv=None):
                 if entry and entry["gpu_type"] != model:
                     raise ValueError(f"{entry['game']}/{seed} is assigned to {entry['gpu_type']}; requested GPU is {model}")
                 queue.check_seed(db, game, seed, model)
-        specs = build_specs(pairs, model, args.config, overrides, args.priority)
+        specs = build_specs(pairs, model, args.config, overrides, args.priority,
+                            context_coverage=args.context_coverage)
         if args.experiment:
             for spec in specs:
                 spec['experiment_id'] = args.experiment
             print(f'Experiment: {args.experiment}')
         for spec in specs:
+            if spec.get("context_coverage"):
+                print(f"{model} {spec['game']}/{spec['seed']} priority={args.priority}: standalone pure STORM context coverage")
+                continue
             record, incompatible = choose_warmup(spec, report)
             source = record["source"] if record else "collect new shared warmup"
             print(f"{model} {spec['game']}/{spec['seed']} priority={args.priority}: {source}")

@@ -29,6 +29,24 @@ class LifeLossInfo(gymnasium.Wrapper):
         return observation, info
 
 
+class FrostbiteRamInfo(gymnasium.Wrapper):
+    """Attach the RAM byte to the same observation before vector autoreset."""
+
+    def reset(self, **kwargs):
+        obs, info = self.env.reset(**kwargs)
+        return obs, self.add_ram(info)
+
+    def step(self, action):
+        obs, reward, done, truncated, info = self.env.step(action)
+        return obs, reward, done, truncated, self.add_ram(info)
+
+    def add_ram(self, info):
+        from frostbite_coverage import RAM_INFO_KEY
+        from probing.ram_retrieval_eval.ram_states import read_ale_ram
+        info[RAM_INFO_KEY] = int(read_ale_ram(self.unwrapped.ale)[77])
+        return info
+
+
 class SeedEnvWrapper(gymnasium.Wrapper):
     def __init__(self, env, seed):
         super().__init__(env)

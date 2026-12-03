@@ -78,6 +78,9 @@ def stage_label(stage):
 
 
 def describe_job(job, inventory):
+    if job.get("context_coverage"):
+        done = int("baseline" in job.get("completed_branches", ()))
+        return "pure STORM · Frostbite context coverage", f"{done}/1"
     stages = list(job.get("plan") or {})
     source = job.get("warmup_source") or job.get("resume_warmup")
     if not stages:
@@ -117,7 +120,8 @@ def main():
     try:
         models = detect_models()
         jobs = read_jobs(ROOT / "training_queue/queue.sqlite3", models, args.all)
-        inventory = read_inventory(ROOT, models) if any(not job.get("plan") for job in jobs) else None
+        inventory = read_inventory(ROOT, models) if any(not job.get("plan") and not job.get("context_coverage")
+                                                       for job in jobs) else None
         for model in models:
             selected = [job for job in jobs if job["gpu_type"] == model]
             counts = Counter(job["status"] for job in selected)

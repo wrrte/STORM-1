@@ -298,6 +298,8 @@ class TrainingQueue:
                            python=str(Path(python).absolute()))
                 # Runtime progress never changes the identity of a requested experiment.
                 identity = {k: job.get(k) for k in ("game", "seed", "gpu_type", "config_text", "overrides", "python")}
+                if job.get("context_coverage"):
+                    identity["context_coverage"] = True
                 dependencies = job.get("depends_on", [])
                 if not isinstance(dependencies, list) or any(not isinstance(value, str) for value in dependencies):
                     raise ValueError("Job dependencies must be a list of existing job IDs")
@@ -393,12 +395,13 @@ class TrainingQueue:
         with self.connect() as db:
             # Serialize discovery/collection for a pair; published warmups can be used by many cards.
             busy = {pair_key(j["game"], j["seed"]) for row in db.execute(
-                "SELECT payload FROM jobs WHERE status='running'") for j in [json.loads(row[0])] if not j.get("plan")}
+                "SELECT payload FROM jobs WHERE status='running'") for j in [json.loads(row[0])]
+                if not j.get("plan") and not j.get("context_coverage")}
             completed_ids = None
             for row in db.execute("SELECT * FROM jobs WHERE status='pending' AND gpu_type=? "
                                   "ORDER BY priority DESC,seq", (model,)).fetchall():
                 job = json.loads(row["payload"])
-                if pair_key(job["game"], job["seed"]) in busy:
+                if not job.get("context_coverage") and pair_key(job["game"], job["seed"]) in busy:
                     continue
                 if dependencies := job.get("depends_on"):
                     if completed_ids is None:

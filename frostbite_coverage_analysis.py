@@ -1,0 +1,403 @@
+"""Calibrate, measure and compare Frostbite context coverage from recorded batches."""
+
+import argparse
+import csv
+from dataclasses import asdict, dataclass
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+
+from frostbite_coverage import TRACE_VERSION, write_json
+
+
+UNKNOWN, UP, NO_UP = range(3)
+PERCENTILES = {"q95": 95, "q99": 99, "q995": 99.5}
+TRANSITION_KEYS = ("ram77", "reward", "episode", "life", "terminated", "truncated", "life_loss")
+
+
+class Trace:
+    def __init__(self, directory):
+        self.directory = Path(directory)
+        self.metadata = json.loads((self.directory / "manifest.json").read_text())
+        if self.metadata["version"] != TRACE_VERSION:
+            raise ValueError("Unsupported Frostbite context coverage trace version")
+        self.length = self.metadata["context_length"]
+        self.parts = [self.directory / part for part in self.metadata["parts"]]
+        if not self.parts:
+            raise ValueError(f"No recorded transitions in {directory}")
+        columns = {key: [] for key in TRANSITION_KEYS}
+        size = 0
+        for part in self.parts:
+            with np.load(part, allow_pickle=False) as data:
+                if int(data["start"]) != size:
+                    raise ValueError(f"Noncontiguous trace at {part}")
+                for key, values in columns.items():
+                    values.append(data[key])
+                size += len(columns["ram77"][-1])
+        if size != self.metadata["recorded_steps"]:
+            raise ValueError("Trace parts do not match the published step count")
+        self.steps = size
+        for key, values in columns.items():
+            setattr(self, key, np.concatenate(values))
+        self.stage = np.where(self.ram77 == 255, 0, np.where(self.ram77 < 16, self.ram77.astype(int) + 1, -1))
+        self.boundary = self.terminated | self.truncated | self.life_loss
+        self.valid = ~self.boundary.copy()
+        prefix = self.length - 1
+        self.valid[:prefix] = False
+        self.valid[prefix:] &= self.life[prefix:] == self.life[:-prefix]
+        self.anchor = np.zeros(size, dtype=bool)
+        self.anchor[:-2] = (self.valid[:-2] & (self.life[:-2] == self.life[2:])
+                            & (self.stage[1:-1] >= 0) & (self.stage[2:] > self.stage[1:-1]))
+
+    def batches(self, start, end):
+        for part in self.parts:
+            with np.load(part, allow_pickle=False) as data:
+                steps = data["steps"]
+                # The step recorded is the number of collected transitions.
+                selected = (start < steps) & (steps <= end)
+                if selected.any():
+                    yield from zip(steps[selected], data["endpoints"][selected], data["contiguous"][selected])
+
+    def found_success(self, cutoff=50_000):
+        total = 0.0
+        episode = self.episode[0]
+        for idx in range(min(cutoff, self.steps)):
+            if self.episode[idx] != episode:
+                episode, total = self.episode[idx], 0.0
+            total += self.reward[idx]
+            if (self.terminated[idx] or self.truncated[idx]) and total >= 800:
+                return True
+        return False
+
+
+def replay_outcomes(trace, horizon=16):
+    """Return the outcome and the first transition ID that establishes it."""
+    codes = np.full(trace.steps, UNKNOWN, dtype=np.uint8)
+    known_at = np.full(trace.steps, trace.steps, dtype=np.int64)
+    for endpoint in np.flatnonzero(trace.valid):
+        all_stages_known = True
+        for offset in range(1, horizon + 1):
+            action_at = endpoint + offset
+            if action_at >= trace.steps or trace.truncated[action_at]:
+                break
+            all_stages_known &= trace.stage[action_at] >= 0
+            if trace.terminated[action_at] or trace.life_loss[action_at]:
+                if all_stages_known:
+                    codes[endpoint], known_at[endpoint] = NO_UP, action_at
+                break
+            following = action_at + 1
+            if following >= trace.steps or trace.life[following] != trace.life[action_at]:
+                break
+            before, after = trace.stage[action_at], trace.stage[following]
+            all_stages_known &= after >= 0
+            if before >= 0 and after > before:
+                codes[endpoint], known_at[endpoint] = UP, following
+                break
+            if offset == horizon and all_stages_known:
+                codes[endpoint], known_at[endpoint] = NO_UP, following
+    return codes, known_at
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def encode_trace(trace, checkpoint, config, device_name, batch_size, end=None):
+    import torch
+    from sub_models.world_models import WorldModel
+    from utils import load_config
+
+    device = torch.device(("cuda" if torch.cuda.is_available() else "cpu") if device_name == "auto" else device_name)
+    conf = load_config(config)
+    settings = conf.Models.WorldModel
+    state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+    action_dim = state["storm_transformer.stem.0.weight"].shape[1] - 1024
+    model = WorldModel(in_channels=settings.InChannels, action_dim=action_dim,
+                       transformer_max_length=settings.TransformerMaxLength,
+                       transformer_hidden_dim=settings.TransformerHiddenDim,
+                       transformer_num_layers=settings.TransformerNumLayers,
+                       transformer_num_heads=settings.TransformerNumHeads).to(device).eval()
+    model.use_amp = False
+    size = trace.steps if end is None else end
+    features = np.empty((size, model.stoch_flattened_dim), dtype=np.float32)
+    with torch.inference_mode():
+        for part in trace.parts:
+            with np.load(part, allow_pickle=False) as data:
+                start = int(data["start"])
+                if start >= size:
+                    break
+                observations = data["obs"][:size - start]
+            for offset in range(0, len(observations), batch_size):
+                obs = torch.from_numpy(observations[offset:offset + batch_size]).to(device)
+                obs = obs.permute(0, 3, 1, 2).unsqueeze(1).float() / 255.0
+                latent = model.encode_obs(obs, sample_mode="probs")[:, 0].float()
+                encoded = torch.nn.functional.normalize(latent, dim=-1).cpu().numpy()
+                if not np.isfinite(encoded).all() or not np.any(encoded, axis=1).all():
+                    raise ValueError("Reference encoder returned an invalid posterior feature")
+                features[start + offset:start + offset + len(encoded)] = encoded
+    return features
+
+
+def same_life_overlap(trace, anchors, candidates):
+    return ((trace.life[anchors] == trace.life[candidates])
+            & (np.abs(anchors - candidates) < trace.length))
+
+
+def calibrate_thresholds(trace, features, pairs, seed):
+    anchors, candidates = np.flatnonzero(trace.anchor), np.flatnonzero(trace.valid)
+    if not len(anchors) or not len(candidates):
+        raise ValueError("Pilot needs at least one stage-up anchor and eligible candidates")
+    rng = np.random.default_rng(seed)
+    similarities = []
+    remaining = pairs
+    for _ in range(100):
+        a = rng.choice(anchors, remaining)
+        c = rng.choice(candidates, remaining)
+        keep = ~same_life_overlap(trace, a, c)
+        a, c = a[keep], c[keep]
+        # Limit temporary feature arrays while gathering random pairs.
+        for start in range(0, len(a), 2048):
+            section = slice(start, start + 2048)
+            similarities.append(np.einsum("ij,ij->i", features[a[section]], features[c[section]]))
+        remaining -= len(a)
+        if not remaining:
+            values = np.clip(np.concatenate(similarities), -1.0, 1.0)
+            return {key: float(np.percentile(values, percentile)) for key, percentile in PERCENTILES.items()}
+    raise ValueError("Pilot has too few nonoverlapping anchor/candidate pairs to calibrate the threshold")
+
+
+@dataclass
+class Totals:
+    anchors: int = 0
+    neighbors: int = 0
+    anchors_with_neighbor: int = 0
+    anchors_with_no_up_neighbor: int = 0
+    neighbors_unknown: int = 0
+    life_sum: int = 0
+    joint_updates: int = 0
+    contrasting_updates: int = 0
+
+    def add(self, close, outcomes, life):
+        contrasting = close & (outcomes == NO_UP)
+        self.anchors += len(close)
+        self.neighbors += int(close.sum())
+        self.anchors_with_neighbor += int(close.any(axis=1).sum())
+        self.anchors_with_no_up_neighbor += int(contrasting.any(axis=1).sum())
+        self.neighbors_unknown += int((close & (outcomes == UNKNOWN)).sum())
+        self.life_sum += sum(len(np.unique(life[row])) for row in close)
+        self.joint_updates += int(close.any())
+        self.contrasting_updates += int(contrasting.any())
+
+    def rates(self, updates, anchor_updates):
+        return dict(**asdict(self), neighbors_per_anchor=ratio(self.neighbors, self.anchors),
+                    unique_lives_per_anchor=ratio(self.life_sum, self.anchors),
+                    joint_update_rate=ratio(self.joint_updates, updates),
+                    joint_given_anchor_update_rate=ratio(self.joint_updates, anchor_updates),
+                    contrasting_anchor_rate=ratio(self.anchors_with_no_up_neighbor, self.anchors),
+                    contrasting_update_rate=ratio(self.contrasting_updates, updates),
+                    unknown_neighbor_rate=ratio(self.neighbors_unknown, self.neighbors))
+
+
+def ratio(numerator, denominator):
+    return numerator / denominator if denominator else None
+
+
+def analyze_batches(trace, features, thresholds, start, end, outcome_data=None):
+    codes, known_at = replay_outcomes(trace) if outcome_data is None else outcome_data
+    counts = {"updates": 0, "slots": 0, "anchor_updates": 0, "anchor_slots": 0,
+              "noncontiguous_slots": 0, "boundary_or_history_excluded_slots": 0,
+              "overlapping_candidate_pairs": 0}
+    totals = {key: Totals() for key in thresholds}
+    overlap_allowed = Totals()
+    strata = [Totals() for _ in range(4)]
+    stratum_updates = [0] * len(strata)
+    for step, ids, contiguous in trace.batches(start, end):
+        counts["updates"] += 1
+        counts["slots"] += len(ids)
+        if np.any((ids < 0) | (ids >= step)):
+            raise ValueError("Batch contains an endpoint outside its recorded replay history")
+        valid = trace.valid[ids] & contiguous
+        counts["noncontiguous_slots"] += int((~contiguous).sum())
+        counts["boundary_or_history_excluded_slots"] += int((contiguous & ~trace.valid[ids]).sum())
+        anchor_slots = ids[valid & trace.anchor[ids] & (ids + 2 < step)]
+        if not len(anchor_slots):
+            continue
+        counts["anchor_updates"] += 1
+        counts["anchor_slots"] += len(anchor_slots)
+        anchors, candidates = np.unique(anchor_slots), np.unique(ids[valid])
+        similarity = np.clip(np.einsum("ij,kj->ik", features[anchors], features[candidates]), -1, 1)
+        distinct = anchors[:, None] != candidates
+        overlap = distinct & same_life_overlap(trace, anchors[:, None], candidates)
+        counts["overlapping_candidate_pairs"] += int(overlap.sum())
+        eligible = distinct & ~overlap
+        outcomes = np.where(known_at[candidates] < step, codes[candidates], UNKNOWN)
+        life = trace.life[candidates]
+        for key, threshold in thresholds.items():
+            totals[key].add(eligible & (similarity >= threshold), outcomes, life)
+        above = similarity >= thresholds["q99"]
+        overlap_allowed.add(distinct & above, outcomes, life)
+        for index, total in enumerate(strata):
+            present = (trace.stage[anchors + 1] // 4) == index
+            if present.any():
+                stratum_updates[index] += 1
+                total.add((eligible & above)[present], outcomes, life)
+    updates, anchor_updates = counts["updates"], counts["anchor_updates"]
+    rates = {key: total.rates(updates, anchor_updates) for key, total in totals.items()}
+    return dict(counts=counts, anchor_update_rate=ratio(anchor_updates, updates),
+                stage_up_slots_per_1000=ratio(1000 * counts["anchor_slots"], counts["slots"]),
+                metrics=rates, overlap_allowed_q99=overlap_allowed.rates(updates, anchor_updates),
+                stage_strata={f"{i * 4}-{i * 4 + 3}": dict(anchor_updates=stratum_updates[i],
+                              **total.rates(updates, stratum_updates[i])) for i, total in enumerate(strata)})
+
+
+def read_metrics(path):
+    return json.loads(Path(path).read_text())
+
+
+def aggregate_runs(spec_path, output):
+    spec_path, output = Path(spec_path), Path(output)
+    entries = read_metrics(spec_path)
+    rows = []
+    protocol = None
+    for entry in entries:
+        metrics_path = spec_path.parent / entry["metrics"]
+        data = read_metrics(metrics_path)
+        current = (data["calibration_sha256"], data["start_step"], data["end_step"])
+        if protocol is not None and current != protocol:
+            raise ValueError("All summarized runs must use the same calibration and step window")
+        protocol = current
+        primary = data["metrics"]["q99"]
+        row = dict(run_name=data["run_name"], seed=data["seed"], pre50k_success=data["pre50k_success"],
+                   updates=data["counts"]["updates"], anchor_updates=data["counts"]["anchor_updates"],
+                   anchor_slots=data["counts"]["anchor_slots"],
+                   stage_up_slots_per_1000=data["stage_up_slots_per_1000"],
+                   anchor_update_rate=data["anchor_update_rate"], **primary)
+        for step in (50_000, 70_000):
+            field = f"alignment_{step}"
+            if field in entry:
+                stats = read_metrics(spec_path.parent / entry[field])
+                row[field] = stats["metrics"]["spearman"]["mean"]
+            else:
+                row[field] = None
+        row["alignment_change"] = (row["alignment_70000"] - row["alignment_50000"]
+                                   if row["alignment_50000"] is not None and row["alignment_70000"] is not None
+                                   else None)
+        evaluation = read_metrics(spec_path.parent / entry["final_evaluation"]) if "final_evaluation" in entry else None
+        if evaluation and (evaluation["seed"] != data["seed"] or evaluation["run_name"] != data["run_name"]):
+            raise ValueError(f"Final evaluation does not match {data['run_name']}")
+        row["evaluation_step"] = evaluation["checkpoint_step"] if evaluation else None
+        row["evaluation_return"] = evaluation["episode_avg_return"] if evaluation else None
+        row["probe_accuracy"] = entry.get("probe_accuracy")
+        rows.append(row)
+    if not rows or len({row["seed"] for row in rows}) != len(rows):
+        raise ValueError("Provide one run per independent training seed")
+    output.mkdir(parents=True, exist_ok=True)
+    with (output / "seeds.csv").open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+    plot_relationships(rows, output)
+
+
+def plot_relationships(rows, output):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from scipy.stats import spearmanr
+
+    result = {}
+    for field, label in (("alignment_change", "Critic alignment change"), ("evaluation_return", "Evaluation return")):
+        fig, axis = plt.subplots(figsize=(6, 4))
+        for successful in (False, True):
+            valid = [r for r in rows if r["pre50k_success"] == successful
+                     and r["neighbors_per_anchor"] is not None and r[field] is not None]
+            x, y = [r["neighbors_per_anchor"] for r in valid], [r[field] for r in valid]
+            if valid:
+                axis.scatter(x, y, label="Pre-50k success" if successful else "Other seeds")
+                for row, point in zip(valid, zip(x, y)):
+                    axis.annotate(str(row["seed"]), point, xytext=(4, 4), textcoords="offset points", fontsize=8)
+        if axis.has_data():
+            axis.legend()
+        axis.set(xlabel="Visual neighbors per anchor in the same update", ylabel=label)
+        fig.tight_layout()
+        fig.savefig(output / f"{field}.png", dpi=160)
+        plt.close(fig)
+        valid = [r for r in rows if r["neighbors_per_anchor"] is not None and r[field] is not None]
+        result[field] = {}
+        for name, group in (("all", valid), ("pre50k_success", [r for r in valid if r["pre50k_success"]])):
+            x, y = [r["neighbors_per_anchor"] for r in group], [r[field] for r in group]
+            rho = float(spearmanr(x, y).statistic) if len(group) >= 3 and len(set(x)) > 1 and len(set(y)) > 1 else None
+            result[field][name] = dict(n_seeds=len(group), spearman=rho)
+    write_json(output / "relationships.json", result)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    calibration = sub.add_parser("calibrate")
+    calibration.add_argument("--pilot", type=Path, required=True)
+    calibration.add_argument("--encoder-checkpoint", type=Path, required=True)
+    calibration.add_argument("--encoder-config", type=Path, required=True)
+    calibration.add_argument("--pairs", type=int, default=50_000)
+    calibration.add_argument("--seed", type=int, default=2027)
+    analysis = sub.add_parser("analyze")
+    analysis.add_argument("--trace", type=Path, required=True)
+    analysis.add_argument("--calibration", type=Path, required=True)
+    analysis.add_argument("--start-step", type=int, default=50_000)
+    analysis.add_argument("--end-step", type=int, default=70_000)
+    for command in (calibration, analysis):
+        command.add_argument("--device", default="auto")
+        command.add_argument("--encoder-batch-size", type=int, default=128)
+    summary = sub.add_parser("summarize")
+    summary.add_argument("--input", type=Path, required=True)
+    for command in (calibration, analysis, summary):
+        command.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "summarize":
+            aggregate_runs(args.input, args.output)
+            return
+        if args.encoder_batch_size < 1:
+            raise ValueError("Encoder batch size must be positive")
+        if args.command == "calibrate":
+            if args.pairs < 1:
+                raise ValueError("Pilot pair count must be positive")
+            trace = Trace(args.pilot)
+            features = encode_trace(trace, args.encoder_checkpoint, args.encoder_config,
+                                    args.device, args.encoder_batch_size)
+            thresholds = calibrate_thresholds(trace, features, args.pairs, args.seed)
+            result = dict(pilot=str(args.pilot.resolve()), pilot_seed=trace.metadata["seed"],
+                          encoder_checkpoint=str(args.encoder_checkpoint.resolve()),
+                          encoder_config=str(args.encoder_config.resolve()),
+                          checkpoint_sha256=sha256(args.encoder_checkpoint), config_sha256=sha256(args.encoder_config),
+                          pairs=args.pairs, random_seed=args.seed, thresholds=thresholds)
+        else:
+            trace, calibrated = Trace(args.trace), read_metrics(args.calibration)
+            if calibrated["pilot_seed"] == trace.metadata["seed"]:
+                raise ValueError("Analyze with an independent pilot seed")
+            if not 0 <= args.start_step < args.end_step <= trace.steps:
+                raise ValueError(f"Analysis window must fit inside the {trace.steps} recorded steps")
+            checkpoint, config = calibrated["encoder_checkpoint"], calibrated["encoder_config"]
+            if sha256(checkpoint) != calibrated["checkpoint_sha256"] or sha256(config) != calibrated["config_sha256"]:
+                raise ValueError("Reference encoder or config changed after calibration")
+            features = encode_trace(trace, checkpoint, config, args.device, args.encoder_batch_size, end=args.end_step)
+            result = analyze_batches(trace, features, calibrated["thresholds"], args.start_step, args.end_step)
+            result.update(run_name=trace.metadata["run_name"], seed=trace.metadata["seed"],
+                          calibration_sha256=sha256(args.calibration), thresholds=calibrated["thresholds"],
+                          start_step=args.start_step, end_step=args.end_step,
+                          pre50k_success=trace.found_success(), unknown_ram_transitions=int((trace.stage < 0).sum()))
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        write_json(args.output, result)
+        print(args.output)
+    except (OSError, ValueError, KeyError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    main()

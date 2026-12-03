@@ -1,0 +1,154 @@
+"""Regression tests for the recorded batches and their queue integration."""
+
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+
+from frostbite_coverage import CoverageRecorder, RAM_INFO_KEY, coverage_overrides, sampled_endpoint_ids
+from frostbite_coverage_analysis import NO_UP, UNKNOWN, UP, Trace, analyze_batches, replay_outcomes
+from queue_train import ROOT, TrainingQueue
+
+
+class FrostbiteCoverageTests(unittest.TestCase):
+    def setUp(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.options = dict(run_name="test_X", seed=42, context_length=8, batch_size=6, chunk_size=9)
+
+    @staticmethod
+    def record(recorder, step, ram=255, terminated=False, life_loss=False):
+        recorder.record_transition(step, np.zeros((1, 4, 4, 3), dtype=np.uint8), {RAM_INFO_KEY: [ram]},
+                                   [0], [0.0], [terminated], [False], {"life_loss": [life_loss]})
+
+    def test_actual_batch_and_result_invariance(self):
+        recorder = CoverageRecorder(self.root, **self.options)
+        for step in range(40):
+            self.record(recorder, step, ram=0 if step >= 12 else 255, life_loss=(step == 23))
+            ids = {10: [10, 9, 9, 8, 8, 7], 12: [10, 9, 9, 8, 8, 7],
+                   39: [10, 10, 11, 19, 19, 33]}.get(step)
+            if ids:
+                replay = SimpleNamespace(last_pointer=step, length=step + 1, max_length=100)
+                recorder.record_batch(replay, np.array(ids) - 7, np.zeros(6, dtype=int))
+        recorder.flush()
+        trace = Trace(self.root)
+        self.assertEqual(np.flatnonzero(trace.anchor).tolist(), [10])
+        self.assertFalse(trace.valid[24:31].any())
+        outcomes, known_at = replay_outcomes(trace)
+        self.assertEqual((outcomes[10], known_at[10]), (UP, 12))
+        self.assertEqual((outcomes[19], known_at[19]), (NO_UP, 23))
+        self.assertEqual(outcomes[33], UNKNOWN)
+        thresholds = dict(q95=.9, q99=.9, q995=.9)
+        features = np.ones((40, 1), dtype=np.float32)
+        report = analyze_batches(trace, features, thresholds, 0, 40)
+        totals = report["metrics"]["q99"]
+        self.assertEqual(report["counts"]["anchor_updates"], 2)
+        self.assertEqual(report["counts"]["anchor_slots"], 3)
+        self.assertEqual(totals["anchors"], 2)
+        self.assertEqual(totals["neighbors_per_anchor"], 1.0)
+        self.assertEqual(totals["joint_update_rate"], 1 / 3)
+        self.assertEqual(totals["joint_given_anchor_update_rate"], 1 / 2)
+        self.assertEqual(totals["contrasting_anchor_rate"], 1 / 2)
+        self.assertGreater(report["overlap_allowed_q99"]["neighbors"], totals["neighbors"])
+        for label in (UP, NO_UP, UNKNOWN):
+            updated = analyze_batches(trace, features, thresholds, 0, 40,
+                                      (np.full(40, label), np.zeros(40)))
+            for field in ("neighbors_per_anchor", "joint_update_rate", "joint_given_anchor_update_rate"):
+                self.assertEqual(updated["metrics"]["q99"][field], totals[field])
+
+    def test_ring_buffer_endpoint_is_resolved_when_sampled(self):
+        replay = SimpleNamespace(last_pointer=2, length=10, max_length=10)
+        ids, contiguous = sampled_endpoint_ids(replay, np.array([0, 3, 7]), np.zeros(3), 3, latest_id=42)
+        self.assertEqual(ids.tolist(), [42, 35, 39])
+        self.assertTrue(contiguous.all())
+        ids, contiguous = sampled_endpoint_ids(replay, np.array([1, 2]), np.zeros(2), 3, latest_id=42)
+        self.assertEqual(ids.tolist(), [33, 34])
+        self.assertFalse(contiguous.any())
+
+    def test_trainer_hook_preserves_imagination_inputs_and_rng(self):
+        import torch
+        from train import world_model_imagine_data
+
+        class Replay:
+            def sample(self, batch_size, demonstration_size, length):
+                starts = np.random.randint(0, 20, size=batch_size)
+                obs = torch.as_tensor(starts)[:, None].expand(batch_size, length)
+                return obs, obs + 1, None, None, starts, np.zeros_like(starts)
+
+        world = SimpleNamespace(eval=lambda: None,
+                                imagine_data=lambda agent, obs, actions, **_: (obs, actions, None, None))
+        hook = SimpleNamespace(record_batch=lambda replay, starts, envs: seen.append(starts.copy()))
+        seen = []
+        replay = Replay()
+        options = dict(replay_buffer=replay, world_model=world, agent=SimpleNamespace(eval=lambda: None),
+                       retrieval_manager=None, imagine_batch_size=4, imagine_demonstration_batch_size=0,
+                       imagine_context_length=8, imagine_batch_length=16, log_video=False, logger=None)
+        np.random.seed(2027)
+        plain = world_model_imagine_data(**options)
+        next_draw = np.random.randint(100)
+        np.random.seed(2027)
+        instrumented = world_model_imagine_data(**options, coverage_recorder=hook)
+        self.assertEqual(np.random.randint(100), next_draw)
+        self.assertTrue(torch.equal(plain[0], instrumented[0]))
+        self.assertTrue(torch.equal(plain[1], instrumented[1]))
+        self.assertTrue(torch.equal(plain[-1], instrumented[-1]))
+        np.testing.assert_array_equal(seen[0], plain[0][:, 0].numpy())
+
+    def test_resume_uses_checkpoint_trace_and_does_not_join_two_lives(self):
+        checkpoint = self.root / "checkpoint"
+        checkpoint.mkdir()
+        recorder = CoverageRecorder(self.root, **self.options)
+        for step in range(10):
+            self.record(recorder, step)
+        recorder.checkpoint(checkpoint, 10)
+        self.record(recorder, 10, ram=14)
+        recorder.flush()
+        resumed = CoverageRecorder(self.root, **self.options, resume_from=checkpoint, resume_step=10)
+        self.record(resumed, 10)
+        resumed.flush()
+        trace = Trace(self.root)
+        self.assertEqual(trace.steps, 11)
+        self.assertEqual(trace.ram77[-1], 255)
+        self.assertEqual(trace.life[-1], 1)
+
+    def test_standalone_job_uses_same_fifo_and_resume_marker(self):
+        from enqueue_train import build_specs
+        from queue_job import JobRunner, resume_command, stage_run_name
+
+        queue = TrainingQueue(self.root / "queue")
+        normal = dict(game="Frostbite", seed=42, gpu_type="3090")
+        spec, = build_specs([["Frostbite", 42]], "3090", ROOT / "config_files/STORM.yaml",
+                            coverage_overrides({}), 0, context_coverage=True)
+        expected, skipped = queue.enqueue_jobs([normal, spec])
+        self.assertEqual(skipped, 0)
+        device = dict(gpu_type="3090", host="test", uuid="test")
+        first, lease = queue.claim(device)
+        self.addCleanup(lease.close)
+        self.assertEqual(first["id"], expected[0]["id"])
+        queue.finish(first["id"], "completed")
+        second, lease = queue.claim(device)
+        self.addCleanup(lease.close)
+        self.assertEqual(second["id"], expected[1]["id"])
+        with patch("warmup_catalog.discover", side_effect=AssertionError("unexpected warmup lookup")), \
+             patch.object(JobRunner, "execute", return_value=0) as execute:
+            self.assertEqual(JobRunner(queue, second, root=self.root).run(), 0)
+        command, stage = execute.call_args.args
+        self.assertEqual(stage, "baseline")
+        self.assertIn("--context-coverage", command)
+        self.assertEqual(stage_run_name(command), second["name"] + "_X")
+        run = self.root / "ckpt" / stage_run_name(command)
+        checkpoint = run / "resume"
+        checkpoint.mkdir(parents=True)
+        for name in ("training_state.pt", "replay_buffer.npz"):
+            (checkpoint / name).touch()
+        (run / "queue_resume.json").write_text(json.dumps(dict(checkpoint=str(checkpoint))))
+        self.assertEqual(resume_command(command, root=self.root)[-2:], ["--resume_from", str(checkpoint)])
+
+
+if __name__ == "__main__":
+    unittest.main()

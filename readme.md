@@ -175,6 +175,78 @@ grace period (120 seconds by default; set `STORM_QUEUE_STOP_GRACE` to change it)
 Otherwise it uses the last complete checkpoint or the shared warmup, restarting
 only the unfinished branch. This is not an exact mid-episode ALE-state restore.
 Checkpoint publication is atomic; partially written checkpoints are ignored.
+
+### Frostbite context coverage
+
+`--context-coverage` queues one standalone pure STORM run per Frostbite seed.
+It records from the start of training, so these jobs use the same priority
+queue and do their own initial collection. The existing warmup catalog and
+other queue entries are unaffected. Use your worker's GPU model and selected
+seeds. The example previews a single new seed.
+
+```bash
+python enqueue_train.py --gpu-type A6000 --games Frostbite --new-seeds 1 \
+  --context-coverage --set JointTrainAgent.SampleMaxSteps 100000 --dry-run
+```
+
+Remove `--dry-run` to enqueue. For a legacy text-command queue, put a regular
+`train.py` command on one line with the same flag.
+
+```bash
+python -u train.py -n frostbite-coverage-42001 -seed 42001 -config_path config_files/STORM.yaml -env_name ALE/Frostbite-v5 -trajectory_path unused --context-coverage JointTrainAgent.SampleMaxSteps 100000
+```
+
+The trace is saved in `runs/<run_name>_X/context_coverage/`, and explicit
+50k and 70k model checkpoints are saved for the critic diagnostic. A resumed
+queue run reopens the trace listed in its checkpoint. Preserve the trace
+directory together with its corresponding training checkpoints.
+
+Calibrate on a separately recorded Frostbite pilot seed. Use one frozen pure
+STORM world-model checkpoint and its matching config as the reference encoder.
+The calibration records both file hashes and the fixed pilot thresholds.
+
+```bash
+python frostbite_coverage_analysis.py calibrate \
+  --pilot runs/PILOT_X/context_coverage \
+  --encoder-checkpoint ckpt/REFERENCE_X/world_model_100000.pth \
+  --encoder-config runs/REFERENCE_X/config.yaml \
+  --output coverage/calibration.json
+
+python frostbite_coverage_analysis.py analyze \
+  --trace runs/EXPERIMENT_X/context_coverage \
+  --calibration coverage/calibration.json --output coverage/seed.json
+```
+
+The default window covers training transitions from 50k through 70k. The
+seed JSON includes the visual neighbor count and the fraction of updates with
+at least one visual neighbor, with all updates and anchor-containing updates
+as denominators. Later outcomes are an exploratory result. Use the same
+calibration file for all analyzed seeds.
+
+Run [the existing critic alignment evaluation](probing/FROSTBITE_VALUE_ANALYSIS.md)
+at 50k and 70k using one shared `--data` file for all checkpoints and seeds.
+To combine measurements, supply `summarize` with a JSON array containing one
+entry per seed. Paths are resolved relative to that JSON file. For example,
+in `coverage/cohort.json`:
+
+```json
+[
+  {
+    "metrics": "seed.json",
+    "alignment_50000": "alignment_50k/statistics.json",
+    "alignment_70000": "alignment_70k/statistics.json",
+    "final_evaluation": "../runs/EXPERIMENT_X/final_evaluation.json"
+  }
+]
+```
+
+```bash
+python frostbite_coverage_analysis.py summarize --input coverage/cohort.json --output coverage/report
+```
+
+Alignment and evaluation fields can be omitted for runs still awaiting those
+measurements. `probe_accuracy` can be included when available. The report saves
+one CSV row per training seed, scatter plots and seed-level correlations.
 Final evaluation must also finish before a branch is marked complete. Temporary
 resume checkpoints are removed after branch success.
 

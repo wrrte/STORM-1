@@ -13,6 +13,8 @@ from queue_train import NO_BRANCH_NEEDED, ROOT, TrainingQueue, write_atomic
 
 def stage_run_name(command):
     name = command[command.index('-n') + 1]
+    if '--context-coverage' in command:
+        return name + '_X'
     if '--branch_experiment' in command:
         return name + '_' + command[command.index('--branch_experiment') + 1]
     return name + '_Shared'
@@ -83,6 +85,16 @@ class JobRunner:
     def run(self, *, once=False):
         from warmup_catalog import discover, choose_warmup, request_config, branch_commands, prune_replaced
         job, queue = self.job, self.queue
+        if job.get('context_coverage') and not job.get('plan'):
+            directory = queue.directory / 'requests' / job['id']
+            directory.mkdir(parents=True, exist_ok=True)
+            config = directory / 'context_coverage.yaml'
+            write_atomic(config, request_config(job).dump())
+            job['plan'] = {'baseline': [job['python'], '-u', str(self.root / 'train.py'),
+                '-n', job['name'], '-seed', str(job['seed']), '-config_path', str(config),
+                '-env_name', f"ALE/{job['game']}-v5", '-trajectory_path',
+                str(self.root / 'D_TRAJ' / f"{job['game']}.pkl"), '--context-coverage']}
+            queue.update_job(job)
         if not job.get('plan'):
             report = discover(job['gpu_type'], root=self.root, queue_dir=queue.directory, seed_dir=queue.seed_directory)
             record, incompatible = choose_warmup(job, report)

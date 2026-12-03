@@ -56,19 +56,21 @@ def check_dynamic_warmup(episode_rewards, window_size=20, multiplier=2.6):
     return False
 
 
-def build_single_env(env_name, image_size, seed):
+def build_single_env(env_name, image_size, seed, *, context_coverage=False):
     env = gymnasium.make(env_name, full_action_space=False, render_mode="rgb_array", frameskip=1)
     env = env_wrapper.SeedEnvWrapper(env, seed=seed)
     env = env_wrapper.MaxLast2FrameSkipWrapper(env, skip=4)
     env = gymnasium.wrappers.ResizeObservation(env, shape=image_size)
     env = env_wrapper.LifeLossInfo(env)
+    if context_coverage:
+        env = env_wrapper.FrostbiteRamInfo(env)
     return env
 
 
-def build_vec_env(env_name, image_size, num_envs, seed):
+def build_vec_env(env_name, image_size, num_envs, seed, *, context_coverage=False):
     # lambda pitfall refs to: https://python.plainenglish.io/python-pitfalls-with-variable-capture-dcfc113f39b7
     def lambda_generator(env_name, image_size):
-        return lambda: build_single_env(env_name, image_size, seed)
+        return lambda: build_single_env(env_name, image_size, seed, context_coverage=context_coverage)
     env_fns = []
     env_fns = [lambda_generator(env_name, image_size) for i in range(num_envs)]
     vec_env = gymnasium.vector.AsyncVectorEnv(env_fns=env_fns)
@@ -95,7 +97,7 @@ def world_model_imagine_data(replay_buffer: ReplayBuffer,
                              retrieval_manager,
                              imagine_batch_size, imagine_demonstration_batch_size,
                              imagine_context_length, imagine_batch_length,
-                             log_video, logger, is_warmup=False):
+                             log_video, logger, is_warmup=False, coverage_recorder=None):
     '''
     Sample context from replay buffer, then imagine data with world model and agent
     '''
@@ -133,8 +135,10 @@ def world_model_imagine_data(replay_buffer: ReplayBuffer,
         random_batch_size = imagine_batch_size
             
     if random_batch_size > 0 or imagine_demonstration_batch_size > 0:
-        sample_obs, sample_action, _, _, _, _ = replay_buffer.sample(
+        sample_obs, sample_action, _, _, base_indexes, base_envs = replay_buffer.sample(
             random_batch_size, imagine_demonstration_batch_size, imagine_context_length)
+        if coverage_recorder is not None:
+            coverage_recorder.record_batch(replay_buffer, base_indexes, base_envs)
         batch_weights = torch.ones(sample_obs.shape[0], device=sample_obs.device, dtype=torch.float32)
     else:
         # Retrieval may consume the entire imagination batch.
@@ -189,7 +193,7 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
                                   branch_commands=None, eval_precision="auto", eval_seed=0,
                                   rebuild_retrieval_on_resume=False, seed_screen=None,
                                   on_world_model_update=None, save_final_checkpoint=True,
-                                  preserve_rebuild_rng=False):
+                                  preserve_rebuild_rng=False, coverage_recorder=None):
     if branch_commands is not None and num_envs != 1:
         raise ValueError("Shared warmup episode-boundary branching requires NumEnvs=1; parallel environments cannot be paused independently")
 
@@ -198,7 +202,8 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
 
     # build vec env, not useful in the Atari100k setting
     # but when the max_steps is large, you can use parallel envs to speed up
-    vec_env = build_vec_env(env_name, image_size, num_envs=num_envs, seed=seed)
+    vec_env = build_vec_env(env_name, image_size, num_envs=num_envs, seed=seed,
+                            context_coverage=coverage_recorder is not None)
     vec_env.action_space.seed(seed)
     print("Current env: " + colorama.Fore.YELLOW + f"{env_name}" + colorama.Style.RESET_ALL)
 
@@ -272,10 +277,16 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
     warmup_steps_config = getattr(retrieval_config, "warmup_steps", 5000)
     use_dynamic = sweep.has_dynamic if sweep is not None else warmup_steps_config == -1
     dynamic = DynamicWarmup(retrieval_config, dynamic_warmup_met_step) if use_dynamic else None
+    coverage_checkpoints = ()
+    if coverage_recorder is not None:
+        from frostbite_coverage import ALIGNMENT_STEPS
+        coverage_checkpoints = (*ALIGNMENT_STEPS, conf.JointTrainAgent.FinalEvalStep)
 
     # sample and train
     for total_steps in tqdm(range(resume_step, max_steps//num_envs)):
         current_total_steps = total_steps * num_envs
+        if current_total_steps in coverage_checkpoints:
+            save_numbered_models(f"ckpt/{args.n}", world_model, agent, total_steps)
         dynamic_ready = False
         if dynamic is not None and (sweep is not None or not warmup_finished):
             previous_detection = dynamic.detected_step
@@ -421,6 +432,9 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
 
         obs, reward, done, truncated, info = vec_env.step(action)
         replay_buffer.append(current_obs, action, reward, np.logical_or(done, info["life_loss"]))
+        if coverage_recorder is not None:
+            coverage_recorder.record_transition(total_steps, current_obs, current_info, action,
+                                                reward, done, truncated, info)
         
         if replay_buffer.ready() and current_latent_for_hash is not None:
             retrieval_manager.add_transition(
@@ -450,6 +464,8 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
                     sum_reward[i] = 0
 
         if seed_screen is not None and seed_screen.passed is False:
+            if coverage_recorder is not None:
+                coverage_recorder.flush()
             logger.flush_wandb()
             vec_env.close()
             return False
@@ -526,7 +542,8 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
                 imagine_batch_length=imagine_batch_length,
                 log_video=log_video,
                 logger=logger,
-                is_warmup=is_retrieval_warmup
+                is_warmup=is_retrieval_warmup,
+                coverage_recorder=coverage_recorder,
             )
             
             # Global Rebuild Check
@@ -571,10 +588,9 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
         # <<< train agent part
 
         # save model per episode
-        if total_steps % (save_every_steps//num_envs) == 0:
+        if total_steps % (save_every_steps//num_envs) == 0 and current_total_steps not in coverage_checkpoints:
             print(colorama.Fore.GREEN + f"Saving model at total steps {total_steps}" + colorama.Style.RESET_ALL)
-            torch.save(world_model.state_dict(), f"ckpt/{args.n}/world_model_{total_steps}.pth")
-            torch.save(agent.state_dict(), f"ckpt/{args.n}/agent_{total_steps}.pth")
+            save_numbered_models(f"ckpt/{args.n}", world_model, agent, total_steps)
 
         # intermediate evaluation
         if eval_mode == "active" and (total_steps * num_envs) >= eval_start_step and total_steps > 0 and (total_steps * num_envs - eval_start_step) % eval_every_steps == 0:
@@ -600,7 +616,8 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
             queue_checkpoint.save_resume(args.n, lambda path: save_full_checkpoint(
                 path, world_model, agent, replay_buffer, total_steps + 1, logger,
                 last_rebuild_step, warmup_finished, list(episode_rewards),
-                dynamic_warmup_met_step, retrieval_manager=retrieval_manager))
+                dynamic_warmup_met_step, retrieval_manager=retrieval_manager,
+                coverage_recorder=coverage_recorder))
             vec_env.close()
             logger.writer.close()
             import wandb
@@ -611,19 +628,29 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
             # Resume starts at the next collection/update iteration.
             next_step = total_steps + 1
             ckpt_dir = f"ckpt/{args.n}/resume_ckpt_{next_step}"
-            save_full_checkpoint(ckpt_dir, world_model, agent, replay_buffer, next_step, logger, last_rebuild_step, warmup_finished, list(episode_rewards), dynamic_warmup_met_step, retrieval_manager=retrieval_manager)
+            save_full_checkpoint(ckpt_dir, world_model, agent, replay_buffer, next_step, logger, last_rebuild_step, warmup_finished, list(episode_rewards), dynamic_warmup_met_step, retrieval_manager=retrieval_manager, coverage_recorder=coverage_recorder)
             save_requested = False
 
     vec_env.close()
+    if coverage_recorder is not None:
+        coverage_recorder.flush()
+        if max_steps in coverage_checkpoints:
+            save_numbered_models(f"ckpt/{args.n}", world_model, agent, max_steps)
     if branch_commands is None and os.environ.get("STORM_QUEUE_JOB"):
         # Keep full training state until final evaluation also succeeds.
         queue_checkpoint.save_resume(args.n, lambda path: save_full_checkpoint(
             path, world_model, agent, replay_buffer, max_steps // num_envs, logger,
             last_rebuild_step, warmup_finished, list(episode_rewards),
-            dynamic_warmup_met_step, retrieval_manager=retrieval_manager))
+            dynamic_warmup_met_step, retrieval_manager=retrieval_manager,
+            coverage_recorder=coverage_recorder))
     if branch_commands is None and save_final_checkpoint:
         save_final_models(f"ckpt/{args.n}", world_model, agent, max_steps // num_envs)
     return True
+
+
+def save_numbered_models(directory, world_model, agent, step):
+    torch.save(world_model.state_dict(), os.path.join(directory, f"world_model_{step}.pth"))
+    torch.save(agent.state_dict(), os.path.join(directory, f"agent_{step}.pth"))
 
 
 def build_world_model(conf, action_dim):
@@ -675,7 +702,7 @@ def load_final_eval_models(ckpt_dir, world_model, agent, checkpoint_step=None):
     agent.load_state_dict(agent_state)
 
 
-def save_full_checkpoint(ckpt_dir, world_model, agent, replay_buffer, total_steps, logger, last_rebuild_step, warmup_finished, episode_rewards_list, dynamic_warmup_met_step=-1, retrieval_manager=None, shared_warmup=False, rng_state_override=None):
+def save_full_checkpoint(ckpt_dir, world_model, agent, replay_buffer, total_steps, logger, last_rebuild_step, warmup_finished, episode_rewards_list, dynamic_warmup_met_step=-1, retrieval_manager=None, shared_warmup=False, rng_state_override=None, coverage_recorder=None):
     """Save all training state for resume."""
     os.makedirs(ckpt_dir, exist_ok=True)
 
@@ -702,6 +729,8 @@ def save_full_checkpoint(ckpt_dir, world_model, agent, replay_buffer, total_step
 
     torch.save(training_state, os.path.join(ckpt_dir, 'training_state.pt'))
     replay_buffer.save_state(ckpt_dir)
+    if coverage_recorder is not None:
+        coverage_recorder.checkpoint(ckpt_dir, total_steps)
 
     print(colorama.Fore.CYAN + f"Full checkpoint saved to {ckpt_dir}" + colorama.Style.RESET_ALL)
 
@@ -759,7 +788,15 @@ if __name__ == "__main__":
     if args.resume_warmup is not None:
         launch_storm_warmup_followup(args, extra_args, __file__, load_config)
     conf = load_config(args.config_path)
+    if args.context_coverage:
+        from frostbite_coverage import CoverageRecorder, coverage_overrides, validate_coverage_config
+        from queue_train import override_args
+        extra_args = override_args(coverage_overrides({})) + extra_args
     branch_commands = configure_storm_retrieval_run(conf, args, extra_args, __file__)
+    if args.context_coverage:
+        validate_coverage_config(conf, args.env_name)
+        if branch_commands is not None:
+            raise ValueError("--context-coverage requires a standalone baseline without shared warmup")
     seed_screen, branch_commands = configure_seed_screen(conf, args, branch_commands)
     evaluation_precisions(conf.JointTrainAgent.EvalPrecision)
     if conf.JointTrainAgent.EvalEpisodes <= 0 or not (0 <= conf.JointTrainAgent.EvalSeed <= 2**32 - 1):
@@ -840,6 +877,12 @@ if __name__ == "__main__":
             print(colorama.Fore.CYAN + f"Resumed from step {resume_step}, replay buffer length: {len(replay_buffer)}" + colorama.Style.RESET_ALL)
 
         # train
+        coverage_recorder = None
+        if args.context_coverage:
+            coverage_recorder = CoverageRecorder(f"runs/{args.n}/context_coverage", run_name=args.n, seed=args.seed,
+                                                  context_length=conf.JointTrainAgent.ImagineContextLength,
+                                                  batch_size=conf.JointTrainAgent.ImagineBatchSize,
+                                                  resume_from=args.resume_from, resume_step=resume_step)
         training_completed = joint_train_world_model_agent(
             env_name=args.env_name,
             num_envs=conf.JointTrainAgent.NumEnvs,
@@ -877,6 +920,7 @@ if __name__ == "__main__":
             rebuild_retrieval_on_resume=rebuild_retrieval_on_resume,
             preserve_rebuild_rng=args.rebuild_retrieval_on_resume,
             seed_screen=seed_screen,
+            coverage_recorder=coverage_recorder,
         )
 
         if training_completed is False:
