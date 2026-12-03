@@ -10,7 +10,7 @@ from unittest.mock import patch
 import numpy as np
 
 from frostbite_coverage import CoverageRecorder, RAM_INFO_KEY, coverage_overrides, sampled_endpoint_ids
-from frostbite_coverage_analysis import NO_UP, UNKNOWN, UP, Trace, analyze_batches, replay_outcomes
+from frostbite_coverage_analysis import NO_UP, UNKNOWN, UP, Trace, analyze_batches, main, replay_outcomes, sha256
 from queue_train import ROOT, TrainingQueue
 
 
@@ -69,6 +69,29 @@ class FrostbiteCoverageTests(unittest.TestCase):
         ids, contiguous = sampled_endpoint_ids(replay, np.array([1, 2]), np.zeros(2), 3, latest_id=42)
         self.assertEqual(ids.tolist(), [33, 34])
         self.assertFalse(contiguous.any())
+
+    def test_analysis_defaults_to_all_recorded_updates(self):
+        recorder = CoverageRecorder(self.root, **self.options)
+        for step in range(16):
+            self.record(recorder, step)
+            if step in (7, 15):
+                replay = SimpleNamespace(last_pointer=step, length=step + 1, max_length=100)
+                recorder.record_batch(replay, np.zeros(6, dtype=int), np.zeros(6, dtype=int))
+        recorder.flush()
+
+        reference = self.root / "reference"
+        reference.touch()
+        calibration = self.root / "calibration.json"
+        calibration.write_text(json.dumps(dict(pilot_seed=43, encoder_checkpoint=str(reference),
+                                               encoder_config=str(reference), checkpoint_sha256=sha256(reference),
+                                               config_sha256=sha256(reference), thresholds=dict(q99=.9))))
+        output = self.root / "metrics.json"
+        args = ["analyze", "--trace", str(self.root), "--calibration", str(calibration), "--output", str(output)]
+        with patch("frostbite_coverage_analysis.encode_trace", return_value=np.ones((16, 1), dtype=np.float32)):
+            for flags, expected in (([], (0, 16, 2)), (["--start-step", "8", "--end-step", "16"], (8, 16, 1))):
+                main(args + flags)
+                data = json.loads(output.read_text())
+                self.assertEqual((data["start_step"], data["end_step"], data["counts"]["updates"]), expected)
 
     def test_trainer_hook_preserves_imagination_inputs_and_rng(self):
         import torch

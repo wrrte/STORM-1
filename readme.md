@@ -217,14 +217,17 @@ python frostbite_coverage_analysis.py analyze \
   --calibration coverage/calibration.json --output coverage/seed.json
 ```
 
-The default window covers training transitions from 50k through 70k. The
-seed JSON includes the visual neighbor count and the fraction of updates with
-at least one visual neighbor, with all updates and anchor-containing updates
-as denominators. Later outcomes are an exploratory result. Use the same
+The default window covers the entire recorded run. The seed JSON includes
+the visual neighbor count and the fraction of updates containing at least one
+anchor–neighbor pair, using both all updates and anchor-containing updates as
+denominators. Later outcomes are an exploratory result. Use the same
 calibration file for all analyzed seeds.
 
 Run [the existing critic alignment evaluation](probing/FROSTBITE_VALUE_ANALYSIS.md)
 at 50k and 70k using one shared `--data` file for all checkpoints and seeds.
+To compare exposure during that alignment interval, analyze with
+`--start-step 50000 --end-step 70000`. Exposure over the entire run also
+includes updates after the 70k checkpoint.
 To combine measurements, supply `summarize` with a JSON array containing one
 entry per seed. Paths are resolved relative to that JSON file. For example,
 in `coverage/cohort.json`:

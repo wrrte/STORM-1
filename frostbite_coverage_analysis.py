@@ -349,8 +349,8 @@ def main(argv=None):
     analysis = sub.add_parser("analyze")
     analysis.add_argument("--trace", type=Path, required=True)
     analysis.add_argument("--calibration", type=Path, required=True)
-    analysis.add_argument("--start-step", type=int, default=50_000)
-    analysis.add_argument("--end-step", type=int, default=70_000)
+    analysis.add_argument("--start-step", type=int, default=0, help="Start at this transition index (default: 0)")
+    analysis.add_argument("--end-step", type=int, help="Stop at this transition index (default: end of the trace)")
     for command in (calibration, analysis):
         command.add_argument("--device", default="auto")
         command.add_argument("--encoder-batch-size", type=int, default=128)
@@ -381,16 +381,17 @@ def main(argv=None):
             trace, calibrated = Trace(args.trace), read_metrics(args.calibration)
             if calibrated["pilot_seed"] == trace.metadata["seed"]:
                 raise ValueError("Analyze with an independent pilot seed")
-            if not 0 <= args.start_step < args.end_step <= trace.steps:
+            end_step = trace.steps if args.end_step is None else args.end_step
+            if not 0 <= args.start_step < end_step <= trace.steps:
                 raise ValueError(f"Analysis window must fit inside the {trace.steps} recorded steps")
             checkpoint, config = calibrated["encoder_checkpoint"], calibrated["encoder_config"]
             if sha256(checkpoint) != calibrated["checkpoint_sha256"] or sha256(config) != calibrated["config_sha256"]:
                 raise ValueError("Reference encoder or config changed after calibration")
-            features = encode_trace(trace, checkpoint, config, args.device, args.encoder_batch_size, end=args.end_step)
-            result = analyze_batches(trace, features, calibrated["thresholds"], args.start_step, args.end_step)
+            features = encode_trace(trace, checkpoint, config, args.device, args.encoder_batch_size, end=end_step)
+            result = analyze_batches(trace, features, calibrated["thresholds"], args.start_step, end_step)
             result.update(run_name=trace.metadata["run_name"], seed=trace.metadata["seed"],
                           calibration_sha256=sha256(args.calibration), thresholds=calibrated["thresholds"],
-                          start_step=args.start_step, end_step=args.end_step,
+                          start_step=args.start_step, end_step=end_step,
                           pre50k_success=trace.found_success(), unknown_ram_transitions=int((trace.stage < 0).sum()))
         args.output.parent.mkdir(parents=True, exist_ok=True)
         write_json(args.output, result)
