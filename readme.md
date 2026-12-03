@@ -201,6 +201,15 @@ The trace is saved in `runs/<run_name>_X/context_coverage/`, and explicit
 queue run reopens the trace listed in its checkpoint. Preserve the trace
 directory together with its corresponding training checkpoints.
 
+This mode also runs the Frostbite critic alignment evaluation every 10,000
+environment steps after the training updates at that step. It uses the same
+verified shared contexts and templates in every run. Results are saved as
+`runs/<run_name>_X/value_alignment/step_<step>/statistics.json` with the
+context-mean Spearman and Kendall correlations. The directory also contains
+`model_values.npz` for later confidence interval calculations and
+`protocol.json` for data provenance. A seed rejected at 20k reaches the 10k
+evaluation and stops before the 20k update and evaluation.
+
 Calibrate on a separately recorded Frostbite pilot seed. Use one frozen pure
 STORM world-model checkpoint and its matching config as the reference encoder.
 The calibration records both file hashes and the fixed pilot thresholds.
@@ -223,9 +232,10 @@ anchor–neighbor pair, using both all updates and anchor-containing updates as
 denominators. Later outcomes are an exploratory result. Use the same
 calibration file for all analyzed seeds.
 
-Run [the existing critic alignment evaluation](probing/FROSTBITE_VALUE_ANALYSIS.md)
-at 50k and 70k. By default, it uses the same verified shared contexts for all
-checkpoints and seeds. Set `--data` to use a different dataset.
+Use the automatic 50k and 70k results for alignment changes. The
+[standalone critic alignment evaluator](probing/FROSTBITE_VALUE_ANALYSIS.md)
+also uses the verified shared contexts by default and can compute full
+statistics from saved stage values with `--analyze-only`.
 To compare exposure during that alignment interval, analyze with
 `--start-step 50000 --end-step 70000`. Exposure over the entire run also
 includes updates after the 70k checkpoint.
@@ -237,8 +247,8 @@ in `coverage/cohort.json`:
 [
   {
     "metrics": "seed.json",
-    "alignment_50000": "alignment_50k/statistics.json",
-    "alignment_70000": "alignment_70k/statistics.json",
+    "alignment_50000": "../runs/EXPERIMENT_X/value_alignment/step_50000/statistics.json",
+    "alignment_70000": "../runs/EXPERIMENT_X/value_alignment/step_70000/statistics.json",
     "final_evaluation": "../runs/EXPERIMENT_X/final_evaluation.json"
   }
 ]

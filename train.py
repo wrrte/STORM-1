@@ -278,9 +278,13 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
     use_dynamic = sweep.has_dynamic if sweep is not None else warmup_steps_config == -1
     dynamic = DynamicWarmup(retrieval_config, dynamic_warmup_met_step) if use_dynamic else None
     coverage_checkpoints = ()
+    periodic_alignment = None
     if coverage_recorder is not None:
         from frostbite_coverage import ALIGNMENT_STEPS
+        from probing.periodic_frostbite_alignment import ALIGNMENT_INTERVAL, PeriodicFrostbiteAlignment
         coverage_checkpoints = (*ALIGNMENT_STEPS, conf.JointTrainAgent.FinalEvalStep)
+        if max_steps >= ALIGNMENT_INTERVAL:
+            periodic_alignment = PeriodicFrostbiteAlignment(f"runs/{args.n}", resume_step * num_envs)
 
     # sample and train
     for total_steps in tqdm(range(resume_step, max_steps//num_envs)):
@@ -586,6 +590,9 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
                 weights=batch_weights
             )
         # <<< train agent part
+
+        if periodic_alignment is not None:
+            periodic_alignment.maybe_evaluate((total_steps + 1) * num_envs, world_model, agent, logger)
 
         # save model per episode
         if total_steps % (save_every_steps//num_envs) == 0 and current_total_steps not in coverage_checkpoints:

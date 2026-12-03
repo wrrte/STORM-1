@@ -5,9 +5,15 @@ import argparse
 import json
 import random
 from pathlib import Path
-from frostbite_value_stats import analyze_values, make_blocks
+if __package__:
+    from .frostbite_value_stats import analyze_values, make_blocks
+else:
+    from frostbite_value_stats import analyze_values, make_blocks
 
-DEFAULT_CONTEXT_DATA = Path(__file__).resolve().parents[1] / "probing_data" / "Frostbite_alignment_seed3710_shared_contexts.npz"
+STORM_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CONTEXT_DATA = STORM_ROOT / "probing_data" / "Frostbite_alignment_seed3710_shared_contexts.npz"
+DEFAULT_TEMPLATE_DIR = STORM_ROOT / "frostbite_igloo_templates"
+DEFAULT_ALIGNMENT_SEED = 2027
 conf = None
 
 def seed_all(seed):
@@ -21,6 +27,36 @@ def get_igloo_stage(ram_77_val):
         return 0
     else:
         return ram_77_val + 1
+
+
+def load_templates(directory):
+    templates = {}
+    for stage in range(17):
+        path = Path(directory) / f"stage_{stage:02d}.png"
+        img = cv2.imread(str(path))
+        if img is None or img.shape != (7, 16, 3):
+            raise ValueError(f"Expected a 7x16 RGB template: {path}")
+        templates[stage] = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    return templates
+
+
+def prepare_contexts(data):
+    required = ("obs", "action", "ram", "episode_id", "episode_step", "episode_end")
+    if any(key not in data for key in required):
+        raise ValueError("Shared data must include observations, actions, RAM, episode IDs, steps and ends")
+    n = len(data["obs"])
+    if any(len(data[key]) != n for key in required) or data["obs"].shape[1:] != (64, 64, 3):
+        raise ValueError("Invalid shared data shapes")
+    data["action"] = data["action"].reshape(-1)
+    stages = np.array([get_igloo_stage(r[77]) for r in data["ram"]])
+    blocks = make_blocks(stages, data["episode_id"])
+    if not blocks:
+        raise ValueError("No valid blocks of >=9 frames; collect more frames")
+    frame_ids = np.concatenate([np.arange(start + 8, end) for start, end in blocks])
+    block_ids = np.concatenate([np.full(end - start - 8, i) for i, (start, end) in enumerate(blocks)])
+    metadata = dict(frame_id=frame_ids, block_id=block_ids, episode_id=data["episode_id"][frame_ids],
+                    episode_step=data["episode_step"][frame_ids])
+    return blocks, metadata
 
 def load_models(run_name, step, env_name):
     import gymnasium
@@ -124,6 +160,8 @@ def collect_episodes_data(env_name, world_model, agent, target_frames=20000, see
 
 def evaluate_values(world_model, agent, data, templates, valid_blocks, seed):
     obs, action = data["obs"], data["action"]
+    device = next(world_model.parameters()).device
+    dtype = torch.bfloat16 if device.type == "cuda" and torch.cuda.is_bf16_supported() else world_model.tensor_dtype
     # 4. 가치 함수 평가 (캐시 재사용 최적화)
     all_values = [] # 각 유효 프레임마다의 17개 가치를 저장
     
@@ -136,23 +174,23 @@ def evaluate_values(world_model, agent, data, templates, valid_blocks, seed):
         base_obs = obs[start:end].copy()
         base_action = action[start:end-1].copy()
         
-        base_action_t = torch.from_numpy(base_action).long().cuda().unsqueeze(0) # (1, block_length-1)
+        base_action_t = torch.from_numpy(base_action).to(device=device, dtype=torch.long).unsqueeze(0)
         
         # 특정 블록 내에서 17개의 평가를 진행
-        # 구조: block_values[frame_idx][stg]
-        block_values = [[] for _ in range(num_eval_frames)]
+        block_values = []
         
         for stg in range(17):
             # Common random numbers across stage variants and both models.
             seed_all(seed + block_id)
             mod_obs = base_obs.copy()
             mod_obs[:, 10:17, 42:58, :] = templates[stg]
-            mod_obs_t = torch.from_numpy(mod_obs).permute(0, 3, 1, 2).unsqueeze(0).float().cuda() / 255.0
+            mod_obs_t = torch.from_numpy(mod_obs).permute(0, 3, 1, 2).unsqueeze(0).to(device=device, dtype=torch.float32) / 255.0
+            stage_values = []
             
             with torch.no_grad():
-                with torch.autocast(device_type='cuda', dtype=torch.bfloat16):
+                with torch.autocast(device_type=device.type, dtype=dtype, enabled=device.type == "cuda"):
                     context_latent = world_model.encode_obs(mod_obs_t)
-                    world_model.storm_transformer.reset_kv_cache_list(1, dtype=torch.bfloat16)
+                    world_model.storm_transformer.reset_kv_cache_list(1, dtype=dtype)
                     
                     last_dist_feat = None
                     
@@ -172,7 +210,7 @@ def evaluate_values(world_model, agent, data, templates, valid_blocks, seed):
                         # 현재 프레임 가치 평가
                         state = torch.cat([context_latent[:, frame_idx:frame_idx+1], last_dist_feat], dim=-1)
                         value = agent.value(state)
-                        block_values[eval_idx].append(value.item())
+                        stage_values.append(value.reshape(()))
                         
                         # 다음 프레임이 남아있다면 1스텝 전진하여 캐시 누적
                         if frame_idx < block_length - 1:
@@ -183,9 +221,11 @@ def evaluate_values(world_model, agent, data, templates, valid_blocks, seed):
                             )
                             last_dist_feat = dist_feat
                             
-        all_values.extend(block_values)
+            block_values.append(torch.stack(stage_values))
+        # Copy once per block instead of synchronizing the GPU for every value.
+        all_values.append(torch.stack(block_values, dim=1).to(device="cpu", dtype=torch.float64).numpy())
         
-    all_values = np.array(all_values) # (총 평가 프레임 수, 17)
+    all_values = np.concatenate(all_values)
     print(f"총 {len(all_values)}개의 유효 프레임에 대해 평가 완료.")
     
     return all_values
@@ -198,9 +238,9 @@ def main():
     parser.add_argument("--flash-run")
     parser.add_argument("--step", type=int, default=100000)
     parser.add_argument("--frames", type=int, default=20000)
-    parser.add_argument("--seed", type=int, default=2027)
+    parser.add_argument("--seed", type=int, default=DEFAULT_ALIGNMENT_SEED)
     parser.add_argument("--config", default="config_files/STORM.yaml")
-    parser.add_argument("--template-dir", default="frostbite_igloo_templates")
+    parser.add_argument("--template-dir", default=str(DEFAULT_TEMPLATE_DIR))
     parser.add_argument("--data", default=str(DEFAULT_CONTEXT_DATA),
                         help=f"Override the shared context NPZ (default: {DEFAULT_CONTEXT_DATA.name}). "
                              "An explicit new path collects and saves a new dataset.")
@@ -230,13 +270,10 @@ def main():
     data_path = Path(args.data)
     if data_path.resolve() == DEFAULT_CONTEXT_DATA and not data_path.is_file():
         parser.error(f"Missing default shared context dataset: {data_path}. Restore it or specify another --data file.")
-    templates = {}
-    for stage in range(17):
-        path = Path(args.template_dir) / f"stage_{stage:02d}.png"
-        img = cv2.imread(str(path))
-        if img is None or img.shape != (7, 16, 3):
-            parser.error(f"Expected a 7x16 RGB template: {path}")
-        templates[stage] = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    try:
+        templates = load_templates(args.template_dir)
+    except ValueError as error:
+        parser.error(str(error))
     if not torch.cuda.is_available():
         parser.error("CUDA is required for model evaluation")
     global conf
@@ -261,23 +298,9 @@ def main():
         data["collection_seed"] = np.array(args.seed)
         data_path.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(data_path, **data)
-    required = ("obs", "action", "ram", "episode_id", "episode_step", "episode_end")
-    if any(key not in data for key in required):
-        raise ValueError("Shared data must include observations, actions, RAM, episode IDs, steps and ends")
+    blocks, metadata = prepare_contexts(data)
     n = len(data["obs"])
-    if any(len(data[key]) != n for key in required) or data["obs"].shape[1:] != (64, 64, 3):
-        raise ValueError("Invalid shared data shapes")
-    data["action"] = data["action"].reshape(-1)
-    stages = np.array([get_igloo_stage(r[77]) for r in data["ram"]])
-    blocks = make_blocks(stages, data["episode_id"])
-    if not blocks:
-        raise ValueError("No valid blocks of >=9 frames; collect more frames")
     values = evaluate_values(world_model, agent, data, templates, blocks, args.seed)
-    frame_ids = np.concatenate([np.arange(start + 8, end) for start, end in blocks])
-    block_ids = np.concatenate([np.full(end - start - 8, i) for i, (start, end) in enumerate(blocks)])
-    metadata = dict(frame_id=frame_ids, block_id=block_ids,
-                    episode_id=data["episode_id"][frame_ids],
-                    episode_step=data["episode_step"][frame_ids])
     if args.model_run:
         np.savez_compressed(output / "model_values.npz", values=values,
                             run_name=np.array(args.model_run), **metadata)
