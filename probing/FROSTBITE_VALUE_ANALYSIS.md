@@ -6,7 +6,7 @@ MLP나 critic을 학습하지 않으며 체크포인트를 덮어쓰지 않습�
 ## 단일 모델 평가
 
 Baseline 모델 없이 TD-only의 두 정렬 점수를 계산할 수 있습니다.
-아래 명령은 논문에서 사용한 관측·행동 데이터를 재사용하며, TD-only 체크포인트만 로드합니다.
+아래 명령은 기존 관측·행동에 RAM을 복원한 공통 평가 데이터를 사용하며, TD-only 체크포인트만 로드합니다.
 
 ```bash
 conda activate storm
@@ -14,11 +14,6 @@ cd /home/choemj/STORM-1
 CUDA_VISIBLE_DEVICES=0 PYTHONPATH=. python probing/eval_frostbite_value.py \
   --run Frostbite-td_only-b3f54884d761-seed710-attempt1_O \
   --config config_files/STORM.td_error_only.yaml \
-  --step 100000 \
-  --seed 2027 \
-  --data results/old/seed_3710/shared_contexts.npz \
-  --bootstrap 10000 \
-  --bootstrap-unit episode \
   --output results/frostbite_value_td_only_seed710_single
 ```
 
@@ -37,8 +32,8 @@ CUDA_VISIBLE_DEVICES=0 PYTHONPATH=. python probing/eval_frostbite_value.py \
 - `global_profile_undefined_bootstrap_repetitions`: 상수 프로파일로 제외된 bootstrap 표본 수
 
 원자료는 `model_values.npz`에 저장됩니다. CSV의 값 열은 `value`이고 모델 간 차이는 계산하지 않습니다.
-`--data`를 생략하면 평가 대상 모델의 정책으로 새 데이터를 수집하므로 평가 문맥의 분포가 달라집니다.
-학습 방법별 정렬 점수를 같은 조건에서 비교하려면 동일한 `--data`를 사용하세요.
+`--data`를 생략하면 [복원한 공통 평가 데이터](../probing_data/Frostbite_alignment_seed3710_shared_contexts.npz)를 사용합니다.
+시간이나 seed에 따른 정렬 점수를 비교할 때는 이 공통 데이터를 계속 사용하세요.
 
 ## 두 모델 비교
 
@@ -52,9 +47,6 @@ export CUDA_VISIBLE_DEVICES=5
 PYTHONPATH=. python probing/eval_frostbite_value.py \
   --baseline-run 'BASELINE_RUN_NAME' \
   --flash-run 'FLASH_RUN_NAME' \
-  --step 100000 \
-  --template-dir frostbite_igloo_templates \
-  --frames 20000 \
   --output results/frostbite_value_comparison
 ```
 
@@ -67,8 +59,7 @@ PYTHONPATH=. python probing/eval_frostbite_value.py \
 
 ## 평가 절차
 
-1. Baseline 정책으로 관측·행동·RAM을 한 번 수집하고 `shared_contexts.npz`로 저장합니다.
-   에피소드 ID, 에피소드 내 프레임 순서, 종료 여부도 기록합니다.
+1. 공통 평가 파일에서 관측·행동·RAM과 에피소드 ID, 에피소드 내 프레임 순서, 종료 여부를 로드합니다.
 2. 이글루 단계가 유지되는 길이 9~64의 블록을 고릅니다. 에피소드 경계를 넘지 않습니다.
 3. 각 블록 전체의 이글루를 17단계로 교체합니다. 앞 8프레임은 문맥 준비에 사용합니다.
    이후 각 평가 시점마다 17개 가치를 얻습니다. 두 모델에 관측·행동·블록이 모두 같습니다.
@@ -77,8 +68,8 @@ PYTHONPATH=. python probing/eval_frostbite_value.py \
 5. 개별 프레임의 Spearman rho/Kendall tau, 전체 평균 가치 곡선의 상관계수를 계산합니다.
 6. 동일 에피소드를 두 모델에서 함께 재표집하는 paired cluster bootstrap을 10,000회 수행합니다.
 
-위 절차는 비교 모드입니다. 단일 모델 모드에서는 `--run` 모델의 수집·평가를 한 번만 수행합니다.
-기존 `--data`를 지정하면 두 모드 모두 수집을 생략하고 그 문맥을 재사용합니다.
+위 절차는 비교 모드입니다. 단일 모델 모드에서는 `--run` 모델만 같은 방식으로 평가합니다.
+`--data`에 다른 기존 파일을 지정하면 그 문맥을 사용합니다. 새 경로를 지정하면 `--run` 또는 `--baseline-run`의 정책으로 수집해 그 파일에 저장합니다.
 데이터 수집 정책은 `protocol.json`에 기록합니다. 배경 노이즈를 주입하는 MLP probing과는 별개의 평가입니다.
 
 `--frames`는 수집할 관측 수입니다. 문맥 준비와 짧은 블록 제외 때문에 실제 평가 프레임 수는 더 작습니다.
@@ -138,7 +129,7 @@ PYTHONPATH=. python probing/eval_frostbite_value.py \
   --bootstrap 10000
 ```
 
-다른 모델 쌍을 같은 문맥으로 비교하려면 `--data results/frostbite_value_comparison/shared_contexts.npz`와
-새 `--output`을 함께 지정하세요. 존재하는 `--data`는 재사용하므로 `--frames`에 따라 재수집하지 않습니다.
+기본 공통 문맥으로 다른 모델 쌍을 평가하려면 새 `--output`을 지정하세요.
+직접 준비한 공통 문맥을 재사용할 때는 해당 파일을 `--data`에 지정하세요. `--frames`는 새 데이터를 수집할 때 사용합니다.
 `--analyze-only`는 `model_values.npz` / `paired_values.npz`를 자동으로 구분합니다.
 둘 중 하나가 이미 있는 출력 폴더에서는 새 평가를 중단합니다. 새 평가에는 다른 `--output`을 지정하세요.

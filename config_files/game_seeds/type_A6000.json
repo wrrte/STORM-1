@@ -304,6 +304,66 @@
       "warmups": [
         "ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768"
       ]
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000064,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000065,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000066,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000067,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000068,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000069,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000070,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000071,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000072,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000073,
+      "enabled": true,
+      "warmups": []
     }
   ]
 }

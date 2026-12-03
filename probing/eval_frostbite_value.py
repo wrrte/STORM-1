@@ -7,6 +7,7 @@ import random
 from pathlib import Path
 from frostbite_value_stats import analyze_values, make_blocks
 
+DEFAULT_CONTEXT_DATA = Path(__file__).resolve().parents[1] / "probing_data" / "Frostbite_alignment_seed3710_shared_contexts.npz"
 conf = None
 
 def seed_all(seed):
@@ -54,6 +55,7 @@ def collect_episodes_data(env_name, world_model, agent, target_frames=20000, see
     import ale_py
     from collections import deque
     from env_wrapper import MaxLast2FrameSkipWrapper
+    from ram_retrieval_eval.ram_states import read_ale_ram
     
     gymnasium.register_envs(ale_py)
     env = gymnasium.make(env_name, full_action_space=False, render_mode="rgb_array", frameskip=1)
@@ -75,7 +77,7 @@ def collect_episodes_data(env_name, world_model, agent, target_frames=20000, see
     print(f"\n[{env_name}] 동적 데이터 수집 시작 (목표: {target_frames} 프레임)...")
     for step in tqdm(range(target_frames), desc="Collecting Rollouts"):
         obs_np = np.array(obs) # (64, 64, 3)
-        ram = env.unwrapped.ale.getRAM()
+        ram = read_ale_ram(env.unwrapped.ale)
         
         with torch.no_grad():
             if len(context_action) == 0:
@@ -199,7 +201,9 @@ def main():
     parser.add_argument("--seed", type=int, default=2027)
     parser.add_argument("--config", default="config_files/STORM.yaml")
     parser.add_argument("--template-dir", default="frostbite_igloo_templates")
-    parser.add_argument("--data", help="Context NPZ; loaded if present, otherwise collected with --run or baseline and saved.")
+    parser.add_argument("--data", default=str(DEFAULT_CONTEXT_DATA),
+                        help=f"Override the shared context NPZ (default: {DEFAULT_CONTEXT_DATA.name}). "
+                             "An explicit new path collects and saves a new dataset.")
     parser.add_argument("--output", default="results/frostbite_value_comparison")
     parser.add_argument("--bootstrap", type=int, default=10000)
     parser.add_argument("--bootstrap-unit", choices=["episode", "block"], default="episode")
@@ -223,6 +227,9 @@ def main():
         runs = [args.baseline_run, args.flash_run]
     if any((output / name).exists() for name in ("model_values.npz", "paired_values.npz")):
         parser.error("Results already exist: use --analyze-only or a new --output directory")
+    data_path = Path(args.data)
+    if data_path.resolve() == DEFAULT_CONTEXT_DATA and not data_path.is_file():
+        parser.error(f"Missing default shared context dataset: {data_path}. Restore it or specify another --data file.")
     templates = {}
     for stage in range(17):
         path = Path(args.template_dir) / f"stage_{stage:02d}.png"
@@ -242,7 +249,6 @@ def main():
             if not path.is_file():
                 parser.error(f"Missing checkpoint: {path}")
     output.mkdir(parents=True, exist_ok=True)
-    data_path = Path(args.data) if args.data else output / "shared_contexts.npz"
     seed_all(args.seed)
     world_model, agent = load_models(runs[0], args.step, "ALE/Frostbite-v5")
     if data_path.exists():

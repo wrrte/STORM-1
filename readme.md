@@ -224,7 +224,8 @@ denominators. Later outcomes are an exploratory result. Use the same
 calibration file for all analyzed seeds.
 
 Run [the existing critic alignment evaluation](probing/FROSTBITE_VALUE_ANALYSIS.md)
-at 50k and 70k using one shared `--data` file for all checkpoints and seeds.
+at 50k and 70k. By default, it uses the same verified shared contexts for all
+checkpoints and seeds. Set `--data` to use a different dataset.
 To compare exposure during that alignment interval, analyze with
 `--start-step 50000 --end-step 70000`. Exposure over the entire run also
 includes updates after the 70k checkpoint.
