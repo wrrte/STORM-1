@@ -22,6 +22,7 @@ from openpyxl import Workbook, load_workbook
 import yaml
 
 import classify_wandb_runs as collector
+import compare_hash_methods as hash_methods
 import convert_csv_to_excel as report
 from hash_target_common import (
     ROOT, FIELDS, GPU_ALLOCATION_FILE, PREFIX, atomic_text, build_manifest, config_mismatch, effective_config,
@@ -140,6 +141,53 @@ class ReportTests(unittest.TestCase):
             location.mkdir(parents=True,exist_ok=True)
             (location/'queue_stage_complete.json').write_text(json.dumps(dict(stage=f'{identity}:{key}')))
         return job,stage,directory
+
+    def test_hash_method_comparison_uses_same_gpu_warmup_and_config(self):
+        pca = self.jobs['j0']
+        legacy = yaml.safe_load(pca['config_text'])
+        legacy['JointTrainAgent']['Retrieval'].pop('hash_method', None)
+        pca['config_text'] = yaml.safe_dump(legacy)
+        pca['created'] -= 10
+        itq = self.add_job('itq', pca['game'], '3090', pca['seed'])
+        itq.update(experiment_id=hash_methods.EXPERIMENTS['3090'],
+                   warmup_source=pca['warmup_source'], resume_warmup=pca['resume_warmup'],
+                   overrides={**pca['overrides'], PREFIX + 'hash_method': 'pca_itq',
+                              PREFIX + 'hash_target_pairs': [[10, 4]], PREFIX + 'enable': ['retrieval']})
+        other_gpu = self.jobs['j3']
+        other_gpu.update(config_text=pca['config_text'], warmup_source=pca['warmup_source'],
+                         resume_warmup=pca['resume_warmup'])
+        other_warmup = self.add_job('other-warmup', pca['game'], '3090', pca['seed'])
+        other_warmup.update(config_text=pca['config_text'])
+        other_config = self.add_job('other-config', pca['game'], '3090', pca['seed'])
+        other_config.update(config_text=pca['config_text'], warmup_source=pca['warmup_source'],
+                            resume_warmup=pca['resume_warmup'],
+                            overrides={**pca['overrides'], PREFIX + 'anchor_offset': -1})
+
+        for job, score in ((pca, 1000), (other_gpu, 3000), (other_warmup, 4000),
+                           (other_config, 5000), (itq, 1200)):
+            self.manifest = build_manifest({job['id']: job}, self.root, gpu_type=None)
+            self.write_local(job['id'], 'retrieval_h10_t4', score=score, marker=job != itq)
+        with sqlite3.connect(self.database) as db:
+            db.executemany('UPDATE jobs SET payload=?, created=? WHERE id=?',
+                           [(json.dumps(job), job['created'], job['id']) for job in self.jobs.values()])
+
+        pending, = hash_methods.collect_pairs(self.root)
+        self.assertEqual((pending['pca_job_id'], pending['pca_return']), ('j0', 1000))
+        self.assertEqual((pending['pair_status'], pending['itq_status']), ('incomplete', 'evaluating'))
+        self.assertNotIn('delta_return', pending)
+
+        _, _, directory = self.write_local(itq['id'], 'retrieval_h10_t4', score=1200)
+        paired, = hash_methods.collect_pairs(self.root, '3090')
+        self.assertEqual((paired['pair_status'], paired['delta_return']), ('paired', 200))
+        self.assertAlmostEqual(paired['delta_hns'], report.hns('Alien', 1200) - report.hns('Alien', 1000))
+
+        config_path = directory / 'config.yaml'
+        actual = yaml.safe_load(config_path.read_text())
+        actual['JointTrainAgent']['Retrieval']['hash_method'] = 'pca'
+        config_path.write_text(yaml.safe_dump(actual))
+        invalid, = hash_methods.collect_pairs(self.root, '3090')
+        self.assertEqual((invalid['pair_status'], invalid['itq_status']), ('incomplete', 'invalid'))
+        self.assertNotIn('delta_return', invalid)
 
     def completed_rows(self,identities):
         rows={}
