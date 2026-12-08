@@ -233,8 +233,17 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
         num_envs=num_envs, config=retrieval_config, latent_dim=latent_dim,
         statistics_mode=getattr(getattr(conf, "Performance", None), "RetrievalStatisticsMode", "legacy"))
     if retrieval_state_resume is not None:
+        method_changed = not retrieval_manager.hash_method_matches(retrieval_state_resume)
+        unfitted = retrieval_manager.use_pca and retrieval_state_resume.get("hash_mean") is None
+        if not warmup_finished_resume and unfitted:
+            # An in-progress warmup uses the same random projection for both methods.
+            method_changed = False
+        if (retrieval_manager.enabled and not rebuild_retrieval_on_resume
+                and (method_changed or (warmup_finished_resume and unfitted))):
+            rebuild_retrieval_on_resume = True
+            preserve_rebuild_rng = True
         retrieval_manager.load_state_dict(retrieval_state_resume,
-                                          restore_hash=not rebuild_retrieval_on_resume)
+                                          restore_hash=not (rebuild_retrieval_on_resume or method_changed))
     is_first_step = np.ones(num_envs, dtype=bool)
 
     # Rebuild retrieval hash buckets if resuming with retrieval enabled
@@ -258,6 +267,7 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
     if rng_state_resume is not None:
         restore_rng_state(rng_state_resume)
 
+    pending_resume_rebuild = False
     if rebuild_retrieval_on_resume:
         # Raw sweep snapshots leave the collector's PCA/hash and RNG untouched.
         # Prepare every branch from the restored RNG, including the baseline,
@@ -265,6 +275,8 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
         if rebuild_retrieval_for_resume(retrieval_manager, replay_buffer, world_model,
                                         preserve_rng=preserve_rebuild_rng):
             last_rebuild_step = resume_step
+        else:
+            pending_resume_rebuild = True
         logger.log("Retrieval/shared_warmup_ended_at_step", resume_step * num_envs)
 
     sweep = branch_commands if getattr(branch_commands, "is_warmup_sweep", False) else None
@@ -492,6 +504,11 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
 
         # train world model part >>>
         
+        if pending_resume_rebuild and rebuild_retrieval_for_resume(
+                retrieval_manager, replay_buffer, world_model, preserve_rng=preserve_rebuild_rng):
+            last_rebuild_step = total_steps
+            pending_resume_rebuild = False
+
         if replay_buffer.ready() and total_steps % (train_dynamics_every_steps//num_envs) == 0:
 
             num_trig = train_world_model_step(
@@ -546,12 +563,12 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
                 imagine_batch_length=imagine_batch_length,
                 log_video=log_video,
                 logger=logger,
-                is_warmup=is_retrieval_warmup,
+                is_warmup=is_retrieval_warmup or pending_resume_rebuild,
                 coverage_recorder=coverage_recorder,
             )
             
             # Global Rebuild Check
-            if retrieval_manager is not None and retrieval_manager.enabled:
+            if retrieval_manager is not None and retrieval_manager.enabled and not pending_resume_rebuild:
                 gr_enabled = getattr(retrieval_config, "global_rebuild_enable", True)
                 gr_threshold = getattr(retrieval_config, "global_rebuild_threshold", 0.2)
                 gr_cooldown = getattr(retrieval_config, "global_rebuild_cooldown", 2000)

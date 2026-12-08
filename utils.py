@@ -253,6 +253,7 @@ def load_config(config_path):
     conf.JointTrainAgent.Retrieval.hash_bits = 12
     conf.JointTrainAgent.Retrieval.hash_sample_mode = "probs"
     conf.JointTrainAgent.Retrieval.use_pca = True
+    conf.JointTrainAgent.Retrieval.hash_method = "pca"
     conf.JointTrainAgent.Retrieval.max_pca_samples = 10000
     conf.JointTrainAgent.Retrieval.warmup_steps = 5000
     conf.JointTrainAgent.Retrieval.warmup_offset_pairs = []

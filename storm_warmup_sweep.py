@@ -120,16 +120,14 @@ class StormWarmupSweep:
             if not args.resume_from:
                 raise FileExistsError(f"Warmup sweep already exists: {index}; use a new -n or --resume_from")
             saved = read_sweep_index(root)
-            # The newly introduced empty default must not invalidate an older
-            # collector's otherwise identical saved configuration.
-            if not conf.JointTrainAgent.Retrieval.get("hash_target_pairs", []):
-                legacy_conf = conf.clone()
-                legacy_conf.defrost()
-                if "hash_target_pairs" in legacy_conf.JointTrainAgent.Retrieval:
-                    del legacy_conf.JointTrainAgent.Retrieval["hash_target_pairs"]
-                legacy_conf.freeze()
-                if saved.get("config") == legacy_conf.dump():
-                    saved["config"] = header["config"]
+            # Compare old collector snapshots with the defaults added since they were saved.
+            from yacs.config import CfgNode
+            saved_conf = CfgNode.load_cfg(saved["config"])
+            retrieval = saved_conf.JointTrainAgent.Retrieval
+            retrieval.setdefault("hash_target_pairs", [])
+            # The collector only uses random hyperplanes during warmup.
+            retrieval.hash_method = conf.JointTrainAgent.Retrieval.hash_method
+            saved["config"] = saved_conf.dump()
             if any(saved.get(key) != item for key, item in header.items()):
                 raise ValueError("Resuming a warmup collector requires the same name, seed, environment, pairs and config")
             checkpoints = saved["checkpoints"]
@@ -245,7 +243,7 @@ def read_sweep_index(root):
 
 def launch_sweep_followup(args, extra_args, train_path, load_config):
     from training_branches import (split_retrieval_override, parse_retrieval_mode,
-                                   RETRIEVAL_EXPERIMENTS, retrieval_statistics_signals)
+                                   RETRIEVAL_EXPERIMENTS, retrieval_statistics_signals, storm_resume_hash_args)
     from storm_dynamic_warmup import DynamicWarmup
     root = Path(args.resume_warmup).resolve()
     index = read_sweep_index(root)
@@ -257,8 +255,7 @@ def launch_sweep_followup(args, extra_args, train_path, load_config):
             raise ValueError(f"-{key} must match the saved warmup sweep")
     if args.trajectory_path is not None and os.path.abspath(args.trajectory_path) != index["trajectory_path"]:
         raise ValueError("-trajectory_path must match the saved warmup sweep")
-    if args.config_path is not None:
-        raise ValueError("--resume_warmup uses saved sweep configs; omit -config_path")
+    remaining = storm_resume_hash_args(args, remaining, train_path, load_config)
     record = next(iter(index["checkpoints"].values()))
     conf = load_config(root / record["checkpoint"] / "config.yaml")
     saved_dynamic_settings = DynamicWarmup(conf.JointTrainAgent.Retrieval).settings
