@@ -23,6 +23,9 @@ DEFAULT_EXCEL = HERE / 'hash_target_results.xlsx'
 GPU_ALLOCATION_FILE = 'warmup_gpu_assignment_kangaroo_3090_20261126.xlsx'
 SCHEMA_VERSION = 1
 PREFIX = 'JointTrainAgent.Retrieval.'
+HASH_AXIS = 'hash_bits'
+THRESHOLD_AXIS = 'z_score_threshold'
+THRESHOLD_COLUMN = 'Z-score Threshold'
 FIELDS = ['Schema Version', 'Campaign ID', 'Job ID', 'Stage', 'Game', 'GPU Type', 'Seed',
           'Setting', 'Hash Bits', 'Retrieval Target', 'Warmup ID', 'Warmup Directory',
           'Resume Warmup', 'Actual Warmup Step', 'Local Run Name', 'Config SHA256',
@@ -106,11 +109,21 @@ def effective_config(job):
     return conf
 
 
-def stage_specs(job, pairs, include_baseline):
-    for bits, target in pairs:
-        yield dict(key=f'retrieval_h{bits}_t{target}', setting=f'h{bits} / t{target}',
-                   hash_bits=bits, target=target,
-                   local_name=f'{job["name"]}_h{bits}_t{target}_retrieval')
+def setting_label(axis, value, target):
+    return f'z{value:g} / t{target}' if axis == THRESHOLD_AXIS else f'h{value} / t{target}'
+
+
+def stage_specs(job, pairs, include_baseline, *, axis=HASH_AXIS):
+    for value, target in pairs:
+        if axis == THRESHOLD_AXIS:
+            suffix = f'z{value:g}'.replace('.', 'p')
+            bits = get(job['config'], PREFIX + HASH_AXIS)
+            parameters = {THRESHOLD_AXIS: value}
+        else:
+            suffix, bits, parameters = f'h{value}', value, {}
+        yield dict(key=f'retrieval_{suffix}_t{target}', setting=setting_label(axis, value, target),
+                   hash_bits=bits, target=target, local_name=f'{job["name"]}_{suffix}_t{target}_retrieval',
+                   **parameters)
     if include_baseline:
         yield dict(key='baseline', setting='Baseline', hash_bits=None, target=None,
                    local_name=f'{job["name"]}_baseline')
@@ -123,6 +136,8 @@ def stage_config(job, stage):
                warmup_offset_pairs=[], hash_target_pairs=[])
     if stage['key'] != 'baseline':
         ret.update(hash_bits=stage['hash_bits'], target=stage['target'])
+        if THRESHOLD_AXIS in stage:
+            ret[THRESHOLD_AXIS] = stage[THRESHOLD_AXIS]
     return conf
 
 
@@ -306,6 +321,7 @@ def resolved_warmup(job, root):
 def baseline_only(job, conf):
     return (get(conf, PREFIX + 'enable') in (False, 'baseline', ['baseline'])
             and not get(conf, PREFIX + 'hash_target_pairs')
+            and not job.get('threshold_target_pairs')
             and not get(conf, PREFIX + 'warmup_offset_pairs')
             and not job.get('baseline_evaluation_checkpoint'))
 
@@ -350,10 +366,37 @@ def bind_baseline_warmups(manifest, live_jobs, root, sources=()):
     if not changed:
         return manifest
     updated = freeze_manifest(manifest['root'], manifest['pairs'], manifest['evaluation'], jobs,
-                              manifest.get('experiment_name'))
+                              manifest.get('experiment_name'), axis=manifest.get('axis', HASH_AXIS))
     if 'experiment_names' in manifest:
         updated['experiment_names'] = manifest['experiment_names']
     return updated
+
+
+def sweep_grid(job, conf):
+    thresholds = job.get('threshold_target_pairs')
+    hashes = get(conf, PREFIX + 'hash_target_pairs') or []
+    if thresholds and (hashes or get(conf, PREFIX + 'warmup_offset_pairs')
+                       or get(conf, PREFIX + HASH_AXIS) != 10
+                       or get(conf, PREFIX + 'trigger_mode') != 'z_score'
+                       or get(conf, PREFIX + 'score_combination') != 'multiply'
+                       or get(conf, PREFIX + 'enable') not in (True, ['retrieval'])):
+        raise ValueError('Threshold sweeps require a retrieval-only z_score/multiply run with hash_bits=10')
+    axis = THRESHOLD_AXIS if thresholds else HASH_AXIS
+    grid = []
+    for pair in thresholds or hashes:
+        if not isinstance(pair, list) or len(pair) != 2 or type(pair[1]) is not int or pair[1] < 1:
+            raise ValueError(f'Invalid {axis}/target pair: {pair!r}')
+        value, target = pair
+        if axis == THRESHOLD_AXIS:
+            if type(value) not in (int, float) or number(value) is None or value < 0:
+                raise ValueError(f'Invalid z-score threshold: {value!r}')
+            value = float(value)
+        elif type(value) is not int or not 1 <= value <= 62:
+            raise ValueError(f'Invalid hash_bits: {value!r}')
+        grid.append((value, target))
+    if len(set(grid)) != len(grid):
+        raise ValueError(f'Duplicate {axis}/target pairs')
+    return axis, sorted(grid)
 
 
 def build_manifest(jobs, root, gpu_type='3090', job_ids=None, resolver=resolved_warmup,experiment=None):
@@ -364,24 +407,19 @@ def build_manifest(jobs, root, gpu_type='3090', job_ids=None, resolver=resolved_
                 or experiment is not None and job.get('experiment_id') != experiment_name(experiment)):
             continue
         config = effective_config(job)
-        if get(config, PREFIX + 'hash_target_pairs') or (experiment is not None or job_ids) and baseline_only(job, config):
+        if (job.get('threshold_target_pairs') or get(config, PREFIX + 'hash_target_pairs')
+                or (experiment is not None or job_ids) and baseline_only(job, config)):
             selected.append((job, config))
     if job_ids and set(job_ids) - {job['id'] for job, _ in selected}:
         raise ValueError('Some requested Job IDs are missing, in another GPU pool, or outside the supported report scope')
     if not selected:
         raise ValueError('No reportable jobs in the selected queue. Enqueue first, or use an existing --manifest.')
-    frozen, pairs, evaluation, identities = [], None, None, set()
+    frozen, pairs, evaluation, axis, identities = [], None, None, HASH_AXIS, set()
     for live, conf in selected:
-        requested = get(conf, PREFIX + 'hash_target_pairs') or []
-        if any(not isinstance(p, list) or len(p) != 2 or any(type(v) is not int or v < 1 for v in p)
-               or p[0] > 62 for p in requested):
-            raise ValueError('Invalid hash/target pairs in queue')
-        grid = sorted(tuple(p) for p in requested)
-        if len(set(grid)) != len(grid):
-            raise ValueError('Duplicate hash/target pairs')
+        job_axis, grid = sweep_grid(live, conf)
         if grid and pairs is None:
-            pairs = grid
-        if grid and pairs != grid:
+            pairs, axis = grid, job_axis
+        if grid and (pairs != grid or axis != job_axis):
             raise ValueError('Queue contains different grids; select one cohort with repeated --job-id')
         enabled = get(conf, PREFIX + 'enable')
         if grid and enabled not in ('Both', True, ['retrieval'], ['retrieval', 'baseline'], ['baseline', 'retrieval']):
@@ -406,18 +444,23 @@ def build_manifest(jobs, root, gpu_type='3090', job_ids=None, resolver=resolved_
             raise ValueError(f'Multiple jobs for {identity}; select exact --job-id values instead of mixing repeats')
         identities.add(identity)
         job = {key: live[key] for key in ('id', 'name', 'game', 'gpu_type', 'seed', 'created')}
-        job.update(config=conf, stages=list(stage_specs(job, grid, include_baseline=enabled not in (True, ['retrieval']))))
+        job['config'] = conf
+        job['stages'] = list(stage_specs(job, grid, include_baseline=enabled not in (True, ['retrieval']), axis=job_axis))
+        if job_axis == THRESHOLD_AXIS and {stage['key'] for stage in job['stages']} != (live.get('plan') or {}).keys():
+            raise ValueError(f'Threshold job {job["id"]} needs a pinned plan for every threshold/target pair')
         if grid or (live.get('warmup_source') and live.get('resume_warmup')):
             job.update(warmup_fields(job, live, root, resolver))
         else:
             job.update(warmup_source=None, resume_warmup=None, warmup_step=None,
                        warmup_id=digest([*identity, None])[:20], plan_sources={})
         frozen.append(job)
-    return freeze_manifest(str(root), [list(p) for p in pairs or ()], evaluation, frozen, experiment)
+    return freeze_manifest(str(root), [list(p) for p in pairs or ()], evaluation, frozen, experiment, axis=axis)
 
 
-def freeze_manifest(root, pairs, evaluation, jobs, experiment):
+def freeze_manifest(root, pairs, evaluation, jobs, experiment, *, axis=HASH_AXIS):
     body = dict(schema_version=SCHEMA_VERSION, root=root, pairs=pairs, evaluation=evaluation, jobs=jobs)
+    if axis != HASH_AXIS:
+        body['axis'] = axis
     body['campaign_id'] = 'hash-grid-' + digest(body)[:16]
     body['created_at'] = now()
     if experiment is not None:
@@ -427,10 +470,12 @@ def freeze_manifest(root, pairs, evaluation, jobs, experiment):
 
 def merge_manifests(manifests, experiment):
     first = manifests[0]
-    pairs = next((manifest['pairs'] for manifest in manifests if manifest['pairs']), [])
+    grid = next((manifest for manifest in manifests if manifest['pairs']), first)
+    pairs, axis = grid['pairs'], grid.get('axis', HASH_AXIS)
     jobs, samples, configs = {}, {}, {}
     for manifest in manifests:
-        if (manifest['pairs'] and manifest['pairs'] != pairs) or manifest['evaluation'] != first['evaluation']:
+        if (manifest['pairs'] and (manifest['pairs'] != pairs or manifest.get('axis', HASH_AXIS) != axis)
+                or manifest['evaluation'] != first['evaluation']):
             raise ValueError('Cannot combine experiments with different grids or evaluation conditions')
         for job in manifest['jobs']:
             identity = (job['game'], job['gpu_type'], job['seed'])
@@ -445,7 +490,7 @@ def merge_manifests(manifests, experiment):
                 raise ValueError(f'Job appears in multiple experiment manifests: {job["id"]}')
             source_root = job.get('source_root', manifest['root'])
             jobs[job['id']] = {**job, 'source_root': source_root} if source_root != first['root'] else job
-    return freeze_manifest(first['root'], pairs, first['evaluation'], list(jobs.values()), experiment)
+    return freeze_manifest(first['root'], pairs, first['evaluation'], list(jobs.values()), experiment, axis=axis)
 
 
 @contextmanager
@@ -480,9 +525,17 @@ def load_manifest(path):
     if manifest.get('schema_version') != SCHEMA_VERSION or not manifest.get('jobs'):
         raise ValueError('Unsupported/empty hash-target campaign manifest')
     body = {key: manifest[key] for key in ('schema_version', 'root', 'pairs', 'evaluation', 'jobs')}
+    if 'axis' in manifest:
+        if manifest['axis'] != THRESHOLD_AXIS:
+            raise ValueError(f'Unsupported campaign axis: {manifest["axis"]}')
+        body['axis'] = manifest['axis']
     if manifest.get('campaign_id') != 'hash-grid-' + digest(body)[:16]:
         raise ValueError('Campaign manifest was modified; create a new manifest for a new experiment')
     return manifest
+
+
+def csv_fields(manifest):
+    return [*FIELDS, THRESHOLD_COLUMN] if manifest.get('axis') == THRESHOLD_AXIS else FIELDS
 
 
 def expected_rows(manifest):
@@ -492,6 +545,8 @@ def expected_rows(manifest):
                        job['game'], job['gpu_type'], job['seed'], stage['setting'], stage['hash_bits'],
                        stage['target'], job['warmup_id'], job['warmup_source'], job['resume_warmup'],
                        job['warmup_step'], stage['local_name'], digest(stage_config(job, stage))]))
+            if manifest.get('axis') == THRESHOLD_AXIS:
+                row[THRESHOLD_COLUMN] = stage.get(THRESHOLD_AXIS)
             yield job, stage, row
 
 
@@ -507,7 +562,7 @@ def select_branch_rows(rows):
 
 
 def validate_row(row, expected, manifest):
-    for key in STATIC_FIELDS:
+    for key in expected:
         if str(row.get(key) if row.get(key) is not None else '') != str(expected.get(key) if expected.get(key) is not None else ''):
             raise ValueError(f'CSV row outside the frozen experiment: {key}')
     if row.get('State') == 'completed':
@@ -530,7 +585,8 @@ def read_csv_rows(path, manifest, *, allow_missing=False):
     result = {}
     with path.open(newline='', encoding='utf-8-sig') as source:
         reader = csv.DictReader(source)
-        if not set(STATIC_FIELDS) <= set(reader.fieldnames or []):
+        columns = {*STATIC_FIELDS, THRESHOLD_COLUMN} if manifest.get('axis') == THRESHOLD_AXIS else set(STATIC_FIELDS)
+        if not columns <= set(reader.fieldnames or []):
             raise ValueError('This is a historical/unsupported CSV. Run classify_wandb_runs.py to collect the new campaign.')
         for row in reader:
             key = (row.get('Job ID'), row.get('Stage'))

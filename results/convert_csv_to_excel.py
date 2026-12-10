@@ -25,6 +25,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
 from hash_target_common import (
+    HASH_AXIS, THRESHOLD_AXIS, THRESHOLD_COLUMN, setting_label,
     assigned_manifest, expected_rows, load_manifest, number, read_csv_rows, report_gpu_assignments,
     report_paths, select_branch_rows,
 )
@@ -135,20 +136,24 @@ def select_cohorts(completed, job_ids):
     return overall, interim
 
 
-def comparison_statistics(jobs, games, settings, records, cohort):
+def comparison_statistics(jobs, games, settings, records, cohort, *, warmup_baselines=None):
     common, selected = cohort
     common_by_game = {game: [identity for identity in jobs if identity in common and jobs[identity]['game'] == game]
                       for game in games}
-    baseline = bool(common) and all(
-        records.get((identity, 'Baseline'), {}).get('Eval Return') is not None for identity in common
-    )
+    controls_by_job = {identity: records.get((identity, 'Baseline'), {}).get('Eval Return') for identity in common}
+    baseline = bool(common) and all(score is not None for score in controls_by_job.values())
+    if warmup_baselines:
+        for identity, score in controls_by_job.items():
+            if score is None:
+                controls_by_job[identity] = warmup_baselines.get(jobs[identity]['warmup_id'])
+    have_controls = bool(common) and all(score is not None for score in controls_by_job.values())
     scored = {*selected, 'Baseline'} if baseline else set(selected)
     statistics, metrics = {}, {}
     for setting in settings:
         by_game = {}
         for game, identities in common_by_game.items():
             scores = [records[identity, setting]['Eval Return'] for identity in identities] if setting in scored else []
-            controls = [records[identity, 'Baseline']['Eval Return'] for identity in identities] if scores and baseline else []
+            controls = [controls_by_job[identity] for identity in identities] if scores and have_controls else []
             avg = fmean(scores) if scores else None
             control = fmean(controls) if controls else None
             delta = avg - control if controls else None
@@ -194,7 +199,8 @@ def aggregate(manifest, csv_rows, *, warmup_scores=None):
     games = sorted({job['game'] for job in jobs.values()})
     if set(games) - REFERENCE_SCORES.keys():
         raise ValueError(f'Missing Random/Human references: {set(games)-REFERENCE_SCORES.keys()}')
-    retrieval_settings = [f'h{h} / t{t}' for h, t in manifest['pairs']]
+    axis = manifest.get('axis', HASH_AXIS)
+    retrieval_settings = [setting_label(axis, value, target) for value, target in manifest['pairs']]
     rows = []
     for _, _, expected in expected_rows(manifest):
         key = expected['Job ID'], expected['Stage']
@@ -215,8 +221,10 @@ def aggregate(manifest, csv_rows, *, warmup_scores=None):
         overall, interim = select_cohorts({setting: completed[setting] for setting in retrieval_settings}, jobs)
     else:
         overall = interim = completed.get('Baseline', frozenset()), ()
-    comparison = comparison_statistics(jobs, games, settings, records, overall)
-    interim_comparison = comparison_statistics(jobs, games, settings, records, interim)
+    warmup_baselines = {warmup_id: observation['score'] for warmup_id, observation in (warmup_scores or {}).items()
+                        if observation['method'] == 'Baseline'} if axis == THRESHOLD_AXIS else None
+    comparison = comparison_statistics(jobs, games, settings, records, overall, warmup_baselines=warmup_baselines)
+    interim_comparison = comparison_statistics(jobs, games, settings, records, interim, warmup_baselines=warmup_baselines)
     if warmup_scores is not None and retrieval_settings:
         for matched in (comparison, interim_comparison):
             matched['warmup_reference'] = warmup_reference_statistics(matched['common_by_game'], jobs, warmup_scores)
@@ -293,7 +301,8 @@ def formats(ws,row,values):
 def parameters(setting,manifest):
     if setting in ('Baseline', WARMUP_REFERENCE):
         return '—','—'
-    return next((h,t) for h,t in manifest['pairs'] if setting==f'h{h} / t{t}')
+    axis = manifest.get('axis', HASH_AXIS)
+    return next((value, target) for value, target in manifest['pairs'] if setting == setting_label(axis, value, target))
 
 
 def comparison_status(data, comparison):
@@ -320,7 +329,8 @@ def add_interim_comparison(wb, manifest, data):
     jobs = sorted((data['jobs'][identity] for identity in comparison['common']),
                   key=lambda job: (job['game'], job['gpu_type'], job['seed'], job['id']))
     games = [game for game in data['games'] if comparison['common_by_game'][game]]
-    labels = ['순위', '설정', 'hash_bits', 'target', 'Mean HNS', 'Median HNS', 'IQM', 'Optimality Gap',
+    axis = manifest.get('axis', HASH_AXIS)
+    labels = ['순위', '설정', axis, 'target', 'Mean HNS', 'Median HNS', 'IQM', 'Optimality Gap',
               *[f'{game} 평균 점수' for game in games]]
     sample_labels = ['게임', 'GPU 모델', '시드', '실제 warmup step', *settings]
     last_col = max(len(labels), len(sample_labels))
@@ -361,7 +371,7 @@ def add_interim_comparison(wb, manifest, data):
                 f'{observation["method"]}\n{observation["source"]}', 'STORM')
     if jobs:
         table(ws, 'InterimSeedScores', top + 1, top + 1 + len(jobs), len(sample_labels))
-    widths(ws, [19, 18, 11, 19, 16, 14, 14, 19, *([22] * (last_col - 8))])
+    widths(ws, [19, 18, 21 if axis == THRESHOLD_AXIS else 11, 19, 16, 14, 14, 19, *([22] * (last_col - 8))])
     ws.freeze_panes = 'E5'
 
 
@@ -373,56 +383,61 @@ def warmup_reference_comment(reference):
 
 
 def add_heatmaps(ws,start,manifest,data):
-    bits = sorted({h for h,t in manifest['pairs']})
+    axis = manifest.get('axis', HASH_AXIS)
+    values = sorted({value for value, _ in manifest['pairs']})
     targets = sorted({t for h,t in manifest['pairs']})
     width = len(targets)+1
     right = max(7,width+3)
     for name,key,top,left,higher in [
         ('Mean HNS','mean',start,1,True),('Median HNS','median',start,right,True),
-        ('IQM','iqm',start+len(bits)+6,1,True),('Optimality Gap','gap',start+len(bits)+6,right,False)]:
+        ('IQM','iqm',start+len(values)+6,1,True),('Optimality Gap','gap',start+len(values)+6,right,False)]:
         ws.merge_cells(start_row=top,start_column=left,end_row=top,end_column=left+width-1)
         cell = set_cell(ws,top,left,f'{name} {"↑" if higher else "↓"}')
         cell.font = Font(name=FONT,size=12,bold=True,color=NAVY)
         cell.fill = PatternFill('solid',fgColor='EEF4FA')
         ws.row_dimensions[top].height = 28
         header = top+2
-        for offset,label in enumerate(['h / t',*targets]):
+        for offset,label in enumerate(['z / t' if axis == THRESHOLD_AXIS else 'h / t',*targets]):
             cell = set_cell(ws,header,left+offset,label)
             cell.font = Font(name=FONT,bold=True,color='FFFFFF',size=10)
             cell.fill = PatternFill('solid',fgColor=NAVY)
             cell.alignment = Alignment(horizontal='center')
-        for rr,h in enumerate(bits,header+1):
-            cell = set_cell(ws,rr,left,h)
+        for rr,value in enumerate(values,header+1):
+            cell = set_cell(ws,rr,left,value)
             cell.font = Font(name=FONT,bold=True,color=NAVY)
             cell.fill = PatternFill('solid',fgColor='EEF4FA')
             cell.alignment = Alignment(horizontal='center')
             ws.row_dimensions[rr].height = 29
             for offset,t in enumerate(targets,1):
-                value = data['metrics'].get(f'h{h} / t{t}',{}).get(key)
-                cell = set_cell(ws,rr,left+offset,value)
+                metric = data['metrics'].get(setting_label(axis, value, t), {}).get(key)
+                cell = set_cell(ws,rr,left+offset,metric)
                 cell.number_format = '0.0000'
                 cell.font = Font(name=FONT,size=11,color=NAVY)
                 cell.alignment = Alignment(horizontal='center')
                 cell.fill = PatternFill('solid',fgColor=GRAY)
-        ref = f'{get_column_letter(left+1)}{header+1}:{get_column_letter(left+width-1)}{header+len(bits)}'
+        ref = f'{get_column_letter(left+1)}{header+1}:{get_column_letter(left+width-1)}{header+len(values)}'
         ws.conditional_formatting.add(ref,ColorScaleRule(start_type='min',start_color='FFF3D6' if higher else '75C3AB',
                                       end_type='max',end_color='75C3AB' if higher else 'FFF3D6'))
-    return start+2*len(bits)+11
+    return start+2*len(values)+11
 
 
 def build_workbook(manifest,data,manifest_path):
     wb = Workbook()
     wb.remove(wb.active)
-    wb.properties.title = 'STORM hash_bits × target comparison'
+    axis = manifest.get('axis', HASH_AXIS)
+    threshold = axis == THRESHOLD_AXIS
+    axis_width = 21 if threshold else 12
+    wb.properties.title = f'STORM {axis} × target comparison'
     wb.properties.description = manifest['campaign_id']
     games,settings = data['games'],data['settings']
     last_col = max(10,9+len(games))
-    ws = sheet(wb,'전체 비교','전체 비교 | 해시·타깃 조합 수 우선',manifest['campaign_id'],last_col)
+    title = '전체 비교 | threshold·타깃 조합 수 우선' if threshold else '전체 비교 | 해시·타깃 조합 수 우선'
+    ws = sheet(wb,'전체 비교',title,manifest['campaign_id'],last_col)
     ws.merge_cells(start_row=3,start_column=1,end_row=3,end_column=last_col)
     timestamp = datetime.now(timezone.utc).astimezone(ZoneInfo('Asia/Seoul')).strftime('%Y-%m-%d %H:%M KST')
     ws['A3'] = f'{comparison_status(data, data)} | {timestamp}'
     ws['A3'].font = Font(name=FONT,size=10,color='9C6500' if data['provisional'] else '087F8C')
-    labels = ['순위','설정','hash_bits','target','완료 / 예정','Mean HNS','Median HNS','IQM','Optimality Gap',*[f'{game} 평균 점수' for game in games]]
+    labels = ['순위','설정',axis,'target','완료 / 예정','Mean HNS','Median HNS','IQM','Optimality Gap',*[f'{game} 평균 점수' for game in games]]
     headers(ws,4,labels)
     reference = data.get('warmup_reference')
     overview_settings = ((['Baseline'] if 'Baseline' in settings else [])
@@ -456,7 +471,7 @@ def build_workbook(manifest,data,manifest_path):
     end = 4+len(overview_settings)
     table(ws,'Overview',4,end,len(labels))
     last = add_heatmaps(ws,end+3,manifest,data) if manifest['pairs'] else end
-    widths(ws,[8,18,12,11,16,16,16,16,19,*([22]*len(games))])
+    widths(ws,[8,18,axis_width,11,16,16,16,16,19,*([22]*len(games))])
     ws.freeze_panes = 'F5'
     ws.print_title_rows = '1:4'
     ws.print_area = f'A1:{get_column_letter(last_col)}{last}'
@@ -468,7 +483,7 @@ def build_workbook(manifest,data,manifest_path):
         top = 5+index*(len(settings)+4)
         ws.merge_cells(start_row=top,start_column=1,end_row=top,end_column=12)
         ws.cell(top,1,f'{game} · 공통 완료 {len(data["common_by_game"][game])}개 warmup').font = Font(name=FONT,bold=True,color=NAVY,size=12)
-        headers(ws,top+1,['설정','hash_bits','target','공통 warmup n','평균 점수','시드 간 SD','평균 HNS','Baseline 공통 평균','Δ Score','Δ HNS','개선율','승리 시드'])
+        headers(ws,top+1,['설정',axis,'target','공통 warmup n','평균 점수','시드 간 SD','평균 HNS','Baseline 공통 평균','Δ Score','Δ HNS','개선율','승리 시드'])
         available = [s for s in data['retrieval_settings'] if data['stats'][game,s]['mean'] is not None]
         best = max(available,key=lambda s:data['stats'][game,s]['mean']) if len(available) > 1 else None
         for offset,setting in enumerate(settings,top+2):
@@ -478,7 +493,7 @@ def build_workbook(manifest,data,manifest_path):
                             f'{st["wins"]} / {st["n"]}' if st['wins'] is not None and setting!='Baseline' else None],control=setting=='Baseline',best=setting==best)
             formats(ws,offset,{5:'#,##0.00',6:'#,##0.00',7:'0.0000',8:'#,##0.00',9:'+#,##0.00;-#,##0.00;0.00',10:'+0.0000;-0.0000;0.0000',11:'+0.0%;-0.0%;0.0%'})
         table(ws,f'Game{index}',top+1,top+1+len(settings),12)
-    widths(ws,[19,12,11,18,18,16,16,22,18,16,14,14])
+    widths(ws,[19,axis_width,11,18,18,16,16,22,18,16,14,14])
     ws.freeze_panes='E7'
 
     columns = sorted({(job['gpu_type'],job['seed']) for job in data['jobs'].values()})
@@ -490,7 +505,7 @@ def build_workbook(manifest,data,manifest_path):
         if len(positions)>1:
             ws.merge_cells(start_row=6,start_column=min(positions),end_row=6,end_column=max(positions))
         ws.cell(6,min(positions),gpu).font=Font(name=FONT,bold=True,color=NAVY)
-    headers(ws,7,['게임','설정','hash_bits','target','완료분 평균 [참고]','완료분 SD',
+    headers(ws,7,['게임','설정',axis,'target','완료분 평균 [참고]','완료분 SD',
                   *[f'{gpu}: seed {seed}' for gpu,seed in columns],*[f'{gpu} 평균 [참고]' for gpu in models]])
     unit_lookup = {(job['game'],job['gpu_type'],job['seed']):job['id'] for job in data['jobs'].values()}
     for row,(game,setting) in enumerate(((g,s) for g in games for s in settings),8):
@@ -515,17 +530,18 @@ def build_workbook(manifest,data,manifest_path):
                     ws.cell(row,col).fill=PatternFill('solid',fgColor='FFF2CC' if record['State'] in ('running','evaluating') else GRAY)
     if games:
         table(ws,'SeedScores',7,7+len(games)*len(settings),6+len(columns)+len(models))
-    widths(ws,[17,19,12,11,23,17,*([24]*(len(columns)+len(models)))])
+    widths(ws,[17,19,axis_width,11,23,17,*([24]*(len(columns)+len(models)))])
     ws.freeze_panes='G8'
 
     ws=sheet(wb,'실행 상세','실행 상세 | warmup·설정별 상태와 최종 점수',
              '같은 warmup과 설정은 한 행에 표시합니다. 검증된 완료 결과를 우선하며 미완료 점수는 빈칸으로 표시합니다.',16)
-    headers(ws,6,['게임','GPU 모델','시드','설정','hash_bits','target','상태','평가 평균 점수','HNS','평가 체크포인트','평가 정밀도','평가 episodes',
+    headers(ws,6,['게임','GPU 모델','시드','설정',axis,'target','상태','평가 평균 점수','HNS','평가 체크포인트','평가 정밀도','평가 episodes',
                   '실제 warmup step','Warmup ID','공통 비교 포함','비고','Run ID','큐 Job ID','Stage','로컬 Run 이름','Warmup 경로','출처','갱신 시각'])
     for rr,record in enumerate(data['records'].values(),7):
         score=record['Eval Return']
         included = (record['Job ID'], record['Stage']) in data['included']
-        line(ws,rr,[record['Game'],record['GPU Type'],int(record['Seed']),record['Setting'],record['Hash Bits'],record['Retrieval Target'],
+        value = number(record[THRESHOLD_COLUMN]) if threshold else record['Hash Bits']
+        line(ws,rr,[record['Game'],record['GPU Type'],int(record['Seed']),record['Setting'],value,record['Retrieval Target'],
                     STATE_LABELS[record['State']],score,hns(record['Game'],score) if score is not None else None,
                     number(record.get('Eval Checkpoint Step')),record.get('Eval Precision'),number(record.get('Eval Episodes')),
                     number(record['Actual Warmup Step']),record['Warmup ID'],included,record.get('Notes'),
@@ -534,14 +550,14 @@ def build_workbook(manifest,data,manifest_path):
         formats(ws,rr,{8:'#,##0.00',9:'0.0000'})
     if data['records']:
         table(ws,'RunDetails',6,6+len(data['records']),23)
-    widths(ws,[17,16,12,19,12,11,17,20,16,21,17,17,22,26,19,65,20,38,24,65,85,20,30])
+    widths(ws,[17,16,12,19,axis_width,11,17,20,16,21,17,17,22,26,19,65,20,38,24,65,85,20,30])
     ws.column_dimensions.group('Q','W',outline_level=1,hidden=True)
     ws.freeze_panes='H7'
 
     ws=sheet(wb,'집계 기준','집계 기준','범위와 계산 방법',8)
     rules=[
         ('실험 ID',manifest['campaign_id']),('고정 목록',str(Path(manifest_path).resolve())),
-        ('대상',f'{len(data["jobs"])}개 warmup · {len(data["retrieval_settings"])}개 hash/target 쌍'
+        ('대상',f'{len(data["jobs"])}개 warmup · {len(data["retrieval_settings"])}개 {axis}/target 쌍'
                 f' · baseline {data["expected_counts"].get("Baseline", 0)}개 warmup · {len(data["records"])}개 예정 분기'),
         ('수집 범위','고정 목록에서 현재 GPU 배정에 맞는 작업을 집계합니다. 같은 warmup을 쓴 여러 캠페인의 점수는 설정당 하나를 집계합니다.'),
         ('완료 판정','설정/게임/시드/warmup 및 최종 평가 조건을 검증. 로컬 완료 마커 또는 finished W&B run과 모든 episode 결과가 필요.'),
@@ -559,6 +575,9 @@ def build_workbook(manifest,data,manifest_path):
         ('재시도','한 분기를 한 관측으로 집계. 검증된 로컬 결과 우선, 그다음 최신 완료 W&B run. 재시도 평균을 만들지 않음.'),
         ('색상','Baseline 회색. 최고 평균 설정 녹색 행. 히트맵은 모두 진한 녹색이 좋은 성능. 공통 표본 없으면 회색.'),
     ]
+    if threshold:
+        rules.insert(3, ('고정 설정', 'hash_bits=10 · z_score / multiply'))
+        rules.insert(4, ('Baseline 대조', '같은 shared warmup과 평가 조건의 검증된 Baseline을 사용합니다.'))
     for rr,(label,text) in enumerate(rules,5):
         ws.cell(rr,1,label).font=Font(name=FONT,bold=True,color=NAVY)
         ws.merge_cells(start_row=rr,start_column=2,end_row=rr,end_column=8)

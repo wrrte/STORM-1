@@ -300,6 +300,11 @@ class TrainingQueue:
                 identity = {k: job.get(k) for k in ("game", "seed", "gpu_type", "config_text", "overrides", "python")}
                 if job.get("context_coverage"):
                     identity["context_coverage"] = True
+                if job.get("threshold_target_pairs"):
+                    if not all(job.get(key) for key in ("warmup_source", "resume_warmup", "plan")):
+                        raise ValueError("Threshold sweeps require a pinned warmup and branch plan")
+                    identity.update(threshold_target_pairs=sorted(job["threshold_target_pairs"]),
+                                    warmup_source=job["warmup_source"])
                 dependencies = job.get("depends_on", [])
                 if not isinstance(dependencies, list) or any(not isinstance(value, str) for value in dependencies):
                     raise ValueError("Job dependencies must be a list of existing job IDs")

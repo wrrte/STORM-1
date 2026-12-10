@@ -1,4 +1,4 @@
-"""Collect only a frozen hash/target queue cohort, including unfinished branches.
+"""Collect frozen sweep cohorts, including unfinished branches.
 
     python results/classify_wandb_runs.py --excel
     python results/classify_wandb_runs.py --offline --excel
@@ -7,7 +7,7 @@
 
 Named experiments use results/experiments/NAME/{manifest.json,runs.csv,results.xlsx}.
 With --excel, both matched comparisons use equal total weight per game for IQM.
-By default, combine the hash/target sweeps in DEFAULT_EXPERIMENTS into one report.
+By default, combine the experiments in DEFAULT_EXPERIMENTS by sweep axis.
 No queue is mutated by reporting.
 
 --offline은 이 GPU에서 학습한 결과를 수집하는 것이므로 당연히 이 GPU의 정보를 담아야 할 테고, 이를 빼면 당연히 wandb에서 모든 GPU의 정보를 담아야 해.
@@ -29,7 +29,7 @@ import tempfile
 import yaml
 
 from hash_target_common import (
-    ROOT, FIELDS, PREFIX, atomic_text,
+    ROOT, HASH_AXIS, THRESHOLD_AXIS, PREFIX, atomic_text, csv_fields,
     build_manifest, command_arg, config_mismatch, effective_config, expected_rows, get, load_manifest,
     now, number, read_csv_rows, read_jobs, report_lock, same_path, stage_config,
     report_paths, list_experiments, plan_proves_source, check_source, evaluation_fields, local_result,
@@ -53,8 +53,10 @@ DEFAULT_EXPERIMENTS = [
     'titan-20261130-baseline',
     'titan-20261130-gopher-grid',
     'titan-20261201-remaining-grid',
+    'threshold-target-3090-20261210',
 ]
 DEFAULT_REPORT = 'hash-grid-anchor-rehash-combined'
+DEFAULT_THRESHOLD_REPORT = 'threshold-target-combined'
 DEFAULT_WORKERS = 100
 
 
@@ -254,6 +256,20 @@ def warmup_reference_scores(manifest, rows, root, references, *, project=None, l
                 prefix = identity[:4]
                 sweep_cutoffs[prefix] = min(sweep_cutoffs.get(prefix, job['created']), job['created'])
 
+    if manifest.get('axis') == THRESHOLD_AXIS:
+        reference_path, reference_csv, _ = report_paths(DEFAULT_REPORT, results_dir=root/'results')
+        if reference_path.is_file():
+            reference_manifest = load_manifest(reference_path)
+            if reference_manifest['evaluation'] == manifest['evaluation']:
+                for row in read_cache(reference_csv, reference_manifest).values():
+                    if row['Stage'] != 'baseline' or row['State'] != 'completed':
+                        continue
+                    matches = targets.get(key(row['Game'], row['GPU Type'], int(row['Seed']),
+                                              row['Warmup Directory'], number(row['Actual Warmup Step'])), ())
+                    if len(matches) == 1:
+                        evidence = row.get('Run ID') or row['Job ID']
+                        consider_baseline(next(iter(matches)), number(row['Eval Return']), f'해시 스윕 보고서 · {evidence}', 1)
+
     if live_jobs is None:
         database = root / 'training_queue/queue.sqlite3'
         live_jobs = read_jobs(database) if database.is_file() else {}
@@ -263,7 +279,7 @@ def warmup_reference_scores(manifest, rows, root, references, *, project=None, l
         prefix = key(job['game'], job['gpu_type'], job['seed'], job.get('warmup_source'), None)[:4]
         if job_id in frozen_ids or prefix not in target_paths:
             continue
-        if get(effective_config(job), PREFIX + 'hash_target_pairs'):
+        if job.get('threshold_target_pairs') or get(effective_config(job), PREFIX + 'hash_target_pairs'):
             sweep_cutoffs[prefix] = min(sweep_cutoffs.get(prefix, job['created']), job['created'])
         if not job.get('resume_warmup') or 'baseline' not in (job.get('completed_branches') or []):
             continue
@@ -400,12 +416,13 @@ def archived_sweep(row):
     config = row['wandb_config']
     names = (row.get('run_name'), row.get('branch'), get(config, 'RunMetadata.local_run_name'))
     return bool(get(config, PREFIX + 'hash_target_pairs')) or any(
-        re.search(r'(?:^|[_-])(?:retrieval_)?h\d+_t\d+(?:$|[_-])', name) for name in names if isinstance(name, str))
+        re.search(r'(?:^|[_-])(?:retrieval_)?(?:h\d+|z\d+(?:p\d+)?)_t\d+(?:$|[_-])', name)
+        for name in names if isinstance(name, str))
 
 
 def reportable(job):
     conf = effective_config(job)
-    return bool(get(conf, PREFIX + 'hash_target_pairs')) or baseline_only(job, conf)
+    return bool(job.get('threshold_target_pairs') or get(conf, PREFIX + 'hash_target_pairs')) or baseline_only(job, conf)
 
 
 def check_frozen_scope(manifest, live, experiments):
@@ -466,9 +483,37 @@ def combined_manifest(experiments, experiment, previous, sources, live, root):
     return manifest
 
 
+def default_report_groups(root, database):
+    reports = {HASH_AXIS: DEFAULT_REPORT, THRESHOLD_AXIS: DEFAULT_THRESHOLD_REPORT}
+    known_axes = {}
+    for axis, report in reports.items():
+        manifest, _, _ = report_paths(report, results_dir=root/'results')
+        if manifest.is_file():
+            known_axes.update(dict.fromkeys(load_manifest(manifest).get('experiment_names', []), axis))
+    if database.is_file():
+        for job in read_jobs(database).values():
+            name = job.get('experiment_id')
+            if name in DEFAULT_EXPERIMENTS and reportable(job):
+                axis = THRESHOLD_AXIS if job.get('threshold_target_pairs') else HASH_AXIS
+                if known_axes.setdefault(name, axis) != axis:
+                    raise ValueError(f'Experiment {name} has jobs with different sweep axes')
+    groups = defaultdict(list)
+    for name in DEFAULT_EXPERIMENTS:
+        source, _, _ = report_paths(name, results_dir=root/'results')
+        if source.is_file():
+            known_axes[name] = load_manifest(source).get('axis', HASH_AXIS)
+        if name in known_axes:
+            groups[known_axes[name]].append(name)
+        else:
+            print(f'Waiting for a local queue or saved manifest for {name}.', file=sys.stderr)
+    if not groups:
+        raise ValueError('No configured experiments are available in the local queue or saved manifests')
+    return [(report, groups[axis]) for axis, report in reports.items() if axis in groups]
+
+
 def main(workers=DEFAULT_WORKERS, output_path=None, offline=False, *, manifest_path=None,
          root=ROOT, queue_db=None, gpu_type=None, job_ids=None, project='choemj-kaist/STORM',
-         experiment=None, experiments=None, excel_path=None):
+         experiment=None, experiments=None, excel_path=None, allow_local_fallback=False):
     root = Path(root).resolve()
     manifest_path, output, _ = report_paths(experiment, manifest=manifest_path, csv=output_path, results_dir=root/'results')
     database = Path(queue_db) if queue_db else root / 'training_queue/queue.sqlite3'
@@ -508,10 +553,13 @@ def main(workers=DEFAULT_WORKERS, output_path=None, offline=False, *, manifest_p
                 api = wandb.Api(timeout=20)
                 remote, issues = fetch_results(assigned, live, root, workers, project, api=api)
             except Exception as error:
-                raise RuntimeError('W&B query failed. Use --offline --excel to refresh local results.') from error
+                if not allow_local_fallback:
+                    raise RuntimeError('W&B query failed. Use --offline --excel to refresh local results.') from error
+                print(f'W&B query failed ({type(error).__name__}). Using verified local and cached results.', file=sys.stderr)
+                api, remote, issues = None, {}, {}
         rows = collect_rows(assigned, live, root, cached, remote, issues)
         buffer = io.StringIO(newline='')
-        writer = csv.DictWriter(buffer, fieldnames=FIELDS, lineterminator='\n')
+        writer = csv.DictWriter(buffer, fieldnames=csv_fields(manifest), lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
         if previous is not manifest:
@@ -526,7 +574,8 @@ def main(workers=DEFAULT_WORKERS, output_path=None, offline=False, *, manifest_p
             scores = warmup_reference_scores(assigned, rows, root, REFERENCE_SCORES, project=project, live_jobs=live)
             if api is not None and assigned['pairs']:
                 missing = {row['Warmup ID'] for row in branches if row['State'] == 'completed'
-                           and row['Stage'] != 'baseline' and row['Warmup ID'] not in scores}
+                           and row['Stage'] != 'baseline'
+                           and scores.get(row['Warmup ID'], {}).get('method') != 'Baseline'}
                 try:
                     scores.update(fetch_warmup_baselines(assigned, missing, project, api, workers))
                 except Exception as error:
@@ -540,7 +589,7 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--workers', type=int, default=DEFAULT_WORKERS,
                         help='Maximum number of concurrent W&B run inspections (default: %(default)s)')
-    parser.add_argument('--experiment', help=f'Select one experiment by name (default: merged {DEFAULT_REPORT})')
+    parser.add_argument('--experiment', help='Select one experiment by name (default: merged reports by sweep axis)')
     parser.add_argument('--list-experiments', action='store_true', help='List named queues and saved experiment reports without contacting W&B')
     parser.add_argument('--output', type=Path, help='Optional override of the experiment CSV path')
     parser.add_argument('--manifest', type=Path, help='Optional override of the experiment manifest path')
@@ -568,12 +617,15 @@ if __name__ == '__main__':
                 print(f'{name}: {count} job(s)')
             raise SystemExit(0)
         use_defaults = args.experiment is None and not (args.manifest or args.job_id or args.gpu_type)
-        experiment = DEFAULT_REPORT if use_defaults else args.experiment
-        manifest,csv_path,excel_path=report_paths(experiment,manifest=args.manifest,csv=args.output,
-                                                excel=args.excel_output,results_dir=args.root/'results')
-        main(args.workers, csv_path, args.offline, manifest_path=manifest, root=args.root,
-             queue_db=args.queue_db, gpu_type=args.gpu_type, job_ids=args.job_id, project=args.project,
-             experiment=experiment, experiments=DEFAULT_EXPERIMENTS if use_defaults else None,
-             excel_path=excel_path if args.excel else None)
+        database = args.queue_db or args.root/'training_queue/queue.sqlite3'
+        reports = default_report_groups(args.root, database) if use_defaults else [(args.experiment, None)]
+        for index, (experiment, names) in enumerate(reports):
+            manifest, csv_path, excel_path = report_paths(
+                experiment, manifest=args.manifest, csv=args.output if index == 0 else None,
+                excel=args.excel_output if index == 0 else None, results_dir=args.root/'results')
+            main(args.workers, csv_path, args.offline, manifest_path=manifest, root=args.root,
+                 queue_db=args.queue_db, gpu_type=args.gpu_type, job_ids=args.job_id, project=args.project,
+                 experiment=experiment, experiments=names, excel_path=excel_path if args.excel else None,
+                 allow_local_fallback=use_defaults and args.excel)
     except (ValueError, RuntimeError, OSError, sqlite3.Error) as error:
         raise SystemExit(str(error))

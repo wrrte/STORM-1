@@ -74,6 +74,8 @@ def stage_label(stage):
         return "baseline 평가"
     if re.search(r"_h\d+_t\d+$", stage):
         return "해시비트-타겟 스윕"
+    if re.search(r"_z\d+(?:p\d+)?_t\d+$", stage):
+        return "threshold-타겟 스윕"
     return stage
 
 

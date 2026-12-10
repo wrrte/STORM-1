@@ -27,6 +27,7 @@ import convert_csv_to_excel as report
 from hash_target_common import (
     ROOT, FIELDS, GPU_ALLOCATION_FILE, PREFIX, atomic_text, build_manifest, config_mismatch, effective_config,
     expected_rows, load_manifest, read_csv_rows, stage_config, report_paths, list_experiments, read_jobs,
+    THRESHOLD_AXIS, THRESHOLD_COLUMN, merge_manifests, stage_specs,
 )
 sys.path.insert(0,str(ROOT))
 from queue_train import TrainingQueue
@@ -489,6 +490,58 @@ class ReportTests(unittest.TestCase):
         bad.config['JointTrainAgent']['Retrieval']['hash_bits']=12
         job,stage=self.job_stage()
         with self.assertRaisesRegex(ValueError,'configuration'):collector.classify_run(bad,job,stage,self.manifest,self.root)
+
+    def test_default_threshold_report_combines_local_queue_and_remote_manifest(self):
+        pairs = [[z, t] for z in (2.0, 2.5, 3.0, 3.5, 4.0) for t in (4, 16)]
+        local, remote = self.jobs['j0'], self.jobs['j3']
+        for job, experiment in [(local, 'local-sweep'), (remote, 'remote-sweep')]:
+            job.update(experiment_id=experiment, threshold_target_pairs=pairs,
+                       overrides={**job['overrides'], PREFIX+'hash_target_pairs': [], PREFIX+'enable': ['retrieval'],
+                                  PREFIX+'hash_bits': 10, PREFIX+'trigger_mode': 'z_score',
+                                  PREFIX+'score_combination': 'multiply'})
+            stages = stage_specs({**job, 'config': effective_config(job)}, pairs, False, axis=THRESHOLD_AXIS)
+            job['plan'] = {s['key']: ['-seed', str(job['seed']), '-env_name', f'ALE/{job["game"]}-v5',
+                                      '--resume_from', job['resume_warmup']] for s in stages}
+        separate = [build_manifest({job['id']: job}, self.root, gpu_type=None, experiment=job['experiment_id'])
+                    for job in (local, remote)]
+        self.manifest = merge_manifests(separate, collector.DEFAULT_THRESHOLD_REPORT)
+        self.assertEqual(self.manifest['pairs'], pairs)
+        remote_path, _, _ = report_paths('remote-sweep', results_dir=self.root/'results')
+        atomic_text(remote_path, json.dumps(separate[1]))
+        hash_job = dict(self.jobs['j1'], experiment_id='hash-sweep')
+        with sqlite3.connect(self.database) as db:
+            db.executemany('UPDATE jobs SET payload=? WHERE id=?',
+                           [(json.dumps(job), job['id']) for job in (local, hash_job)])
+            db.execute('DELETE FROM jobs WHERE id=?', (remote['id'],))
+        for key in ('retrieval_z2_t4', 'retrieval_z2p5_t16'):
+            self.write_local(local['id'], key, score=1000)
+        remote_run = self.fake_run(remote['id'], 'retrieval_z2_t4', score=2000)
+        wrong_threshold = self.fake_run(remote['id'], 'retrieval_z2p5_t16', run_id='wrong-threshold')
+        wrong_threshold.config['JointTrainAgent']['Retrieval'][THRESHOLD_AXIS] = 3.0
+        names = ['hash-sweep', 'local-sweep', 'remote-sweep']
+        with patch.object(collector, 'DEFAULT_EXPERIMENTS', names):
+            groups = dict(collector.default_report_groups(self.root, self.database))
+        self.assertEqual(groups, {collector.DEFAULT_REPORT: ['hash-sweep'],
+                                  collector.DEFAULT_THRESHOLD_REPORT: ['local-sweep', 'remote-sweep']})
+        manifest_path, csv_path, excel = report_paths(collector.DEFAULT_THRESHOLD_REPORT, results_dir=self.root/'results')
+        api = SimpleNamespace(runs=lambda project, **kwargs: [remote_run, wrong_threshold])
+        with patch('wandb.Api', return_value=api):
+            collector.main(root=self.root, experiment=collector.DEFAULT_THRESHOLD_REPORT,
+                           experiments=groups[collector.DEFAULT_THRESHOLD_REPORT], excel_path=excel)
+        rows = read_csv_rows(csv_path, load_manifest(manifest_path))
+        self.assertEqual(len(rows), 20)
+        self.assertEqual(rows[remote['id'], 'retrieval_z2_t4']['Eval Return'], '2000.0')
+        rejected = rows[remote['id'], 'retrieval_z2p5_t16']
+        self.assertEqual((rejected['State'], rejected[THRESHOLD_COLUMN]), ('invalid', '2.5'))
+        self.assertIn(THRESHOLD_AXIS, rejected['Notes'])
+        with excel.open('rb') as stream:
+            workbook = load_workbook(stream, data_only=True)
+        self.assertEqual(workbook.sheetnames, ['전체 비교', '중간 비교', '게임별 비교', 'GPU·시드별 점수', '실행 상세', '집계 기준'])
+        self.assertEqual(workbook['전체 비교']['C4'].value, THRESHOLD_AXIS)
+        self.assertEqual(workbook['실행 상세']['E6'].value, THRESHOLD_AXIS)
+        details = list(workbook['실행 상세'].iter_rows(min_row=7, values_only=True))
+        self.assertTrue(any(row[1] == 'A6000' and row[4] == 2 and row[7] == 2000 for row in details))
+        workbook.close()
 
     def test_online_excel_fills_missing_reference_from_external_baseline_for_exact_snapshot(self):
         retrieval = [self.fake_run(key=stage, run_id=stage) for stage in ('retrieval_h9_t4', 'retrieval_h10_t4')]
