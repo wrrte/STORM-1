@@ -474,7 +474,8 @@ def merge_manifests(manifests, experiment):
     pairs, axis = grid['pairs'], grid.get('axis', HASH_AXIS)
     jobs, samples, configs = {}, {}, {}
     for manifest in manifests:
-        if (manifest['pairs'] and (manifest['pairs'] != pairs or manifest.get('axis', HASH_AXIS) != axis)
+        if (manifest['pairs'] and manifest.get('axis', HASH_AXIS) != axis
+                or axis == HASH_AXIS and manifest['pairs'] and manifest['pairs'] != pairs
                 or manifest['evaluation'] != first['evaluation']):
             raise ValueError('Cannot combine experiments with different grids or evaluation conditions')
         for job in manifest['jobs']:
@@ -490,6 +491,8 @@ def merge_manifests(manifests, experiment):
                 raise ValueError(f'Job appears in multiple experiment manifests: {job["id"]}')
             source_root = job.get('source_root', manifest['root'])
             jobs[job['id']] = {**job, 'source_root': source_root} if source_root != first['root'] else job
+    if axis == THRESHOLD_AXIS:
+        pairs = [list(pair) for pair in sorted({tuple(pair) for manifest in manifests for pair in manifest['pairs']})]
     return freeze_manifest(first['root'], pairs, first['evaluation'], list(jobs.values()), experiment, axis=axis)
 
 

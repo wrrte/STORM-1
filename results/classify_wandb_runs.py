@@ -457,6 +457,10 @@ def inherit_cache(cached, previous, manifest):
 def combined_manifest(experiments, experiment, previous, sources, live, root):
     previous_names = set(previous.get('experiment_names', [])) if previous else set()
     keep_previous = bool(previous_names) and previous_names.issubset(experiments)
+    if keep_previous and previous.get('axis') == THRESHOLD_AXIS:
+        previous_stages = {job['id']: job['stages'] for job in previous['jobs']}
+        keep_previous = all(previous_stages.get(job['id']) == job['stages']
+                            for name in previous_names & sources.keys() for job in sources[name]['jobs'])
     scopes = [previous] if keep_previous else []
     captured = set(previous_names) if keep_previous else set()
     live_names = {job.get('experiment_id') for job in live.values()

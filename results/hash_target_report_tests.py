@@ -516,6 +516,7 @@ class ReportTests(unittest.TestCase):
         for key in ('retrieval_z2_t4', 'retrieval_z2p5_t16'):
             self.write_local(local['id'], key, score=1000)
         remote_run = self.fake_run(remote['id'], 'retrieval_z2_t4', score=2000)
+        shared_run = self.fake_run(remote['id'], 'retrieval_z3_t4', score=2100, run_id='remote-shared')
         wrong_threshold = self.fake_run(remote['id'], 'retrieval_z2p5_t16', run_id='wrong-threshold')
         wrong_threshold.config['JointTrainAgent']['Retrieval'][THRESHOLD_AXIS] = 3.0
         names = ['hash-sweep', 'local-sweep', 'remote-sweep']
@@ -524,7 +525,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(groups, {collector.DEFAULT_REPORT: ['hash-sweep'],
                                   collector.DEFAULT_THRESHOLD_REPORT: ['local-sweep', 'remote-sweep']})
         manifest_path, csv_path, excel = report_paths(collector.DEFAULT_THRESHOLD_REPORT, results_dir=self.root/'results')
-        api = SimpleNamespace(runs=lambda project, **kwargs: [remote_run, wrong_threshold])
+        api = SimpleNamespace(runs=lambda project, **kwargs: [remote_run, shared_run, wrong_threshold])
         with patch('wandb.Api', return_value=api):
             collector.main(root=self.root, experiment=collector.DEFAULT_THRESHOLD_REPORT,
                            experiments=groups[collector.DEFAULT_THRESHOLD_REPORT], excel_path=excel)
@@ -542,6 +543,22 @@ class ReportTests(unittest.TestCase):
         details = list(workbook['실행 상세'].iter_rows(min_row=7, values_only=True))
         self.assertTrue(any(row[1] == 'A6000' and row[4] == 2 and row[7] == 2000 for row in details))
         workbook.close()
+
+        remote['threshold_target_pairs'] = pairs[4:]
+        retained = stage_specs({**remote, 'config': effective_config(remote)}, pairs[4:], False, axis=THRESHOLD_AXIS)
+        remote['plan'] = {stage['key']: remote['plan'][stage['key']] for stage in retained}
+        trimmed = build_manifest({remote['id']: remote}, self.root, gpu_type=None, experiment='remote-sweep')
+        self.assertEqual(merge_manifests([trimmed, separate[0]], collector.DEFAULT_THRESHOLD_REPORT)['pairs'], pairs)
+        atomic_text(remote_path, json.dumps(trimmed))
+        collector.main(root=self.root, experiment=collector.DEFAULT_THRESHOLD_REPORT, offline=True,
+                       experiments=groups[collector.DEFAULT_THRESHOLD_REPORT], excel_path=excel)
+        merged = load_manifest(manifest_path)
+        rows = read_csv_rows(csv_path, merged)
+        self.assertEqual(len(rows), 16)
+        self.assertNotIn((remote['id'], 'retrieval_z2_t4'), rows)
+        self.assertEqual(rows[remote['id'], 'retrieval_z3_t4']['Eval Return'], '2100.0')
+        counts = report.aggregate(merged, rows)['expected_counts']
+        self.assertEqual((counts['z2 / t4'], counts['z3 / t4']), (1, 2))
 
     def test_online_excel_fills_missing_reference_from_external_baseline_for_exact_snapshot(self):
         retrieval = [self.fake_run(key=stage, run_id=stage) for stage in ('retrieval_h9_t4', 'retrieval_h10_t4')]

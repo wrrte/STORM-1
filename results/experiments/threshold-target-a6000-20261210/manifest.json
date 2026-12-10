@@ -3,22 +3,6 @@
   "root": "/home/choemj/STORM-1",
   "pairs": [
     [
-      2.0,
-      4
-    ],
-    [
-      2.0,
-      16
-    ],
-    [
-      2.5,
-      4
-    ],
-    [
-      2.5,
-      16
-    ],
-    [
       3.0,
       4
     ],
@@ -157,38 +141,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Assault-seed1000001-queue-115323e7a79f4ae59c9d089d66cbfe11_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Assault-seed1000001-queue-115323e7a79f4ae59c9d089d66cbfe11_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Assault-seed1000001-queue-115323e7a79f4ae59c9d089d66cbfe11_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Assault-seed1000001-queue-115323e7a79f4ae59c9d089d66cbfe11_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -242,10 +194,6 @@
       "warmup_step": 50796,
       "warmup_id": "692df2ac19dd2384e434",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
@@ -360,38 +308,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Assault-seed1000038-queue-25f2d3be55ac4139a3252c21f140219d_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Assault-seed1000038-queue-25f2d3be55ac4139a3252c21f140219d_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Assault-seed1000038-queue-25f2d3be55ac4139a3252c21f140219d_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Assault-seed1000038-queue-25f2d3be55ac4139a3252c21f140219d_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -445,10 +361,6 @@
       "warmup_step": 51558,
       "warmup_id": "b1a9df8310ce6e81c00b",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
@@ -563,38 +475,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BankHeist-seed1000002-queue-d29cb122f32541b6b594983781eea92b_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BankHeist-seed1000002-queue-d29cb122f32541b6b594983781eea92b_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BankHeist-seed1000002-queue-d29cb122f32541b6b594983781eea92b_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BankHeist-seed1000002-queue-d29cb122f32541b6b594983781eea92b_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -648,10 +528,6 @@
       "warmup_step": 50490,
       "warmup_id": "157181358b5d0f1b706f",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
@@ -766,38 +642,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BankHeist-seed1000029-queue-6a8f9dc4b3a547f8bc06f5ae88827093_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BankHeist-seed1000029-queue-6a8f9dc4b3a547f8bc06f5ae88827093_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BankHeist-seed1000029-queue-6a8f9dc4b3a547f8bc06f5ae88827093_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BankHeist-seed1000029-queue-6a8f9dc4b3a547f8bc06f5ae88827093_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -851,10 +695,6 @@
       "warmup_step": 50146,
       "warmup_id": "d32525e1ff92a8f37a3e",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
@@ -969,38 +809,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BankHeist-seed1000030-queue-4eef739b4d5942898599385794f98303_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BankHeist-seed1000030-queue-4eef739b4d5942898599385794f98303_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BankHeist-seed1000030-queue-4eef739b4d5942898599385794f98303_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BankHeist-seed1000030-queue-4eef739b4d5942898599385794f98303_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -1054,10 +862,6 @@
       "warmup_step": 50649,
       "warmup_id": "2911c4b0cba461a4a9fb",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
@@ -1172,38 +976,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BankHeist-seed1000041-queue-8679b5ec1f59480c90b3868b7af6c66c_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BankHeist-seed1000041-queue-8679b5ec1f59480c90b3868b7af6c66c_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BankHeist-seed1000041-queue-8679b5ec1f59480c90b3868b7af6c66c_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BankHeist-seed1000041-queue-8679b5ec1f59480c90b3868b7af6c66c_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -1257,10 +1029,6 @@
       "warmup_step": 50285,
       "warmup_id": "940de81f4efde254680a",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
@@ -1375,38 +1143,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BattleZone-seed6000-queue-a6a12e79ee4a47d4bba78d78b14af0e1_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BattleZone-seed6000-queue-a6a12e79ee4a47d4bba78d78b14af0e1_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BattleZone-seed6000-queue-a6a12e79ee4a47d4bba78d78b14af0e1_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BattleZone-seed6000-queue-a6a12e79ee4a47d4bba78d78b14af0e1_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -1460,10 +1196,6 @@
       "warmup_step": 50711,
       "warmup_id": "302709be939cac66aed3",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
         "retrieval_z3_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
         "retrieval_z3_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
@@ -1578,38 +1310,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BattleZone-seed6020-queue-e62d681b9b5d4e1c9b80fcff86e06977_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BattleZone-seed6020-queue-e62d681b9b5d4e1c9b80fcff86e06977_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BattleZone-seed6020-queue-e62d681b9b5d4e1c9b80fcff86e06977_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BattleZone-seed6020-queue-e62d681b9b5d4e1c9b80fcff86e06977_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -1663,10 +1363,6 @@
       "warmup_step": 50450,
       "warmup_id": "8d81abad49d6e345eedc",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
         "retrieval_z3_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
         "retrieval_z3_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
@@ -1781,38 +1477,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BattleZone-seed1000006-queue-f2528d36b13941f38f55aa2c9b86dc67_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BattleZone-seed1000006-queue-f2528d36b13941f38f55aa2c9b86dc67_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BattleZone-seed1000006-queue-f2528d36b13941f38f55aa2c9b86dc67_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BattleZone-seed1000006-queue-f2528d36b13941f38f55aa2c9b86dc67_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -1866,10 +1530,6 @@
       "warmup_step": 50715,
       "warmup_id": "7c3e5ee5d0d9e131a997",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/BattleZone-seed1000006-queue-89407fd10f5546c8ade4f2e919a8bf41_collector_Shared/shared_warmup_50715",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/BattleZone-seed1000006-queue-89407fd10f5546c8ade4f2e919a8bf41_collector_Shared/shared_warmup_50715",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/BattleZone-seed1000006-queue-89407fd10f5546c8ade4f2e919a8bf41_collector_Shared/shared_warmup_50715",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/BattleZone-seed1000006-queue-89407fd10f5546c8ade4f2e919a8bf41_collector_Shared/shared_warmup_50715",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/BattleZone-seed1000006-queue-89407fd10f5546c8ade4f2e919a8bf41_collector_Shared/shared_warmup_50715",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/BattleZone-seed1000006-queue-89407fd10f5546c8ade4f2e919a8bf41_collector_Shared/shared_warmup_50715",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/BattleZone-seed1000006-queue-89407fd10f5546c8ade4f2e919a8bf41_collector_Shared/shared_warmup_50715",
@@ -1984,38 +1644,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BattleZone-seed1000007-queue-e9308b6de557470eb8b6b52e8195b54a_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BattleZone-seed1000007-queue-e9308b6de557470eb8b6b52e8195b54a_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "BattleZone-seed1000007-queue-e9308b6de557470eb8b6b52e8195b54a_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "BattleZone-seed1000007-queue-e9308b6de557470eb8b6b52e8195b54a_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -2069,10 +1697,6 @@
       "warmup_step": 50370,
       "warmup_id": "8e6b800fb88aefa7d0f0",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/BattleZone-seed1000007-queue-13971c7d076f41e2ab71682abe3b1023_collector_Shared/shared_warmup_50370",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/BattleZone-seed1000007-queue-13971c7d076f41e2ab71682abe3b1023_collector_Shared/shared_warmup_50370",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/BattleZone-seed1000007-queue-13971c7d076f41e2ab71682abe3b1023_collector_Shared/shared_warmup_50370",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/BattleZone-seed1000007-queue-13971c7d076f41e2ab71682abe3b1023_collector_Shared/shared_warmup_50370",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/BattleZone-seed1000007-queue-13971c7d076f41e2ab71682abe3b1023_collector_Shared/shared_warmup_50370",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/BattleZone-seed1000007-queue-13971c7d076f41e2ab71682abe3b1023_collector_Shared/shared_warmup_50370",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/BattleZone-seed1000007-queue-13971c7d076f41e2ab71682abe3b1023_collector_Shared/shared_warmup_50370",
@@ -2187,38 +1811,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Boxing-seed6010-queue-c11fa8786ea843df99e50550978e066e_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Boxing-seed6010-queue-c11fa8786ea843df99e50550978e066e_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Boxing-seed6010-queue-c11fa8786ea843df99e50550978e066e_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Boxing-seed6010-queue-c11fa8786ea843df99e50550978e066e_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -2272,10 +1864,6 @@
       "warmup_step": 51575,
       "warmup_id": "f2ab937ed2ead7d1e20d",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
         "retrieval_z3_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
         "retrieval_z3_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
@@ -2390,38 +1978,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Boxing-seed6020-queue-7e1bc60bcba64855b53fdc006afe3570_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Boxing-seed6020-queue-7e1bc60bcba64855b53fdc006afe3570_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Boxing-seed6020-queue-7e1bc60bcba64855b53fdc006afe3570_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Boxing-seed6020-queue-7e1bc60bcba64855b53fdc006afe3570_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -2475,10 +2031,6 @@
       "warmup_step": 50406,
       "warmup_id": "01e181982095291e2dbc",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
         "retrieval_z3_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
         "retrieval_z3_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
@@ -2593,38 +2145,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Boxing-seed6040-queue-b6a96fc3274d4b95b92fb0c946e2bd22_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Boxing-seed6040-queue-b6a96fc3274d4b95b92fb0c946e2bd22_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Boxing-seed6040-queue-b6a96fc3274d4b95b92fb0c946e2bd22_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Boxing-seed6040-queue-b6a96fc3274d4b95b92fb0c946e2bd22_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -2678,10 +2198,6 @@
       "warmup_step": 50048,
       "warmup_id": "4abedee5d9e7423838c6",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Boxing-6040_Shared/shared_warmup_50048",
@@ -2796,38 +2312,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Boxing-seed1000008-queue-030bb057c7e84e569f669eee00b1c141_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Boxing-seed1000008-queue-030bb057c7e84e569f669eee00b1c141_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Boxing-seed1000008-queue-030bb057c7e84e569f669eee00b1c141_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Boxing-seed1000008-queue-030bb057c7e84e569f669eee00b1c141_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -2881,10 +2365,6 @@
       "warmup_step": 51277,
       "warmup_id": "19a0037efb3a2707709d",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Boxing-seed1000008-queue-1443371c4b05402f908b8843746449a9_collector_Shared/shared_warmup_51277",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Boxing-seed1000008-queue-1443371c4b05402f908b8843746449a9_collector_Shared/shared_warmup_51277",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Boxing-seed1000008-queue-1443371c4b05402f908b8843746449a9_collector_Shared/shared_warmup_51277",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Boxing-seed1000008-queue-1443371c4b05402f908b8843746449a9_collector_Shared/shared_warmup_51277",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Boxing-seed1000008-queue-1443371c4b05402f908b8843746449a9_collector_Shared/shared_warmup_51277",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Boxing-seed1000008-queue-1443371c4b05402f908b8843746449a9_collector_Shared/shared_warmup_51277",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Boxing-seed1000008-queue-1443371c4b05402f908b8843746449a9_collector_Shared/shared_warmup_51277",
@@ -2999,38 +2479,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Breakout-seed1000009-queue-452a31498a744564bf98305f622b93b1_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Breakout-seed1000009-queue-452a31498a744564bf98305f622b93b1_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Breakout-seed1000009-queue-452a31498a744564bf98305f622b93b1_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Breakout-seed1000009-queue-452a31498a744564bf98305f622b93b1_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -3084,10 +2532,6 @@
       "warmup_step": 50167,
       "warmup_id": "b06b59c94f9a321f4c4b",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
@@ -3202,38 +2646,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Breakout-seed1000032-queue-dcec57d95f84462d899f8b3efd9a50c5_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Breakout-seed1000032-queue-dcec57d95f84462d899f8b3efd9a50c5_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Breakout-seed1000032-queue-dcec57d95f84462d899f8b3efd9a50c5_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Breakout-seed1000032-queue-dcec57d95f84462d899f8b3efd9a50c5_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -3287,10 +2699,6 @@
       "warmup_step": 50124,
       "warmup_id": "0f65497771d63e59da44",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
@@ -3405,38 +2813,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "CrazyClimber-seed1000011-queue-59591af677fd4f439f9ece06b4db9246_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "CrazyClimber-seed1000011-queue-59591af677fd4f439f9ece06b4db9246_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "CrazyClimber-seed1000011-queue-59591af677fd4f439f9ece06b4db9246_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "CrazyClimber-seed1000011-queue-59591af677fd4f439f9ece06b4db9246_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -3490,10 +2866,6 @@
       "warmup_step": 52386,
       "warmup_id": "019b13fc256edd966b88",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
@@ -3608,38 +2980,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "CrazyClimber-seed1000014-queue-e481cc74d24445f69109f45a1c793b58_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "CrazyClimber-seed1000014-queue-e481cc74d24445f69109f45a1c793b58_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "CrazyClimber-seed1000014-queue-e481cc74d24445f69109f45a1c793b58_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "CrazyClimber-seed1000014-queue-e481cc74d24445f69109f45a1c793b58_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -3693,10 +3033,6 @@
       "warmup_step": 51904,
       "warmup_id": "e4e78776fd5dc418bb94",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
@@ -3811,38 +3147,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "CrazyClimber-seed1000043-queue-117a118cb8b44784be897fcc4a35e1c3_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "CrazyClimber-seed1000043-queue-117a118cb8b44784be897fcc4a35e1c3_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "CrazyClimber-seed1000043-queue-117a118cb8b44784be897fcc4a35e1c3_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "CrazyClimber-seed1000043-queue-117a118cb8b44784be897fcc4a35e1c3_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -3896,10 +3200,6 @@
       "warmup_step": 50502,
       "warmup_id": "7e3cb0001f5655e1a7fd",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
@@ -4014,38 +3314,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "CrazyClimber-seed1000044-queue-fef534e44d7b4e849e24e8e3dc95b15b_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "CrazyClimber-seed1000044-queue-fef534e44d7b4e849e24e8e3dc95b15b_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "CrazyClimber-seed1000044-queue-fef534e44d7b4e849e24e8e3dc95b15b_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "CrazyClimber-seed1000044-queue-fef534e44d7b4e849e24e8e3dc95b15b_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -4099,10 +3367,6 @@
       "warmup_step": 51768,
       "warmup_id": "f11a29b41089e14a7522",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
@@ -4217,38 +3481,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Freeway-seed6000-queue-fa22e485c32c4db7b38c8cddba33499b_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Freeway-seed6000-queue-fa22e485c32c4db7b38c8cddba33499b_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Freeway-seed6000-queue-fa22e485c32c4db7b38c8cddba33499b_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Freeway-seed6000-queue-fa22e485c32c4db7b38c8cddba33499b_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -4302,10 +3534,6 @@
       "warmup_step": 50000,
       "warmup_id": "cb617c1abffbfaddff54",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
         "retrieval_z3_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
         "retrieval_z3_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
@@ -4420,38 +3648,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Freeway-seed6010-queue-80bc21e6a767408997f1d7e788512544_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Freeway-seed6010-queue-80bc21e6a767408997f1d7e788512544_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Freeway-seed6010-queue-80bc21e6a767408997f1d7e788512544_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Freeway-seed6010-queue-80bc21e6a767408997f1d7e788512544_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -4505,10 +3701,6 @@
       "warmup_step": 50000,
       "warmup_id": "8d709e3c6bd1a91a1c5c",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
         "retrieval_z3_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
         "retrieval_z3_t16": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/training_queue/imported_warmups/da8048d217780637d184/snapshot",
@@ -4623,38 +3815,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Krull-seed6050-queue-9153b70f0d0646368172bea5ca35e04f_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Krull-seed6050-queue-9153b70f0d0646368172bea5ca35e04f_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Krull-seed6050-queue-9153b70f0d0646368172bea5ca35e04f_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Krull-seed6050-queue-9153b70f0d0646368172bea5ca35e04f_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -4708,10 +3868,6 @@
       "warmup_step": 50452,
       "warmup_id": "f328dd04340c72d174e5",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Krull-6050_Shared/shared_warmup_50452",
@@ -4826,38 +3982,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Krull-seed6070-queue-cbded6089c4f4ef398e56d8528303863_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Krull-seed6070-queue-cbded6089c4f4ef398e56d8528303863_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Krull-seed6070-queue-cbded6089c4f4ef398e56d8528303863_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Krull-seed6070-queue-cbded6089c4f4ef398e56d8528303863_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -4911,10 +4035,6 @@
       "warmup_step": 51367,
       "warmup_id": "81d813191fdcbfe64c6a",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Krull-6070_Shared/shared_warmup_51367",
@@ -5029,38 +4149,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Krull-seed7000-queue-e9557654402d469d8b8a68ed09a416e7_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Krull-seed7000-queue-e9557654402d469d8b8a68ed09a416e7_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Krull-seed7000-queue-e9557654402d469d8b8a68ed09a416e7_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Krull-seed7000-queue-e9557654402d469d8b8a68ed09a416e7_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -5114,10 +4202,6 @@
       "warmup_step": 51060,
       "warmup_id": "5c492102c779235c1c53",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Krull-7000_Shared/shared_warmup_51060",
@@ -5232,38 +4316,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Krull-seed7020-queue-785bcba842ce476192508f21bef850c1_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Krull-seed7020-queue-785bcba842ce476192508f21bef850c1_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Krull-seed7020-queue-785bcba842ce476192508f21bef850c1_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Krull-seed7020-queue-785bcba842ce476192508f21bef850c1_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -5317,10 +4369,6 @@
       "warmup_step": 50529,
       "warmup_id": "2cdb59561f1d1f715c41",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Krull-7020_Shared/shared_warmup_50529",
@@ -5435,38 +4483,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "MsPacman-seed6010-queue-485711d75ee3475eb63c9c1ba0ea9235_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "MsPacman-seed6010-queue-485711d75ee3475eb63c9c1ba0ea9235_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "MsPacman-seed6010-queue-485711d75ee3475eb63c9c1ba0ea9235_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "MsPacman-seed6010-queue-485711d75ee3475eb63c9c1ba0ea9235_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -5520,10 +4536,6 @@
       "warmup_step": 50159,
       "warmup_id": "063aedab18fc79053e19",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/MsPacman-seed6010-queue-ff0a2c288c8148dd846c4988e91e4503_collector_Shared/shared_warmup_50159",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/MsPacman-seed6010-queue-ff0a2c288c8148dd846c4988e91e4503_collector_Shared/shared_warmup_50159",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/MsPacman-seed6010-queue-ff0a2c288c8148dd846c4988e91e4503_collector_Shared/shared_warmup_50159",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/MsPacman-seed6010-queue-ff0a2c288c8148dd846c4988e91e4503_collector_Shared/shared_warmup_50159",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/MsPacman-seed6010-queue-ff0a2c288c8148dd846c4988e91e4503_collector_Shared/shared_warmup_50159",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/MsPacman-seed6010-queue-ff0a2c288c8148dd846c4988e91e4503_collector_Shared/shared_warmup_50159",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/MsPacman-seed6010-queue-ff0a2c288c8148dd846c4988e91e4503_collector_Shared/shared_warmup_50159",
@@ -5638,38 +4650,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "MsPacman-seed6020-queue-03f56c92fd1147a188555f62eca2aa33_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "MsPacman-seed6020-queue-03f56c92fd1147a188555f62eca2aa33_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "MsPacman-seed6020-queue-03f56c92fd1147a188555f62eca2aa33_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "MsPacman-seed6020-queue-03f56c92fd1147a188555f62eca2aa33_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -5723,10 +4703,6 @@
       "warmup_step": 50388,
       "warmup_id": "42afef4c2bc2f8a96803",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/MsPacman-seed6020-queue-4d9ccc7bd75546b68014dcf552c9b4f0_collector_Shared/shared_warmup_50388",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/MsPacman-seed6020-queue-4d9ccc7bd75546b68014dcf552c9b4f0_collector_Shared/shared_warmup_50388",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/MsPacman-seed6020-queue-4d9ccc7bd75546b68014dcf552c9b4f0_collector_Shared/shared_warmup_50388",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/MsPacman-seed6020-queue-4d9ccc7bd75546b68014dcf552c9b4f0_collector_Shared/shared_warmup_50388",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/MsPacman-seed6020-queue-4d9ccc7bd75546b68014dcf552c9b4f0_collector_Shared/shared_warmup_50388",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/MsPacman-seed6020-queue-4d9ccc7bd75546b68014dcf552c9b4f0_collector_Shared/shared_warmup_50388",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/MsPacman-seed6020-queue-4d9ccc7bd75546b68014dcf552c9b4f0_collector_Shared/shared_warmup_50388",
@@ -5841,38 +4817,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Pong-seed1000015-queue-37285fdb3de043c5b2d781dc3f2cf30c_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Pong-seed1000015-queue-37285fdb3de043c5b2d781dc3f2cf30c_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Pong-seed1000015-queue-37285fdb3de043c5b2d781dc3f2cf30c_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Pong-seed1000015-queue-37285fdb3de043c5b2d781dc3f2cf30c_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -5926,10 +4870,6 @@
       "warmup_step": 51691,
       "warmup_id": "a85b58a6c939cbfa4c21",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
@@ -6044,38 +4984,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Pong-seed1000017-queue-6f6898c22fb74e9da83b678f7545622a_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Pong-seed1000017-queue-6f6898c22fb74e9da83b678f7545622a_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Pong-seed1000017-queue-6f6898c22fb74e9da83b678f7545622a_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Pong-seed1000017-queue-6f6898c22fb74e9da83b678f7545622a_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -6129,10 +5037,6 @@
       "warmup_step": 50274,
       "warmup_id": "620879bdd60160ebd1b7",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
@@ -6247,38 +5151,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Pong-seed1000018-queue-9cb741ca65e445168d942a28a693d904_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Pong-seed1000018-queue-9cb741ca65e445168d942a28a693d904_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Pong-seed1000018-queue-9cb741ca65e445168d942a28a693d904_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Pong-seed1000018-queue-9cb741ca65e445168d942a28a693d904_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -6332,10 +5204,6 @@
       "warmup_step": 52894,
       "warmup_id": "f268176be2432a0e1f4a",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
@@ -6450,38 +5318,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Pong-seed1000047-queue-9e400c0d015d44a1b3fe2bed5a4f5d2c_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Pong-seed1000047-queue-9e400c0d015d44a1b3fe2bed5a4f5d2c_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Pong-seed1000047-queue-9e400c0d015d44a1b3fe2bed5a4f5d2c_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Pong-seed1000047-queue-9e400c0d015d44a1b3fe2bed5a4f5d2c_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -6535,10 +5371,6 @@
       "warmup_step": 52049,
       "warmup_id": "e2a078db329bff69bd9f",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
@@ -6653,38 +5485,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Qbert-seed1000019-queue-48171ab8b4cc4b25a9832af347858c09_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Qbert-seed1000019-queue-48171ab8b4cc4b25a9832af347858c09_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Qbert-seed1000019-queue-48171ab8b4cc4b25a9832af347858c09_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Qbert-seed1000019-queue-48171ab8b4cc4b25a9832af347858c09_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -6738,10 +5538,6 @@
       "warmup_step": 50021,
       "warmup_id": "dca39aa4f1b9ac7f0157",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Qbert-seed1000019-queue-7b75162c998c454abbf34e05f7dca959_collector_Shared/shared_warmup_50021",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Qbert-seed1000019-queue-7b75162c998c454abbf34e05f7dca959_collector_Shared/shared_warmup_50021",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Qbert-seed1000019-queue-7b75162c998c454abbf34e05f7dca959_collector_Shared/shared_warmup_50021",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Qbert-seed1000019-queue-7b75162c998c454abbf34e05f7dca959_collector_Shared/shared_warmup_50021",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Qbert-seed1000019-queue-7b75162c998c454abbf34e05f7dca959_collector_Shared/shared_warmup_50021",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Qbert-seed1000019-queue-7b75162c998c454abbf34e05f7dca959_collector_Shared/shared_warmup_50021",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Qbert-seed1000019-queue-7b75162c998c454abbf34e05f7dca959_collector_Shared/shared_warmup_50021",
@@ -6856,38 +5652,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Qbert-seed1000023-queue-895581b5565d4904a4bc9996a63b04e9_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Qbert-seed1000023-queue-895581b5565d4904a4bc9996a63b04e9_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "Qbert-seed1000023-queue-895581b5565d4904a4bc9996a63b04e9_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "Qbert-seed1000023-queue-895581b5565d4904a4bc9996a63b04e9_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -6941,10 +5705,6 @@
       "warmup_step": 50586,
       "warmup_id": "dfd85839321ec9e939ef",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/Qbert-seed1000023-queue-cbe8759bb5a64d55a9ba324e7d54bdcb_collector_Shared/shared_warmup_50586",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/Qbert-seed1000023-queue-cbe8759bb5a64d55a9ba324e7d54bdcb_collector_Shared/shared_warmup_50586",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/Qbert-seed1000023-queue-cbe8759bb5a64d55a9ba324e7d54bdcb_collector_Shared/shared_warmup_50586",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/Qbert-seed1000023-queue-cbe8759bb5a64d55a9ba324e7d54bdcb_collector_Shared/shared_warmup_50586",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/Qbert-seed1000023-queue-cbe8759bb5a64d55a9ba324e7d54bdcb_collector_Shared/shared_warmup_50586",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/Qbert-seed1000023-queue-cbe8759bb5a64d55a9ba324e7d54bdcb_collector_Shared/shared_warmup_50586",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/Qbert-seed1000023-queue-cbe8759bb5a64d55a9ba324e7d54bdcb_collector_Shared/shared_warmup_50586",
@@ -7059,38 +5819,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "UpNDown-seed6030-queue-1a7362fa769949388edb9071e8449815_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "UpNDown-seed6030-queue-1a7362fa769949388edb9071e8449815_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "UpNDown-seed6030-queue-1a7362fa769949388edb9071e8449815_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "UpNDown-seed6030-queue-1a7362fa769949388edb9071e8449815_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -7144,10 +5872,6 @@
       "warmup_step": 50056,
       "warmup_id": "5b5811f2bde4b6109e25",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/UpNDown-6030_Shared/shared_warmup_50056",
@@ -7262,38 +5986,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "UpNDown-seed1000034-queue-9aa1c9a174f94dcd80ca4ef4b092eb4b_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "UpNDown-seed1000034-queue-9aa1c9a174f94dcd80ca4ef4b092eb4b_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "UpNDown-seed1000034-queue-9aa1c9a174f94dcd80ca4ef4b092eb4b_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "UpNDown-seed1000034-queue-9aa1c9a174f94dcd80ca4ef4b092eb4b_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -7347,10 +6039,6 @@
       "warmup_step": 50859,
       "warmup_id": "adb19e6d432281592697",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000034-queue-16f3c7e2e9dc47e48253665b7b5d5fbd_collector_Shared/shared_warmup_50859",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000034-queue-16f3c7e2e9dc47e48253665b7b5d5fbd_collector_Shared/shared_warmup_50859",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000034-queue-16f3c7e2e9dc47e48253665b7b5d5fbd_collector_Shared/shared_warmup_50859",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000034-queue-16f3c7e2e9dc47e48253665b7b5d5fbd_collector_Shared/shared_warmup_50859",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000034-queue-16f3c7e2e9dc47e48253665b7b5d5fbd_collector_Shared/shared_warmup_50859",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000034-queue-16f3c7e2e9dc47e48253665b7b5d5fbd_collector_Shared/shared_warmup_50859",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000034-queue-16f3c7e2e9dc47e48253665b7b5d5fbd_collector_Shared/shared_warmup_50859",
@@ -7465,38 +6153,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "UpNDown-seed1000035-queue-405294105ec1439b8b721d2e9d1bac19_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "UpNDown-seed1000035-queue-405294105ec1439b8b721d2e9d1bac19_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "UpNDown-seed1000035-queue-405294105ec1439b8b721d2e9d1bac19_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "UpNDown-seed1000035-queue-405294105ec1439b8b721d2e9d1bac19_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -7550,10 +6206,6 @@
       "warmup_step": 50069,
       "warmup_id": "a96108a003fa915f9332",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000035-queue-692fc5dfd5b643858a9d6c4f2c9ea962_collector_Shared/shared_warmup_50069",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000035-queue-692fc5dfd5b643858a9d6c4f2c9ea962_collector_Shared/shared_warmup_50069",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000035-queue-692fc5dfd5b643858a9d6c4f2c9ea962_collector_Shared/shared_warmup_50069",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000035-queue-692fc5dfd5b643858a9d6c4f2c9ea962_collector_Shared/shared_warmup_50069",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000035-queue-692fc5dfd5b643858a9d6c4f2c9ea962_collector_Shared/shared_warmup_50069",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000035-queue-692fc5dfd5b643858a9d6c4f2c9ea962_collector_Shared/shared_warmup_50069",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000035-queue-692fc5dfd5b643858a9d6c4f2c9ea962_collector_Shared/shared_warmup_50069",
@@ -7668,38 +6320,6 @@
       },
       "stages": [
         {
-          "key": "retrieval_z2_t4",
-          "setting": "z2 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "UpNDown-seed1000037-queue-eba43cd0c7f44ae3bf1f54476c5cfe1a_z2_t4_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2_t16",
-          "setting": "z2 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "UpNDown-seed1000037-queue-eba43cd0c7f44ae3bf1f54476c5cfe1a_z2_t16_retrieval",
-          "z_score_threshold": 2.0
-        },
-        {
-          "key": "retrieval_z2p5_t4",
-          "setting": "z2.5 / t4",
-          "hash_bits": 10,
-          "target": 4,
-          "local_name": "UpNDown-seed1000037-queue-eba43cd0c7f44ae3bf1f54476c5cfe1a_z2p5_t4_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
-          "key": "retrieval_z2p5_t16",
-          "setting": "z2.5 / t16",
-          "hash_bits": 10,
-          "target": 16,
-          "local_name": "UpNDown-seed1000037-queue-eba43cd0c7f44ae3bf1f54476c5cfe1a_z2p5_t16_retrieval",
-          "z_score_threshold": 2.5
-        },
-        {
           "key": "retrieval_z3_t4",
           "setting": "z3 / t4",
           "hash_bits": 10,
@@ -7753,10 +6373,6 @@
       "warmup_step": 50098,
       "warmup_id": "b28922e9a22f0960488b",
       "plan_sources": {
-        "retrieval_z2_t4": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000037-queue-80b8b58aa2444c168f177b20bfb2b2e4_collector_Shared/shared_warmup_50098",
-        "retrieval_z2_t16": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000037-queue-80b8b58aa2444c168f177b20bfb2b2e4_collector_Shared/shared_warmup_50098",
-        "retrieval_z2p5_t4": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000037-queue-80b8b58aa2444c168f177b20bfb2b2e4_collector_Shared/shared_warmup_50098",
-        "retrieval_z2p5_t16": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000037-queue-80b8b58aa2444c168f177b20bfb2b2e4_collector_Shared/shared_warmup_50098",
         "retrieval_z3_t4": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000037-queue-80b8b58aa2444c168f177b20bfb2b2e4_collector_Shared/shared_warmup_50098",
         "retrieval_z3_t16": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000037-queue-80b8b58aa2444c168f177b20bfb2b2e4_collector_Shared/shared_warmup_50098",
         "retrieval_z3p5_t4": "/home/choemj/STORM-1/ckpt/UpNDown-seed1000037-queue-80b8b58aa2444c168f177b20bfb2b2e4_collector_Shared/shared_warmup_50098",
@@ -7767,7 +6383,7 @@
     }
   ],
   "axis": "z_score_threshold",
-  "campaign_id": "hash-grid-ebe9f344819efc37",
-  "created_at": "2026-12-10T06:00:01.446783+00:00",
+  "campaign_id": "hash-grid-bd2133fcbd89dd61",
+  "created_at": "2026-12-10T06:02:30.166420+00:00",
   "experiment_name": "threshold-target-a6000-20261210"
 }
