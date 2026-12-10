@@ -2,6 +2,7 @@
 
 python -m unittest discover -s results -p hash_target_report_tests.py -v
 """
+from contextlib import redirect_stdout
 from copy import deepcopy
 import csv
 from datetime import datetime, timezone
@@ -189,6 +190,47 @@ class ReportTests(unittest.TestCase):
         invalid, = hash_methods.collect_pairs(self.root, '3090')
         self.assertEqual((invalid['pair_status'], invalid['itq_status']), ('incomplete', 'invalid'))
         self.assertNotIn('delta_return', invalid)
+
+    def test_hash_method_cli_merges_saved_gpu_csv_with_local_results(self):
+        for pca_id, pca_score, itq_score in [('j0', 1000, 1200), ('j3', 1600, 1400)]:
+            pca = self.jobs[pca_id]
+            gpu = pca['gpu_type']
+            itq = self.add_job(f'itq-{gpu}', pca['game'], gpu, pca['seed'])
+            itq.update(experiment_id=hash_methods.EXPERIMENTS[gpu],
+                       warmup_source=pca['warmup_source'], resume_warmup=pca['resume_warmup'],
+                       overrides={**pca['overrides'], PREFIX + 'hash_method': 'pca_itq'})
+            with sqlite3.connect(self.database) as db:
+                db.execute('UPDATE jobs SET payload=? WHERE id=?', (json.dumps(itq), itq['id']))
+            for job, score in [(pca, pca_score), (itq, itq_score)]:
+                self.manifest = build_manifest({job['id']: job}, self.root, gpu_type=None)
+                self.write_local(job['id'], 'retrieval_h10_t4', score=score)
+
+        command = ['--root', str(self.root)]
+        directory = self.root / 'results' / 'hash_method_comparison'
+        with redirect_stdout(io.StringIO()):
+            hash_methods.main([*command, '--gpu-type', '3090'])
+        peer_path = directory / '3090.csv'
+        peer_csv = peer_path.read_bytes()
+        self.assertFalse((directory / 'A6000.csv').exists())
+
+        # Simulate pulling the 3090 CSV onto a machine with only the A6000 queue.
+        with sqlite3.connect(self.database) as db:
+            db.execute('DELETE FROM jobs WHERE id IN (?, ?)', ('j0', 'itq-3090'))
+        merged = self.root / 'merged.csv'
+        with redirect_stdout(io.StringIO()) as terminal:
+            hash_methods.main([*command, '--output', str(merged)])
+        self.assertEqual(peer_path.read_bytes(), peer_csv)
+        self.assertTrue((directory / 'A6000.csv').is_file())
+        self.assertIn('[All GPUs] 2/2 complete pairs across 1 scheduled games', terminal.getvalue())
+        self.assertRegex(terminal.getvalue(), r'Alien\s+2\s+1300\.00\s+1300\.00')
+        with merged.open(newline='') as source:
+            self.assertEqual([(row['gpu_type'], float(row['delta_return'])) for row in csv.DictReader(source)],
+                             [('3090', 200.0), ('A6000', -200.0)])
+
+        self.database.unlink()
+        with redirect_stdout(io.StringIO()) as terminal:
+            hash_methods.main(command)
+        self.assertIn('[All GPUs] 2/2 complete pairs', terminal.getvalue())
 
     def completed_rows(self,identities):
         rows={}

@@ -1,7 +1,10 @@
-"""Compare paired STORM h10-t4 final evaluations from the local training queue.
+"""Compare paired STORM h10-t4 final evaluations across GPU result files.
 
     python results/compare_hash_methods.py
     python results/compare_hash_methods.py --gpu-type 3090 --output /tmp/3090-pairs.csv
+
+Refresh each local GPU's CSV under results/hash_method_comparison/.
+Commit those CSVs from each machine to include them in the combined summary.
 """
 
 import argparse
@@ -17,8 +20,8 @@ import yaml
 
 from convert_csv_to_excel import calculate_metrics, hns
 from hash_target_common import (
-    PREFIX, ROOT, atomic_text, command_arg, effective_config, get, local_result,
-    read_jobs, same_path, stage_config, stage_specs,
+    PREFIX, ROOT, atomic_text, command_arg, effective_config, experiment_name, get,
+    local_result, number, read_jobs, same_path, stage_config, stage_specs,
 )
 
 
@@ -33,6 +36,7 @@ FIELDS = (
     'itq_experiment', 'itq_job_id', 'itq_status', 'itq_return', 'itq_hns',
     'delta_return', 'delta_hns', 'notes',
 )
+SCORE_FIELDS = ('pca_return', 'pca_hns', 'itq_return', 'itq_hns', 'delta_return', 'delta_hns')
 
 
 def comparison_config(config):
@@ -162,8 +166,11 @@ def compare_pair(itq, history, root):
     return row
 
 
-def collect_pairs(root, gpu_type=None, experiment=None):
-    jobs = read_jobs(root / 'training_queue' / 'queue.sqlite3')
+def collect_pairs(root, gpu_type=None, experiment=None, *, allow_empty=False):
+    database = root / 'training_queue' / 'queue.sqlite3'
+    if allow_empty and not database.is_file():
+        return []
+    jobs = read_jobs(database)
     targets = {}
     for job in jobs.values():
         key = model, game, seed = job['gpu_type'], job['game'], job['seed']
@@ -177,7 +184,7 @@ def collect_pairs(root, gpu_type=None, experiment=None):
         if key in targets:
             raise ValueError(f'{model} {game}/{seed}: multiple PCA-ITQ jobs in the selected experiment')
         targets[key] = branch
-    if not targets:
+    if not targets and not allow_empty:
         names = experiment or ', '.join(name for model, name in EXPERIMENTS.items() if gpu_type in (None, model))
         raise ValueError(f'No matching PCA-ITQ experiment in the local queue: {names}')
 
@@ -191,12 +198,53 @@ def collect_pairs(root, gpu_type=None, experiment=None):
     return [compare_pair(itq, controls[key], root) for key, itq in sorted(targets.items())]
 
 
+def write_pairs(path, rows):
+    buffer = io.StringIO(newline='')
+    writer = csv.DictWriter(buffer, fieldnames=FIELDS, lineterminator='\n')
+    writer.writeheader()
+    writer.writerows(rows)
+    atomic_text(path, buffer.getvalue())
+
+
+def read_pairs(path, gpu, experiment):
+    rows = {}
+    with path.open(newline='', encoding='utf-8') as source:
+        reader = csv.DictReader(source, strict=True)
+        if reader.fieldnames != list(FIELDS):
+            raise ValueError(f'{path}: unexpected comparison CSV columns')
+        for row in reader:
+            location = f'{path}:{reader.line_num}'
+            if None in row or None in row.values():
+                raise ValueError(f'{location}: malformed comparison row')
+            if row['gpu_type'] != gpu or row['itq_experiment'] != experiment:
+                raise ValueError(f'{location}: expected {gpu} GPU and {experiment} experiment')
+            try:
+                row['seed'] = int(row['seed'])
+            except ValueError as error:
+                raise ValueError(f'{location}: invalid seed') from error
+            key = row['game'], row['seed']
+            if key in rows:
+                raise ValueError(f'{location}: duplicate game and seed {key}')
+            for field in SCORE_FIELDS:
+                raw_score = row[field]
+                row[field] = number(raw_score)
+                if row[field] is None and (raw_score or row['pair_status'] == 'paired'):
+                    raise ValueError(f'{location}: missing or invalid {field}')
+            rows[key] = row
+    return list(rows.values())
+
+
 def print_summary(rows):
-    for gpu in sorted({row['gpu_type'] for row in rows}):
-        pool = [row for row in rows if row['gpu_type'] == gpu]
+    pools = defaultdict(list)
+    for row in rows:
+        pools[row['gpu_type']].append(row)
+    summaries = sorted(pools.items())
+    if len(pools) > 1:
+        summaries.append(('All GPUs', rows))
+    for label, pool in summaries:
         states = Counter(row['pair_status'] for row in pool)
         games = {row['game'] for row in pool}
-        print(f'[{gpu}] {states["paired"]}/{len(pool)} complete pairs across {len(games)} scheduled games')
+        print(f'[{label}] {states["paired"]}/{len(pool)} complete pairs across {len(games)} scheduled games')
         print('  ' + ', '.join(f'{state}={count}' for state, count in sorted(states.items())))
         for arm in ('pca', 'itq'):
             counts = Counter(row[f'{arm}_status'] or 'unmatched' for row in pool)
@@ -220,23 +268,41 @@ def print_summary(rows):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--gpu-type', choices=EXPERIMENTS, help='Default: compare whichever named batches are in the queue')
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--gpu-type', choices=EXPERIMENTS, help='Refresh only this GPU CSV before summarizing all saved results')
     parser.add_argument('--experiment', help='Override the default PCA-ITQ experiment name')
     parser.add_argument('--root', type=Path, default=ROOT, help='STORM-1 checkout containing the queue and run files')
-    parser.add_argument('--output', type=Path, help='Write one CSV row per scheduled PCA-ITQ game/seed')
+    parser.add_argument('--output', type=Path, help='Export the comparison CSV (filtered by --gpu-type when supplied)')
     args = parser.parse_args(argv)
     try:
-        rows = collect_pairs(args.root.resolve(), args.gpu_type, args.experiment)
+        root = args.root.resolve()
+        directory = root / 'results' / 'hash_method_comparison'
+        if args.experiment:
+            directory /= experiment_name(args.experiment)
+        paths = {gpu: directory / f'{gpu}.csv' for gpu in sorted(EXPERIMENTS)}
+        if args.output and args.output.resolve() in {path.resolve() for path in paths.values()}:
+            raise ValueError('GPU result CSVs are written automatically. Choose a separate --output file.')
+
+        local = defaultdict(list)
+        for row in collect_pairs(root, args.gpu_type, args.experiment, allow_empty=True):
+            local[row['gpu_type']].append(row)
+        for gpu, pool in local.items():
+            write_pairs(paths[gpu], pool)
+            print(f'Saved {paths[gpu]}')
+
+        rows = []
+        for gpu, path in paths.items():
+            if path.is_file():
+                rows.extend(read_pairs(path, gpu, args.experiment or EXPERIMENTS[gpu]))
+                if gpu not in local:
+                    print(f'Loaded {path}')
+        if not rows:
+            raise ValueError(f'No matching PCA-ITQ jobs in the local queue or saved CSVs in {directory}')
         print_summary(rows)
         if args.output:
-            buffer = io.StringIO()
-            writer = csv.DictWriter(buffer, fieldnames=FIELDS)
-            writer.writeheader()
-            writer.writerows(rows)
-            atomic_text(args.output, buffer.getvalue())
+            write_pairs(args.output, (row for row in rows if args.gpu_type in (None, row['gpu_type'])))
             print(f'CSV: {args.output}')
-    except (OSError, ValueError, TypeError, KeyError, sqlite3.Error, yaml.YAMLError) as error:
+    except (OSError, ValueError, TypeError, KeyError, csv.Error, sqlite3.Error, yaml.YAMLError) as error:
         parser.exit(1, f'{parser.prog}: {error}\n')
 
 
