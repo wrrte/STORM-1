@@ -53,8 +53,8 @@ DEFAULT_EXPERIMENTS = [
     'titan-20261130-baseline',
     'titan-20261130-gopher-grid',
     'titan-20261201-remaining-grid',
-    'threshold-target-3090-20261210',
-    'threshold-target-a6000-20261210',
+    'threshold-target-3090-pca-itq-20261210',
+    'threshold-target-a6000-pca-itq-20261210',
 ]
 DEFAULT_REPORT = 'hash-grid-anchor-rehash-combined'
 DEFAULT_THRESHOLD_REPORT = 'threshold-target-combined'
