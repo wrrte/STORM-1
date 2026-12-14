@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import sqlite3
 from statistics import fmean, stdev
+import sys
 import tempfile
 
 import yaml
@@ -20,6 +21,8 @@ ROOT = HERE.parent
 DEFAULT_MANIFEST = HERE / 'hash_target_campaign.json'
 DEFAULT_CSV = HERE / 'hash_target_runs.csv'
 DEFAULT_EXCEL = HERE / 'hash_target_results.xlsx'
+DEFAULT_REPORT = 'hash-grid-anchor-rehash-combined'
+DEFAULT_THRESHOLD_REPORT = 'threshold-target-combined'
 GPU_ALLOCATION_FILE = 'warmup_gpu_assignment_kangaroo_3090_20261126.xlsx'
 SCHEMA_VERSION = 1
 PREFIX = 'JointTrainAgent.Retrieval.'
@@ -206,9 +209,25 @@ def report_gpu_assignments(manifest, database, results_dir):
     return assignments
 
 
-def assigned_manifest(manifest, gpu_assignments):
+def assigned_manifest(manifest, gpu_assignments, *, root=ROOT):
     jobs = [job for job in manifest['jobs']
             if gpu_assignments.get(job['game'], job['gpu_type']) == job['gpu_type']]
+    seed_dir = Path(root) / 'config_files/game_seeds'
+    if (manifest.get('experiment_name') in (DEFAULT_REPORT, DEFAULT_THRESHOLD_REPORT)
+            and manifest.get('experiment_names') and seed_dir.is_dir()):
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from collect_warmup_scores import path_key
+        from queue_train import read_seed_files
+
+        registered = {}
+        for entry in read_seed_files(seed_dir).values():
+            paths = entry.get('warmups')
+            if paths:
+                group = entry['game'], entry['gpu_type']
+                registered.setdefault(group, set()).update((entry['seed'], path) for path in paths)
+        jobs = [job for job in jobs if (group := (job['game'], job['gpu_type'])) not in registered
+                or (job['seed'], path_key(job['warmup_source'], 'ckpt')) in registered[group]]
     return {**manifest, 'jobs': jobs}
 
 

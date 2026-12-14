@@ -29,7 +29,7 @@ import tempfile
 import yaml
 
 from hash_target_common import (
-    ROOT, HASH_AXIS, THRESHOLD_AXIS, PREFIX, atomic_text, csv_fields,
+    ROOT, DEFAULT_REPORT, DEFAULT_THRESHOLD_REPORT, HASH_AXIS, THRESHOLD_AXIS, PREFIX, atomic_text, csv_fields,
     build_manifest, command_arg, config_mismatch, effective_config, expected_rows, get, load_manifest,
     now, number, read_csv_rows, read_jobs, report_lock, same_path, stage_config,
     report_paths, list_experiments, plan_proves_source, check_source, evaluation_fields, local_result,
@@ -57,20 +57,18 @@ DEFAULT_EXPERIMENTS = [
     'threshold-target-a6000-pca-itq-20261210',
     'threshold-target-titan-pca-itq-20261212',
 ]
-DEFAULT_REPORT = 'hash-grid-anchor-rehash-combined'
-DEFAULT_THRESHOLD_REPORT = 'threshold-target-combined'
 DEFAULT_WORKERS = 100
 
 
-def get_run_args(run):
+def get_run_metadata(run):
     with tempfile.TemporaryDirectory(prefix='storm-grid-metadata-') as directory:
         downloaded = run.file('wandb-metadata.json').download(root=directory, replace=True)
         path = Path(downloaded.name)
         downloaded.close()
-        args = json.loads(path.read_text()).get('args')
-    if not isinstance(args, list):
+        metadata = json.loads(path.read_text())
+    if not isinstance(metadata.get('args'), list):
         raise ValueError('W&B run has no usable training arguments')
-    return args
+    return metadata
 
 
 def wandb_evaluation(run, manifest):
@@ -109,7 +107,7 @@ def classify_run(run, job, stage, manifest, root, live=None):
                                    'killed': 'interrupted'}.get(run.state, 'pending'))
     fields = wandb_evaluation(run, manifest)
     if fields['State'] == 'completed':
-        args = get_run_args(run)
+        args = get_run_metadata(run)['args']
         proof = plan_proves_source(job, stage, live)
         source_root = Path(job.get('source_root', manifest.get('root', root)))
         check_source(command_arg(args, '--resume_from'), job, stage, source_root, proof)
@@ -351,6 +349,7 @@ def fetch_warmup_baselines(manifest, missing, project, api, workers):
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from collect_warmup_scores import arguments, path_key
+    from queue_train import gpu_type
 
     snapshots, seeds = defaultdict(set), defaultdict(set)
     for job in manifest['jobs']:
@@ -358,7 +357,7 @@ def fetch_warmup_baselines(manifest, missing, project, api, workers):
         for source in (job['warmup_source'], job['resume_warmup']):
             path = path_key(source, 'ckpt', 'training_queue')
             if path is not None:
-                snapshots[game, seed, path].add(warmup_id)
+                snapshots[game, seed, path].add((warmup_id, job['gpu_type']))
                 if warmup_id in missing:
                     seeds[game].add(seed)
     if not seeds:
@@ -378,14 +377,19 @@ def fetch_warmup_baselines(manifest, missing, project, api, workers):
             fields = wandb_evaluation(run, manifest)
             if fields['State'] != 'completed':
                 return None
-            flags = arguments(get_run_args(run), {'--resume_from', '--resume_warmup'})
+            metadata = get_run_metadata(run)
+            flags = arguments(metadata['args'], {'--resume_from', '--resume_warmup'})
+            model = metadata.get('gpu')
+            observed_gpu = gpu_type(model) if isinstance(model, str) and model else None
         except Exception as error:
             print(f'W&B baseline {run.id}: could not verify final evaluation ({type(error).__name__})', file=sys.stderr)
             return None
         path = path_key(flags.get('--resume_from') or flags.get('--resume_warmup'), 'ckpt', 'training_queue')
         matches = snapshots.get((game, seed, path), ())
+        if observed_gpu is not None:
+            matches = {(warmup_id, gpu) for warmup_id, gpu in matches if gpu == observed_gpu}
         if len(matches) == 1:
-            warmup_id = next(iter(matches))
+            warmup_id, _ = next(iter(matches))
             if warmup_id in missing:
                 return warmup_id, (run.created_at, run.id), fields['Eval Return']
         return None
@@ -549,7 +553,7 @@ def main(workers=DEFAULT_WORKERS, output_path=None, offline=False, *, manifest_p
         for name, source in sources.items():
             inherit_cache(cached, read_cache(source_paths[name][1], source), manifest)
         gpu_assignments = report_gpu_assignments(manifest, database, root/'results')
-        assigned = assigned_manifest(manifest, gpu_assignments)
+        assigned = assigned_manifest(manifest, gpu_assignments, root=root)
         api = None
         if offline or not any(job['warmup_source'] is not None for job in assigned['jobs']):
             remote, issues = {}, {}
@@ -578,16 +582,20 @@ def main(workers=DEFAULT_WORKERS, output_path=None, offline=False, *, manifest_p
         if excel_path is not None:
             from convert_csv_to_excel import REFERENCE_SCORES, main as convert_excel
             scores = warmup_reference_scores(assigned, rows, root, REFERENCE_SCORES, project=project, live_jobs=live)
-            if api is not None and assigned['pairs']:
-                missing = {row['Warmup ID'] for row in branches if row['State'] == 'completed'
-                           and row['Stage'] != 'baseline'
-                           and scores.get(row['Warmup ID'], {}).get('method') != 'Baseline'}
-                try:
-                    scores.update(fetch_warmup_baselines(assigned, missing, project, api, workers))
-                except Exception as error:
-                    print(f'W&B warmup baseline query failed: {error}', file=sys.stderr)
+            if assigned['pairs']:
+                warmups = {job['warmup_id'] for job in assigned['jobs'] if job['warmup_source'] is not None}
+                missing = warmups - {identity for identity, score in scores.items() if score['method'] == 'Baseline'}
+                if api is not None and missing:
+                    try:
+                        baselines = fetch_warmup_baselines(assigned, missing, project, api, workers)
+                    except Exception as error:
+                        print(f'W&B warmup baseline query failed: {error}', file=sys.stderr)
+                    else:
+                        scores.update(baselines)
+                        missing.difference_update(baselines)
+                print(f'Baseline: {len(warmups) - len(missing)}/{len(warmups)} shared warmup(s) verified.')
             convert_excel(csv_path=output, output_path=excel_path, manifest_path=manifest_path,
-                          experiment=experiment, gpu_assignments=gpu_assignments, warmup_scores=scores)
+                          experiment=experiment, gpu_assignments=gpu_assignments, warmup_scores=scores, root=root)
     return output
 
 

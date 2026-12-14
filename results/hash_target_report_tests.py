@@ -243,14 +243,14 @@ class ReportTests(unittest.TestCase):
             rows[job['id'],stage['key']]=row
         return rows
 
-    def fake_run(self,identity='j0',key='retrieval_h9_t4',run_id='new',score=1000,state='finished',resume=None):
+    def fake_run(self,identity='j0',key='retrieval_h9_t4',run_id='new',score=1000,state='finished',resume=None,gpu=None):
         job,stage=self.job_stage(identity,key)
         config=stage_config(job,stage)
         config['RunMetadata']=dict(local_run_name=stage['local_name'],game=job['game'],seed=job['seed'])
         args=['--resume_from',resume or job['resume_warmup']]
         def download(root,replace):
             path=Path(root)/'wandb-metadata.json'
-            path.write_text(json.dumps(dict(args=args)))
+            path.write_text(json.dumps(dict(args=args,gpu=gpu)))
             return path.open()
         summary={'eval/checkpoint_step':100000,'eval/seed':0,'eval/bf16/episode_avg_return':score}
         summary.update({f'eval/bf16/episode_return_{i}':score for i in range(20)})
@@ -444,10 +444,12 @@ class ReportTests(unittest.TestCase):
         scores = collector.warmup_reference_scores(self.manifest, rows.values(), self.root, report.REFERENCE_SCORES)
         data = report.aggregate(self.manifest, rows, warmup_scores=scores)
         existing = report.aggregate(self.manifest, rows)
-        self.assertEqual({key: value for key, value in data.items() if key not in ('warmup_reference', 'interim')},
-                         {key: value for key, value in existing.items() if key != 'interim'})
-        self.assertEqual({key: value for key, value in data['interim'].items() if key != 'warmup_reference'},
-                         existing['interim'])
+        for before, after in ((existing, data), (existing['interim'], data['interim'])):
+            self.assertEqual(before['common'], after['common'])
+            self.assertEqual(before['ranked'], after['ranked'])
+        self.assertEqual(data['records']['j1', 'Baseline']['Eval Return'], 2000)
+        self.assertIsNone(data['records']['j2', 'Baseline']['Eval Return'])
+        self.assertEqual(data['interim']['stats']['Alien', 'h9 / t4']['control'], 1250)
         full, interim = data['warmup_reference'], data['interim']['warmup_reference']
         self.assertEqual({k: v['score'] for k,v in full['selected'].items()}, {'j0':500})
         self.assertEqual({k: v['score'] for k,v in interim['selected'].items()}, {'j0':500, 'j1':2000, 'j2':2400})
@@ -608,15 +610,18 @@ class ReportTests(unittest.TestCase):
                                  resume='/another/server/STORM-1/ckpt/j0-shared/shared_warmup_50100')
         wrong = self.fake_run(key='baseline', run_id='wrong-snapshot', score=9999,
                               resume='/another/server/STORM-1/ckpt/j0-shared/shared_warmup_50101')
-        for run in (baseline, wrong):
+        wrong_gpu = self.fake_run(key='baseline', run_id='wrong-gpu', score=9999, gpu='NVIDIA RTX A6000')
+        before_sweep = self.fake_run(identity='j2', key='baseline', run_id='before-sweep', score=500,
+                                     resume='/another/server/STORM-1/ckpt/j2-shared/shared_warmup_50100')
+        for run in (baseline, wrong, wrong_gpu, before_sweep):
             run.config['RunMetadata']['local_run_name'] = run.id
-        wrong.created_at = '2026-11-25T07:00:00Z'
+        wrong.created_at = wrong_gpu.created_at = '2026-11-25T07:00:00Z'
         baseline_queries = []
 
         def runs(project, *, filters, **kwargs):
             if filters.get('config.' + PREFIX + 'enable') is False:
                 baseline_queries.append(filters)
-                return [baseline, wrong, *retrieval]
+                return [baseline, wrong, wrong_gpu, before_sweep, *retrieval]
             return retrieval
 
         excel = self.root/'results.xlsx'
@@ -625,12 +630,17 @@ class ReportTests(unittest.TestCase):
         with patch('wandb.Api', return_value=SimpleNamespace(runs=runs)):
             collector.main(**options)
             with excel.open('rb') as file:
-                worksheet = load_workbook(file)['중간 비교']
-            row = next(cells for cells in worksheet.rows if cells[0].value == 'Alien' and cells[2].value == 3333)
+                workbook = load_workbook(file)
+            row = next(cells for cells in workbook['중간 비교'].rows
+                       if cells[0].value == 'Alien' and cells[2].value == 3333)
             self.assertEqual(row[4].value, 700)
             self.assertIn('earlier-baseline', row[4].comment.text)
-            self.assertEqual(baseline_queries[0]['config.RunMetadata.game'], {'$in': ['Alien']})
-            self.assertEqual(baseline_queries[0]['config.RunMetadata.seed'], {'$in': [3333]})
+            details = list(workbook['실행 상세'].iter_rows(min_row=7, values_only=True))
+            self.assertTrue(any(r[:4] == ('Frostbite', '3090', 3333, 'Baseline') and r[7] == 500
+                                and 'before-sweep' in r[21] for r in details))
+            self.assertEqual(baseline_queries[0]['config.RunMetadata.game'], {'$in': ['Alien', 'Frostbite']})
+            self.assertEqual(baseline_queries[0]['config.RunMetadata.seed'], {'$in': [3333, 3334]})
+            workbook.close()
             collector.main(offline=True, **options)
         self.assertEqual(len(baseline_queries), 1)
 
@@ -799,8 +809,8 @@ class ReportTests(unittest.TestCase):
         workbook = load_workbook(excel_path, data_only=True)
         self.assertIn('사용 표본 1/', workbook['중간 비교']['A2'].value)
         details = list(workbook['실행 상세'].iter_rows(min_row=7, values_only=True))
-        self.assertEqual(len(details), len(data['records']))
-        self.assertIn(f'3/{len(details)} completed branches', result.stdout)
+        self.assertEqual(len(details), len(report.aggregate(combined, rows, warmup_scores={})['records']))
+        self.assertIn(f'3/{len(data["records"])} completed branches', result.stdout)
         anchor_details = [row for row in details if row[:3] == ('Alien', '3090', 3333)]
         self.assertEqual(len(anchor_details), len(GRID) + 1)
         by_setting = {row[3]: (row[6], row[7], row[17]) for row in anchor_details}
