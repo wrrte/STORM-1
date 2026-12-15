@@ -678,7 +678,7 @@ def build_workbook(references, pools, reports, args, *, progress=None, allocatio
                     if allocation else "선택한 k에서 논문 HNS 이상인 평균을 우선합니다. 같은 방향에서는 논문과 가장 가까운 평균을 표시합니다."))
     sources.append(("하방 허용 오차", "선택된 평균 또는 개별 시드가 논문 HNS보다 허용 오차를 초과해 낮을 때 각각 경고합니다."))
     sources.append(("재현 성능 이상", "선택 평균 HNS가 논문보다 허용 오차를 초과해 낮지만 STORM (reproduced) HNS 이상이면 논문 비교 판정에 표시합니다."))
-    sources.append(("HNS", "(원점수 − Random) / (Human − Random). 논문 원점수와 두 참조 점수는 Results 시트에서 읽습니다."))
+    sources.append(("HNS", "(원점수 − Random) / (Human − Random)"))
     sources.append(("Mean·Median HNS", "선택 조합의 평균 HNS를 게임당 하나씩 집계합니다. 조합이 있는 게임은 같은 비중으로 반영합니다."))
     if allocation:
         sources.append(("GPU 배정표", str(allocation.path)))
@@ -708,7 +708,10 @@ def build_workbook(references, pools, reports, args, *, progress=None, allocatio
     sources.append(("평가 조건", "102,000 학습 스텝 · 평가 20회 · 100,000 평가 체크포인트. 스텝 미기록 legacy 포함: "
                     + ("아니요" if args.strict_100k else "예")))
     sources.append(("GPU 소유권", "같은 게임·시드의 GPU 배정과 여러 GPU에서 관측된 미배정 조합을 표시합니다."))
-    sources.append(("논문 기준 파일", str(args.reference)))
+    if args.reference is None:
+        sources.append(("기준 점수 출처", "스크립트에 수록된 Atari 100k 점수표"))
+    else:
+        sources.append(("논문 기준 파일", str(args.reference)))
     for report_path, report in reports:
         sources.append((report["gpu_type"], f"{report_path} · 스캔 {report.get('collected_at', '미기록')}"))
     options.column_dimensions["A"].hidden = True

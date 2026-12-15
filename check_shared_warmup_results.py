@@ -20,13 +20,41 @@ from prune_3090_warmups import ALLOCATION
 from queue_train import PAIR_PREFIX, ROOT, SEED_DIR, canonical_game, game_seed_owners, gpu_type, pair_key, read_seed_files
 from results.hash_target_common import effective_config, local_result, read_jobs, resolved_warmup, stage_config, stage_specs
 from select_shared_warmups import (
-    FINAL_EVAL_STEP, SEED_COUNTS, Snapshot, WarmupAllocation, build_workbook, candidate_pools,
+    FINAL_EVAL_STEP, SEED_COUNTS, Reference, Snapshot, WarmupAllocation, build_workbook, candidate_pools,
     collect_queue_baselines, make_sheet, number_format, owner_notes, paper_references, read_reports,
     read_warmup_combinations, save_workbook, tolerance,
 )
 from warmup_catalog import compatibility, inspect_warmup, source_stamp
 
-REFERENCE = ROOT / "results/converted_results.xlsx"
+# Random, Human, STORM original, and STORM reproduced scores from the supplied Atari 100k table.
+DEFAULT_REFERENCES = {
+    "Alien": Reference(228, 7128, 984, 748),
+    "Amidar": Reference(6, 1720, 205, 144),
+    "Assault": Reference(222, 742, 801, 1377),
+    "Asterix": Reference(210, 8503, 1028, 1318),
+    "BankHeist": Reference(14, 753, 641, 990),
+    "BattleZone": Reference(2360, 37188, 13540, 5830),
+    "Boxing": Reference(0, 12, 80, 81),
+    "Breakout": Reference(2, 30, 16, 41),
+    "ChopperCommand": Reference(811, 7388, 1888, 1644),
+    "CrazyClimber": Reference(10780, 35829, 66776, 79196),
+    "DemonAttack": Reference(152, 1971, 165, 324),
+    "Freeway": Reference(0, 30, 0, 0),
+    "Frostbite": Reference(65, 4335, 1316, 366),
+    "Gopher": Reference(258, 2413, 8240, 5307),
+    "Hero": Reference(1027, 30826, 11044, 11434),
+    "Jamesbond": Reference(29, 303, 509, 408),
+    "Kangaroo": Reference(52, 3035, 4208, 3512),
+    "Krull": Reference(1598, 2666, 8413, 6522),
+    "KungFuMaster": Reference(256, 22736, 26182, 20046),
+    "MsPacman": Reference(307, 6952, 2673, 1490),
+    "Pong": Reference(-21, 15, 11, 18),
+    "PrivateEye": Reference(25, 69571, 7781, 100),
+    "Qbert": Reference(164, 13455, 4522, 2910),
+    "RoadRunner": Reference(12, 7845, 17564, 14841),
+    "Seaquest": Reference(68, 42055, 525, 557),
+    "UpNDown": Reference(533, 11693, 7985, 6128),
+}
 TEMPLATE = ROOT / "results/shared_warmup_selection.xlsx"
 EVALUATION = dict(checkpoint_step=FINAL_EVAL_STEP, episodes=20, seed=0,
                   precision="bf16", sample_max_steps=102_000)
@@ -299,7 +327,7 @@ def add_seed_coverage(workbook, combinations, tolerance, model, selections, snap
 def export(args):
     model = args.gpu_type
     required = required_seeds(args.allocation, model)
-    references = paper_references(args.reference)
+    references = DEFAULT_REFERENCES if args.reference is None else paper_references(args.reference)
     references = {game: references[game] for game in required}
     selections = read_seed_files()
     reports, _, old = read_reports(args.reports_dir, pattern=f"{model}/*/report.json", allow_empty=True)
@@ -351,7 +379,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gpu-type", type=gpu_type, default="A6000", help="GPU model, e.g. A6000, 3090 or titan")
     parser.add_argument("--allocation", type=Path, default=ALLOCATION)
-    parser.add_argument("--reference", type=Path, default=REFERENCE)
+    parser.add_argument("--reference", type=Path, help="Override the built-in Atari 100k scores with an XLSX workbook")
     latest = ROOT / "training_queue/warmup_scores_post_prune_v2"
     parser.add_argument("--reports-dir", type=Path)
     parser.add_argument("--paper-tolerance", type=tolerance, default=0.05)
@@ -362,8 +390,10 @@ def main():
         has_latest = any((latest / args.gpu_type).glob("*/report.json"))
         args.reports_dir = latest if has_latest else ROOT / "training_queue/warmup_scores"
     args.output = args.output or ROOT / "results" / f"shared_warmup_selection_{args.gpu_type.lower()}_check.xlsx"
-    if args.output.suffix.lower() != ".xlsx" or args.output.resolve() in {
-            TEMPLATE.resolve(), args.reference.resolve(), args.allocation.resolve()}:
+    protected_paths = {TEMPLATE.resolve(), args.allocation.resolve()}
+    if args.reference is not None:
+        protected_paths.add(args.reference.resolve())
+    if args.output.suffix.lower() != ".xlsx" or args.output.resolve() in protected_paths:
         parser.error("Choose a separate .xlsx output path")
     try:
         export(args)
