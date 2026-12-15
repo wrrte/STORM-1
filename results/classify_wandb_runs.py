@@ -50,6 +50,7 @@ DEFAULT_EXPERIMENTS = [
     'a6000-20261201-reinforcement-baseline-03',
     'a6000-20261201-remaining-grid',
     'a6000-20261210-warmup-baselines',
+    'titan-20261214-gopher-baseline-backfill',
     'titan-20261130-baseline',
     'titan-20261130-gopher-grid',
     'titan-20261201-remaining-grid',
