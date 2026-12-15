@@ -982,6 +982,66 @@
       "warmups": [
         "ckpt/RoadRunner-seed2000008-queue-894667c4b738440dbc27e19547a401a2_collector_Shared/shared_warmup_51000"
       ]
+    },
+    {
+      "game": "Frostbite",
+      "seed": 2000000,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 2000001,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 2000002,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 2000003,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 2000004,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 2000005,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 2000006,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 2000007,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 2000008,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 2000009,
+      "enabled": true,
+      "warmups": []
     }
   ]
 }
