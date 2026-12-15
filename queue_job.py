@@ -1,5 +1,6 @@
 """Execute one claimed experiment, retaining branch progress and warmup provenance."""
 import argparse
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
@@ -8,7 +9,7 @@ import subprocess
 import sys
 import time
 
-from queue_train import NO_BRANCH_NEEDED, ROOT, TrainingQueue, write_atomic
+from queue_train import NO_BRANCH_NEEDED, ROOT, TrainingQueue, WorkerControl, write_atomic
 
 
 def stage_run_name(command):
@@ -39,8 +40,9 @@ def resume_command(command, *, root=ROOT):
 
 
 class JobRunner:
-    def __init__(self, queue, job, root=ROOT):
+    def __init__(self, queue, job, root=ROOT, *, control=None):
         self.queue, self.job, self.root = queue, job, Path(root)
+        self.control = control
         self.stopping = False
         self.ran_branch = False
         self.child = None
@@ -54,6 +56,7 @@ class JobRunner:
         return marker.exists() and json.loads(marker.read_text()).get('stage') == f"{self.job['id']}:{stage}"
 
     def execute(self, command, stage, *, collect=False):
+        """Return the trainer exit code, or None if a stop request prevented launch."""
         if self.stopping:
             return 143
         env = {**os.environ, 'STORM_QUEUE_JOB': self.job['id'],
@@ -61,8 +64,12 @@ class JobRunner:
                'STORM_GPU_TYPE': self.job['gpu_type'],
                'STORM_QUEUE_COLLECT_ONLY': '1' if collect else '0'}
         command = resume_command(command, root=self.root)
-        print(f"[{self.job['gpu_type']}] {stage}: {' '.join(command[:5])}", flush=True)
-        self.child = subprocess.Popen(command, cwd=self.root, env=env, start_new_session=True, pass_fds=self.fds)
+        start = self.control.allow_start() if self.control is not None else nullcontext(True)
+        with start as allowed:
+            if not allowed:
+                return None
+            print(f"[{self.job['gpu_type']}] {stage}: {' '.join(command[:5])}", flush=True)
+            self.child = subprocess.Popen(command, cwd=self.root, env=env, start_new_session=True, pass_fds=self.fds)
         deadline = None
         try:
             while self.child.poll() is None:
@@ -85,6 +92,8 @@ class JobRunner:
     def run(self, *, once=False):
         from warmup_catalog import discover, choose_warmup, request_config, branch_commands, prune_replaced
         job, queue = self.job, self.queue
+        if self.control is not None and self.control.stop_file.exists():
+            return 0
         if job.get('context_coverage') and not job.get('plan'):
             directory = queue.directory / 'requests' / job['id']
             directory.mkdir(parents=True, exist_ok=True)
@@ -115,6 +124,8 @@ class JobRunner:
                            '-trajectory_path', str(self.root / 'D_TRAJ' / f"{job['game']}.pkl")]
                 if not self.has_completion_marker(command, 'collect'):
                     code = self.execute(command, 'collect', collect=True)
+                    if code is None:
+                        return 0
                     if code or self.stopping:
                         return code or 143
                 report = discover(job['gpu_type'], root=self.root, queue_dir=queue.directory, seed_dir=queue.seed_directory)
@@ -138,6 +149,8 @@ class JobRunner:
                 if once and self.ran_branch:
                     break
                 code = self.execute(command, stage)
+                if code is None:
+                    break
                 if code or self.stopping:
                     return code or 143
                 self.ran_branch = True
@@ -150,6 +163,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--queue-dir', type=Path, required=True)
     parser.add_argument('--job-id', required=True)
+    parser.add_argument('--worker-key', help=argparse.SUPPRESS)
     parser.add_argument('--once', action='store_true', help='Run at most one unfinished training branch')
     args = parser.parse_args(argv)
     queue = TrainingQueue(args.queue_dir)
@@ -157,7 +171,8 @@ def main(argv=None):
         row = db.execute("SELECT payload,status FROM jobs WHERE id=?", (args.job_id,)).fetchone()
     if row is None or row['status'] != 'running':
         parser.error('Job must already be claimed by a worker')
-    runner = JobRunner(queue, json.loads(row['payload']))
+    control = WorkerControl(queue.directory, args.worker_key) if args.worker_key else None
+    runner = JobRunner(queue, json.loads(row['payload']), control=control)
     handlers = {sig: signal.signal(sig, runner.stop) for sig in (signal.SIGINT, signal.SIGTERM)}
     code = 1
     try:
@@ -171,7 +186,7 @@ def main(argv=None):
             status = 'pending'
         elif code:
             status = 'failed'
-        elif runner.job['plan'].keys() <= set(runner.job['completed_branches']):
+        elif runner.job.get('plan') and runner.job['plan'].keys() <= set(runner.job.get('completed_branches', ())):
             status = 'completed'
         else:
             status = 'pending'

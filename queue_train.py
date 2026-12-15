@@ -1,6 +1,6 @@
 """Durable priority queues shared by workers of the same GPU model."""
 import argparse
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import fcntl
 import hashlib
 from itertools import islice
@@ -75,6 +75,46 @@ def locked(path, *, blocking=True):
             yield handle
         finally:
             fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+def worker_key(device):
+    return hashlib.sha256(f"{device['host']}:{device['uuid']}".encode()).hexdigest()[:24]
+
+
+class WorkerControl:
+    """Coordinate stop requests with claims and trainer launches for one GPU."""
+
+    def __init__(self, directory, key):
+        self.gpu_lock = directory / f"worker_{key}.lock"
+        control = directory / "workers" / key
+        self.launch_lock = control / "launch.lock"
+        # The physical GPU lock is also used by workers that predate stop requests.
+        self.worker_lock = control / "active.lock"
+        self.stop_file = control / "stop"
+
+    @contextmanager
+    def worker(self):
+        with ExitStack() as stack:
+            with locked(self.launch_lock):
+                guard = stack.enter_context(locked(self.gpu_lock, blocking=False))
+                stack.enter_context(locked(self.worker_lock, blocking=False))
+                self.stop_file.unlink(missing_ok=True)
+            yield guard
+
+    @contextmanager
+    def allow_start(self):
+        with locked(self.launch_lock):
+            yield not self.stop_file.exists()
+
+    def request_stop(self):
+        with locked(self.launch_lock):
+            try:
+                with locked(self.worker_lock, blocking=False):
+                    pass
+            except ValueError:
+                self.stop_file.touch()
+                return
+            raise ValueError("No active STORM-1 queue worker with stop support on this GPU")
 
 
 def write_atomic(path, text):
@@ -547,8 +587,9 @@ def run_worker(index, *, once=False, max_jobs=0):
         with queue.connect() as db:
             if not db.execute("SELECT 1 FROM metadata WHERE key='legacy_migrated'").fetchone():
                 raise ValueError("Complete legacy migration before starting workers: queue_train.py migrate --gpu-type MODEL")
-    worker_key = hashlib.sha256(f"{device['host']}:{device['uuid']}".encode()).hexdigest()[:24]
-    with locked(queue.directory / f"worker_{worker_key}.lock", blocking=False) as guard:
+    key = worker_key(device)
+    control = WorkerControl(queue.directory, key)
+    with control.worker() as guard:
         print(f"GPU {index} ({device['gpu_type']}): shared priority queue {queue.database}", flush=True)
         completed, child, job, lease = 0, None, None, None
         def interrupted(signum, _frame):
@@ -556,7 +597,11 @@ def run_worker(index, *, once=False, max_jobs=0):
         handlers = {sig: signal.signal(sig, interrupted) for sig in (signal.SIGINT, signal.SIGTERM)}
         try:
             while True:
-                job, lease = queue.claim(device)
+                with control.allow_start() as allowed:
+                    if not allowed:
+                        print(f"GPU {index}: stopped taking queue jobs", flush=True)
+                        return 0
+                    job, lease = queue.claim(device)
                 if job is None:
                     if once:
                         return 0
@@ -567,7 +612,7 @@ def run_worker(index, *, once=False, max_jobs=0):
                        "STORM_QUEUE_FDS": f"{guard.fileno()},{lease.fileno()}"}
                 # The runner keeps the lease through collection and every branch, even if this worker dies.
                 command = [job["python"], "-u", str(ROOT / "queue_job.py"),
-                           "--queue-dir", str(queue.directory), "--job-id", job["id"]]
+                           "--queue-dir", str(queue.directory), "--job-id", job["id"], "--worker-key", key]
                 if once:
                     command.append("--once")
                 child = subprocess.Popen(command,
