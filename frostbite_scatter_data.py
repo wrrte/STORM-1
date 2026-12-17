@@ -1,0 +1,220 @@
+"""Merge completed local Frostbite runs into a portable scatter-plot dataset."""
+
+import argparse
+import math
+from pathlib import Path
+import re
+
+from frostbite_coverage import TRACE_VERSION, write_json
+from frostbite_coverage_analysis import Trace, analyze_batches, encode_trace, ratio, read_metrics, sha256
+from queue_train import locked
+
+
+FINAL_STEP = 100_000
+DATASET_VERSION = 1
+CALIBRATION_KEYS = ("pilot_seed", "checkpoint_sha256", "config_sha256", "thresholds")
+
+
+def selected_runs(runs_dir, selectors):
+    runs = {}
+    for path in sorted(runs_dir.glob("*/context_coverage/manifest.json")):
+        manifest = read_metrics(path)
+        run = path.parent.parent
+        if manifest["run_name"] != run.name:
+            raise ValueError(f"Trace run name does not match its directory: {run}")
+        runs[run] = manifest
+    if not selectors:
+        return runs
+
+    selected = {}
+    for selector in selectors:
+        matches = {run for run, manifest in runs.items()
+                   if selector in (run.name, str(manifest["seed"]))}
+        if not matches:
+            # Resolve local W&B IDs and Frostbite_<id>_<seed>_X display names.
+            display = re.fullmatch(r"Frostbite_([a-z0-9]+)_(\d+)_X", selector)
+            wandb_id = display[1] if display else selector
+            if re.fullmatch(r"[a-z0-9]+", wandb_id):
+                for path in (runs_dir.parent / "wandb").glob(f"*-{wandb_id}/files/wandb-metadata.json"):
+                    args = read_metrics(path).get("args", [])
+                    if "-n" in args and args.index("-n") + 1 < len(args):
+                        name = args[args.index("-n") + 1]
+                        matches.update(run for run in runs if run.name in (name, name + "_X")
+                                       and (not display or str(runs[run]["seed"]) == display[2]))
+        if len(matches) > 1:
+            raise ValueError(f"Multiple local runs match {selector!r}; specify a run directory name")
+        if not matches:
+            print(f"{selector}: no local coverage trace", flush=True)
+        for run in matches:
+            selected[run] = runs[run]
+    return selected
+
+
+def local_result(run, manifest, alignment_step):
+    screen_path = run / "seed_screen.json"
+    if screen_path.is_file():
+        screen = read_metrics(screen_path)
+        if (screen["seed"], screen["run_name"]) != (manifest["seed"], run.name):
+            raise ValueError(f"Seed screening does not match {run.name}")
+        if screen["status"] == "rejected":
+            return "screen rejected", None
+
+    evaluation_path = run / "final_evaluation.json"
+    if manifest["recorded_steps"] < FINAL_STEP or not evaluation_path.is_file():
+        return f"awaiting final evaluation ({manifest['recorded_steps']:,} recorded steps)", None
+    evaluation = read_metrics(evaluation_path)
+    if (evaluation["seed"], evaluation["run_name"], evaluation["env_name"]) != (
+        manifest["seed"], run.name, "ALE/Frostbite-v5"
+    ):
+        raise ValueError(f"Final evaluation does not match {run.name}")
+    if evaluation["checkpoint_step"] != FINAL_STEP or evaluation["sample_max_steps"] != FINAL_STEP:
+        return "different final evaluation step or training budget", None
+
+    alignment_dir = run / "value_alignment" / f"step_{alignment_step}"
+    stats_path, protocol_path = alignment_dir / "statistics.json", alignment_dir / "protocol.json"
+    if not stats_path.is_file() or not protocol_path.is_file():
+        return f"awaiting alignment at {alignment_step:,}", None
+    stats, protocol = read_metrics(stats_path), read_metrics(protocol_path)
+    if (stats["run_name"], stats["checkpoint_step"], protocol["checkpoint_step"]) != (
+        run.name, alignment_step, alignment_step
+    ):
+        raise ValueError(f"Critic alignment does not match {run.name} at {alignment_step:,}")
+    mean = stats["metrics"]["spearman"]["mean"]
+    if mean is None:
+        return "undefined critic alignment", None
+    if not math.isfinite(mean) or not math.isfinite(evaluation["episode_avg_return"]):
+        raise ValueError(f"Nonfinite critic alignment or final return for {run.name}")
+    row = dict(seed=manifest["seed"], run_name=run.name,
+               evaluation_return=evaluation["episode_avg_return"],
+               evaluation_episodes=len(evaluation["episode_returns"]),
+               evaluation_precision=evaluation["precision"],
+               alignment_spearman=mean, alignment_contexts=stats["metrics"]["spearman"]["n"])
+    comparison = dict(alignment_data_sha256=protocol["data_sha256"],
+                      alignment_seed=protocol["seed"], trace_version=manifest["version"],
+                      batch_size=manifest["batch_size"], context_length=manifest["context_length"])
+    return "complete", (row, comparison)
+
+
+def reference_files(calibration, args):
+    checkpoint = args.encoder_checkpoint or Path(calibration["encoder_checkpoint"])
+    config = args.encoder_config or Path(calibration["encoder_config"])
+    for path, option, key in ((checkpoint, "--encoder-checkpoint", "checkpoint_sha256"),
+                              (config, "--encoder-config", "config_sha256")):
+        if not path.is_file():
+            raise ValueError(f"Reference file missing: {path}. Set {option} to its local copy")
+        if sha256(path) != calibration[key]:
+            raise ValueError(f"{path} differs from the reference file used for calibration")
+    return checkpoint, config
+
+
+def collect(args):
+    if args.list:
+        for run, manifest in selected_runs(args.runs_dir, args.run).items():
+            status, _ = local_result(run, manifest, args.alignment_step or FINAL_STEP)
+            print(f"{manifest['seed']}\t{status}\t{run.name}", flush=True)
+        return
+
+    with locked(args.output.with_name(args.output.name + ".lock")):
+        dataset = read_metrics(args.output) if args.output.is_file() else None
+        if dataset is not None and dataset.get("version") != DATASET_VERSION:
+            raise ValueError(f"Unsupported scatter dataset: {args.output}")
+        protocol = dataset["protocol"] if dataset is not None else {}
+        settings = dict(start_step=args.start_step, end_step=args.end_step, alignment_step=args.alignment_step)
+        defaults = dict(start_step=0, end_step=FINAL_STEP, alignment_step=FINAL_STEP)
+        for key, value in settings.items():
+            settings[key] = protocol.get(key, defaults[key]) if value is None else value
+        start, end, alignment_step = (settings[k] for k in ("start_step", "end_step", "alignment_step"))
+        if not 0 <= start < end <= FINAL_STEP or not 0 < alignment_step <= FINAL_STEP:
+            raise ValueError("Use a coverage window and an alignment checkpoint within the first 100,000 steps")
+        if dataset is not None and any(protocol[k] != v for k, v in settings.items()):
+            raise ValueError("The analysis window or alignment step differs from the existing dataset")
+
+        saved = {row["seed"]: row for row in dataset["runs"]} if dataset is not None else {}
+        pending = []
+        for run, manifest in selected_runs(args.runs_dir, args.run).items():
+            status, result = local_result(run, manifest, alignment_step)
+            if result is None:
+                if args.run:
+                    print(f"{run.name}: {status}", flush=True)
+                continue
+            row, comparison = result
+            if manifest["version"] != TRACE_VERSION:
+                raise ValueError(f"Unsupported context-coverage trace version for {run.name}")
+            if protocol and any(protocol[k] != v for k, v in comparison.items()):
+                raise ValueError(f"{run.name} uses a different alignment panel or batch configuration")
+            protocol = dict(**settings, **comparison, evaluation_step=FINAL_STEP, similarity_percentile="q99")
+            previous = saved.get(row["seed"])
+            if previous is not None:
+                if any(previous.get(key) != value for key, value in row.items()):
+                    raise ValueError(f"Seed {row['seed']} conflicts with an existing run in {args.output}")
+                print(f"{run.name}: already collected", flush=True)
+                continue
+            saved[row["seed"]] = row
+            pending.append((run, row))
+
+        if not pending:
+            if dataset is None:
+                raise ValueError("No completed local Frostbite coverage run matched; use --list to see run status")
+            print(f"{args.output}: {len(dataset['runs'])} runs, no new rows", flush=True)
+            return
+
+        calibration = read_metrics(args.calibration) if args.calibration else None
+        if dataset is not None:
+            existing = dataset["calibration"]
+            if calibration is not None and any(calibration[k] != existing[k] for k in CALIBRATION_KEYS):
+                raise ValueError("The supplied calibration differs from the existing dataset")
+            calibration = existing
+        if calibration is None:
+            raise ValueError("Supply --calibration for the first collection; see the Frostbite context coverage README")
+        if any(row["seed"] == calibration["pilot_seed"] for _, row in pending):
+            raise ValueError("The calibration pilot must be independent of the collected seeds")
+        checkpoint, config = reference_files(calibration, args)
+        if dataset is None:
+            dataset = dict(version=DATASET_VERSION, protocol=protocol, calibration=calibration, runs=[])
+        for run, row in pending:
+            print(f"{run.name}: analyzing recorded imagination batches", flush=True)
+            trace = Trace(run / "context_coverage")
+            features = encode_trace(trace, checkpoint, config, args.device, args.encoder_batch_size, end=end)
+            threshold = {"q99": calibration["thresholds"]["q99"]}
+            coverage = analyze_batches(trace, features, threshold, start, end)
+            counts, metrics = coverage["counts"], coverage["metrics"]["q99"]
+            if not counts["updates"]:
+                raise ValueError(f"No recorded imagination batches in the selected window for {run.name}")
+            row.update(imagination_batches=counts["updates"], joint_batches=metrics["joint_updates"],
+                       joint_update_rate=metrics["joint_update_rate"],
+                       joint_given_anchor_update_rate=metrics["joint_given_anchor_update_rate"],
+                       contrasting_update_rate=metrics["contrasting_update_rate"],
+                       anchor_slot_rate=ratio(counts["anchor_slots"], counts["slots"]),
+                       neighbors_per_anchor=metrics["neighbors_per_anchor"])
+            dataset["runs"].append(row)
+            dataset["runs"].sort(key=lambda entry: entry["seed"])
+            write_json(args.output, dataset)
+            print(f"{args.output}: {len(dataset['runs'])} runs", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--runs-dir", type=Path, default=Path("runs"))
+    parser.add_argument("--output", type=Path, default=Path("results/frostbite_scatter.json"))
+    parser.add_argument("--run", action="append", default=[],
+                        help="Restrict to a local run name, seed or W&B ID. Repeat for multiple runs")
+    parser.add_argument("--list", action="store_true", help="Show local coverage run status without analyzing")
+    parser.add_argument("--calibration", type=Path, help="Calibration JSON for the initial dataset")
+    parser.add_argument("--encoder-checkpoint", type=Path, help="Local copy of the calibrated checkpoint")
+    parser.add_argument("--encoder-config", type=Path, help="Local copy of the calibrated config")
+    parser.add_argument("--start-step", type=int, help="Coverage start; defaults to 0 for a new dataset")
+    parser.add_argument("--end-step", type=int, help="Coverage end; defaults to 100000 for a new dataset")
+    parser.add_argument("--alignment-step", type=int, help="Alignment checkpoint; defaults to 100000")
+    parser.add_argument("--device", default="auto")
+    parser.add_argument("--encoder-batch-size", type=int, default=128)
+    args = parser.parse_args()
+    if args.encoder_batch_size < 1:
+        parser.error("Encoder batch size must be positive")
+    try:
+        collect(args)
+    except (OSError, ValueError, KeyError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    main()

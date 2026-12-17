@@ -93,6 +93,67 @@ class FrostbiteCoverageTests(unittest.TestCase):
                 data = json.loads(output.read_text())
                 self.assertEqual((data["start_step"], data["end_step"], data["counts"]["updates"]), expected)
 
+    def test_scatter_collection_merges_seeds_from_separate_run_directories(self):
+        from frostbite_scatter_data import collect
+
+        def make_run(runs, name, seed, panel="shared-panel"):
+            run = runs / name
+            options = {**self.options, "run_name": name, "seed": seed}
+            recorder = CoverageRecorder(run / "context_coverage", **options)
+            for step in range(40):
+                self.record(recorder, step, ram=0 if step >= 12 else 255)
+            replay = SimpleNamespace(last_pointer=39, length=40, max_length=100)
+            recorder.record_batch(replay, np.array([10, 10, 19, 19, 33, 33]) - 7, np.zeros(6, dtype=int))
+            recorder.flush()
+            evaluation = dict(run_name=name, seed=seed, env_name="ALE/Frostbite-v5", checkpoint_step=40,
+                              sample_max_steps=40, episode_avg_return=float(seed), episode_returns=[float(seed)],
+                              precision="bf16")
+            (run / "final_evaluation.json").write_text(json.dumps(evaluation))
+            alignment = run / "value_alignment" / "step_40"
+            alignment.mkdir(parents=True)
+            stats = dict(run_name=name, checkpoint_step=40, metrics={"spearman": {"mean": 0.1, "n": 8}})
+            (alignment / "statistics.json").write_text(json.dumps(stats))
+            (alignment / "protocol.json").write_text(json.dumps(dict(checkpoint_step=40, data_sha256=panel, seed=2027)))
+
+        first = self.root / "first" / "runs"
+        second = self.root / "second" / "runs"
+        make_run(first, "Frostbite-first_X", 41)
+        make_run(second, "Frostbite-second_X", 42)
+        reference = first.parent / "reference"
+        other_copy = second.parent / "reference"
+        for path in (reference, other_copy):
+            path.write_bytes(b"shared reference")
+        calibration = self.root / "calibration.json"
+        calibration.write_text(json.dumps(dict(pilot_seed=99, encoder_checkpoint=str(reference),
+                                               encoder_config=str(reference), checkpoint_sha256=sha256(reference),
+                                               config_sha256=sha256(reference), thresholds=dict(q99=.9))))
+        output = self.root / "results" / "frostbite_scatter.json"
+        args = SimpleNamespace(list=False, runs_dir=first, output=output, run=["41"], calibration=calibration,
+                               encoder_checkpoint=None, encoder_config=None, device="cpu", encoder_batch_size=16,
+                               start_step=None, end_step=None, alignment_step=None)
+        with patch("frostbite_scatter_data.FINAL_STEP", 40), patch(
+            "frostbite_scatter_data.encode_trace", return_value=np.ones((40, 1), dtype=np.float32)
+        ) as encoder:
+            collect(args)
+            args.runs_dir, args.run, args.calibration = second, [], None
+            args.encoder_checkpoint, args.encoder_config = other_copy, other_copy
+            collect(args)
+            combined = output.read_bytes()
+            collect(args)
+            self.assertEqual(output.read_bytes(), combined)
+            self.assertEqual(encoder.call_count, 2)
+
+            runs = json.loads(combined)["runs"]
+            self.assertEqual([row["seed"] for row in runs], [41, 42])
+            self.assertEqual([row["evaluation_return"] for row in runs], [41.0, 42.0])
+            self.assertEqual([row["alignment_spearman"] for row in runs], [0.1, 0.1])
+            self.assertEqual([row["joint_update_rate"] for row in runs], [1.0, 1.0])
+
+            make_run(second, "Frostbite-other-panel_X", 43, panel="incompatible")
+            with self.assertRaisesRegex(ValueError, "different alignment panel"):
+                collect(args)
+            self.assertEqual(output.read_bytes(), combined)
+
     def test_trainer_hook_preserves_imagination_inputs_and_rng(self):
         import torch
         from train import world_model_imagine_data

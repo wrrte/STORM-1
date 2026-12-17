@@ -264,6 +264,34 @@ one CSV row per training seed, scatter plots and seed-level correlations.
 Final evaluation must also finish before a branch is marked complete. Temporary
 resume checkpoints are removed after branch success.
 
+#### Collect scatter-plot data across servers
+
+From the repository root, list local coverage runs and export the completed ones.
+Use the `calibrate` command above once to initialize the dataset.
+
+```bash
+python frostbite_scatter_data.py --list
+python frostbite_scatter_data.py --calibration coverage/calibration.json
+```
+
+The collector checks the trace, final evaluation and critic-alignment files. Use
+repeatable `--run` flags to select local run names, training seeds or W&B IDs.
+`results/frostbite_scatter.json` stores one row per seed. Use `joint_update_rate`
+for the horizontal axis and `evaluation_return` or `alignment_spearman` for the
+vertical axis. The defaults measure coverage over the full 100k run and use
+alignment at 100k. `--start-step`, `--end-step` and `--alignment-step` set the
+protocol when creating a new dataset.
+
+Commit the JSON and pull it on the next server. The collector reads the saved
+protocol and calibration from that file and adds the completed local runs. For
+new measurements, make the same reference checkpoint and config available on
+each server. Pass their local paths if they differ from the recorded paths.
+
+```bash
+python frostbite_scatter_data.py --encoder-checkpoint PATH/TO/world_model_100000.pth \
+  --encoder-config PATH/TO/config.yaml
+```
+
 A dead worker's running job is recovered when its lease lock is released.
 A surviving trainer retains that lock, preventing duplicate execution after a
 worker-only SIGKILL. Errors are recorded as failed jobs rather than retried in
