@@ -32416,10 +32416,1090 @@
         "baseline": "/home/choemj/STORM-1/training_queue/imported_warmups/5b619eb597007e27fc27/snapshot"
       },
       "source_root": "/home/choemj/STORM-1"
+    },
+    {
+      "id": "eec1f4e462eb487e83efd913bbdef31b",
+      "name": "DemonAttack-seed3334-queue-eec1f4e462eb487e83efd913bbdef31b",
+      "game": "DemonAttack",
+      "gpu_type": "3090",
+      "seed": 3334,
+      "created": 1796880284.889544,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "baseline"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": false,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "baseline",
+          "setting": "Baseline",
+          "hash_bits": null,
+          "target": null,
+          "local_name": "DemonAttack-seed3334-queue-eec1f4e462eb487e83efd913bbdef31b_baseline"
+        }
+      ],
+      "warmup_source": "/mnt/hdd_4A/choemj/STORM-1/ckpt/DemonAttack-3334_WarmupSweep/shared_warmup_51189",
+      "resume_warmup": "/mnt/hdd_4A/choemj/STORM-1/ckpt/DemonAttack-3334_WarmupSweep/shared_warmup_51189",
+      "warmup_step": 51189,
+      "warmup_id": "6f1faf86a3cdc2a3ab7e",
+      "plan_sources": {
+        "baseline": "/mnt/hdd_4A/choemj/STORM-1/ckpt/DemonAttack-3334_WarmupSweep/shared_warmup_51189"
+      }
+    },
+    {
+      "id": "dc479333dd2b4192aaf6490eb723241f",
+      "name": "Frostbite-seed3333-queue-dc479333dd2b4192aaf6490eb723241f",
+      "game": "Frostbite",
+      "gpu_type": "3090",
+      "seed": 3333,
+      "created": 1796880284.8899007,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "baseline"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": false,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "baseline",
+          "setting": "Baseline",
+          "hash_bits": null,
+          "target": null,
+          "local_name": "Frostbite-seed3333-queue-dc479333dd2b4192aaf6490eb723241f_baseline"
+        }
+      ],
+      "warmup_source": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Frostbite-3333_WarmupSweep/shared_warmup_50135",
+      "resume_warmup": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Frostbite-3333_WarmupSweep/shared_warmup_50135",
+      "warmup_step": 50135,
+      "warmup_id": "63262ccc29eba5427acc",
+      "plan_sources": {
+        "baseline": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Frostbite-3333_WarmupSweep/shared_warmup_50135"
+      }
+    },
+    {
+      "id": "f7a0b560f9e24071a1162302c0bea832",
+      "name": "Frostbite-seed11010-queue-f7a0b560f9e24071a1162302c0bea832",
+      "game": "Frostbite",
+      "gpu_type": "3090",
+      "seed": 11010,
+      "created": 1796880284.890035,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "baseline"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": false,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "baseline",
+          "setting": "Baseline",
+          "hash_bits": null,
+          "target": null,
+          "local_name": "Frostbite-seed11010-queue-f7a0b560f9e24071a1162302c0bea832_baseline"
+        }
+      ],
+      "warmup_source": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Frostbite-score-screen-frostbite_neighbor_screen_20261107-seed11010_Shared/shared_warmup_50855",
+      "resume_warmup": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Frostbite-score-screen-frostbite_neighbor_screen_20261107-seed11010_Shared/shared_warmup_50855",
+      "warmup_step": 50855,
+      "warmup_id": "f182d5b1d4923e5fb940",
+      "plan_sources": {
+        "baseline": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Frostbite-score-screen-frostbite_neighbor_screen_20261107-seed11010_Shared/shared_warmup_50855"
+      }
+    },
+    {
+      "id": "e0cf880204b048f8be41c1f350875b5f",
+      "name": "Frostbite-seed11021-queue-e0cf880204b048f8be41c1f350875b5f",
+      "game": "Frostbite",
+      "gpu_type": "3090",
+      "seed": 11021,
+      "created": 1796880284.8901594,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "baseline"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": false,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "baseline",
+          "setting": "Baseline",
+          "hash_bits": null,
+          "target": null,
+          "local_name": "Frostbite-seed11021-queue-e0cf880204b048f8be41c1f350875b5f_baseline"
+        }
+      ],
+      "warmup_source": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Frostbite-score-screen-frostbite_neighbor_screen_20261107-seed11021_Shared/shared_warmup_50350",
+      "resume_warmup": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Frostbite-score-screen-frostbite_neighbor_screen_20261107-seed11021_Shared/shared_warmup_50350",
+      "warmup_step": 50350,
+      "warmup_id": "0cf7a2d4d5c13ca61a3d",
+      "plan_sources": {
+        "baseline": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Frostbite-score-screen-frostbite_neighbor_screen_20261107-seed11021_Shared/shared_warmup_50350"
+      }
+    },
+    {
+      "id": "68e68bd21e24482dac1b51e5597f5583",
+      "name": "Frostbite-seed11023-queue-68e68bd21e24482dac1b51e5597f5583",
+      "game": "Frostbite",
+      "gpu_type": "3090",
+      "seed": 11023,
+      "created": 1796880284.890275,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "baseline"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": false,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "baseline",
+          "setting": "Baseline",
+          "hash_bits": null,
+          "target": null,
+          "local_name": "Frostbite-seed11023-queue-68e68bd21e24482dac1b51e5597f5583_baseline"
+        }
+      ],
+      "warmup_source": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Frostbite-score-screen-frostbite_neighbor_screen_20261107-seed11023_Shared/shared_warmup_50358",
+      "resume_warmup": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Frostbite-score-screen-frostbite_neighbor_screen_20261107-seed11023_Shared/shared_warmup_50358",
+      "warmup_step": 50358,
+      "warmup_id": "a50e97d57fb63b8f1fd8",
+      "plan_sources": {
+        "baseline": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Frostbite-score-screen-frostbite_neighbor_screen_20261107-seed11023_Shared/shared_warmup_50358"
+      }
+    },
+    {
+      "id": "8af819fd8386439cbbedf13f593d29e8",
+      "name": "Hero-seed3333-queue-8af819fd8386439cbbedf13f593d29e8",
+      "game": "Hero",
+      "gpu_type": "3090",
+      "seed": 3333,
+      "created": 1796880284.8904178,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "baseline"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": false,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "baseline",
+          "setting": "Baseline",
+          "hash_bits": null,
+          "target": null,
+          "local_name": "Hero-seed3333-queue-8af819fd8386439cbbedf13f593d29e8_baseline"
+        }
+      ],
+      "warmup_source": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Hero-3333_WarmupSweep/shared_warmup_50030",
+      "resume_warmup": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Hero-3333_WarmupSweep/shared_warmup_50030",
+      "warmup_step": 50030,
+      "warmup_id": "17aa5cec1027299499f8",
+      "plan_sources": {
+        "baseline": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Hero-3333_WarmupSweep/shared_warmup_50030"
+      }
+    },
+    {
+      "id": "6985426a17384a4491a702221d822068",
+      "name": "Jamesbond-seed3333-queue-6985426a17384a4491a702221d822068",
+      "game": "Jamesbond",
+      "gpu_type": "3090",
+      "seed": 3333,
+      "created": 1796880284.890533,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "baseline"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": false,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "baseline",
+          "setting": "Baseline",
+          "hash_bits": null,
+          "target": null,
+          "local_name": "Jamesbond-seed3333-queue-6985426a17384a4491a702221d822068_baseline"
+        }
+      ],
+      "warmup_source": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Jamesbond-3333_WarmupSweep/shared_warmup_51705",
+      "resume_warmup": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Jamesbond-3333_WarmupSweep/shared_warmup_51705",
+      "warmup_step": 51705,
+      "warmup_id": "7a945d597a9569d5048e",
+      "plan_sources": {
+        "baseline": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Jamesbond-3333_WarmupSweep/shared_warmup_51705"
+      }
+    },
+    {
+      "id": "8acc2bfd56b24332ab4539dbf9cf9700",
+      "name": "Kangaroo-seed2235-queue-8acc2bfd56b24332ab4539dbf9cf9700",
+      "game": "Kangaroo",
+      "gpu_type": "3090",
+      "seed": 2235,
+      "created": 1796880284.8906527,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "baseline"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": false,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "baseline",
+          "setting": "Baseline",
+          "hash_bits": null,
+          "target": null,
+          "local_name": "Kangaroo-seed2235-queue-8acc2bfd56b24332ab4539dbf9cf9700_baseline"
+        }
+      ],
+      "warmup_source": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Kangaroo-2235_WarmupSweep/shared_warmup_50403",
+      "resume_warmup": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Kangaroo-2235_WarmupSweep/shared_warmup_50403",
+      "warmup_step": 50403,
+      "warmup_id": "8608d7b6fe325560c69e",
+      "plan_sources": {
+        "baseline": "/mnt/hdd_4A/choemj/STORM-1/ckpt/Kangaroo-2235_WarmupSweep/shared_warmup_50403"
+      }
+    },
+    {
+      "id": "f15ba0929f7b46c1914624d2ac09f52d",
+      "name": "PrivateEye-seed3333-queue-f15ba0929f7b46c1914624d2ac09f52d",
+      "game": "PrivateEye",
+      "gpu_type": "3090",
+      "seed": 3333,
+      "created": 1796880284.8907723,
+      "config": {
+        "BasicSettings": {
+          "ImageSize": 64,
+          "ReplayBufferOnGPU": true,
+          "Seed": 0
+        },
+        "JointTrainAgent": {
+          "BatchLength": 64,
+          "BatchSize": 16,
+          "BufferMaxLength": 100000,
+          "BufferWarmUp": 1024,
+          "DemonstrationBatchSize": 4,
+          "EvalEpisodes": 20,
+          "EvalEverySteps": 50000,
+          "EvalMode": "final_only",
+          "EvalPrecision": "both",
+          "EvalSeed": 0,
+          "EvalStartStep": 0,
+          "FinalEvalStep": 100000,
+          "ImagineBatchLength": 16,
+          "ImagineBatchSize": 1024,
+          "ImagineContextLength": 8,
+          "ImagineDemonstrationBatchSize": 256,
+          "NumEnvs": 1,
+          "Retrieval": {
+            "additive_z_score_threshold": 4.0,
+            "anchor_offset": -2,
+            "anchor_weight": 0.0625,
+            "anchor_weight_r": 1,
+            "batch_size_reduction": "retrieved",
+            "dynamic_warmup_delay_steps": 0,
+            "dynamic_warmup_multiplier": 2.6,
+            "dynamic_warmup_target_steps": 20000,
+            "ema_alpha": 0.01,
+            "enable": [
+              "baseline"
+            ],
+            "global_rebuild_cooldown": 2000,
+            "global_rebuild_enable": true,
+            "global_rebuild_threshold": 0.06,
+            "hash_bits": 10,
+            "hash_sample_mode": "probs",
+            "hash_target_pairs": [],
+            "max_anchors": 16,
+            "max_bucket_size": 1000000000,
+            "max_contexts": 256,
+            "max_pca_samples": 100000,
+            "max_warmup_steps": 90000,
+            "min_warmup_steps": 5000,
+            "multiplier": 16,
+            "neighbor_source": "retrieval",
+            "save_warmup": false,
+            "score_combination": "multiply",
+            "target": 16,
+            "td_error_z_score_threshold": 3.5,
+            "threshold": 1.0,
+            "trigger_mode": "z_score",
+            "use_pca": true,
+            "value_signal": "value_diff",
+            "warmup_offset_pairs": [],
+            "warmup_steps": 50000,
+            "z_score_threshold": 3.5
+          },
+          "SampleMaxSteps": 102000,
+          "SaveEverySteps": 50000,
+          "SeedScreenMinReturn": 500.0,
+          "SeedScreenSteps": 0,
+          "TrainAgentEverySteps": 1,
+          "TrainDynamicsEverySteps": 1,
+          "UseDemonstration": false
+        },
+        "Models": {
+          "Agent": {
+            "EntropyCoef": 0.0003,
+            "Gamma": 0.985,
+            "HiddenDim": 512,
+            "Lambda": 0.95,
+            "NumLayers": 2
+          },
+          "WorldModel": {
+            "InChannels": 3,
+            "TransformerHiddenDim": 512,
+            "TransformerMaxLength": 64,
+            "TransformerNumHeads": 8,
+            "TransformerNumLayers": 2
+          }
+        },
+        "Performance": {
+          "BatchScalarLogging": true,
+          "DisableDistributionValidation": true,
+          "ProjectedKVCache": true,
+          "RetrievalStatisticsMode": "vectorized",
+          "VectorizedReplaySampling": true
+        },
+        "Task": "JointTrainAgent"
+      },
+      "stages": [
+        {
+          "key": "baseline",
+          "setting": "Baseline",
+          "hash_bits": null,
+          "target": null,
+          "local_name": "PrivateEye-seed3333-queue-f15ba0929f7b46c1914624d2ac09f52d_baseline"
+        }
+      ],
+      "warmup_source": "/mnt/hdd_4A/choemj/STORM-1/ckpt/PrivateEye-3333_WarmupSweep/shared_warmup_51262",
+      "resume_warmup": "/mnt/hdd_4A/choemj/STORM-1/ckpt/PrivateEye-3333_WarmupSweep/shared_warmup_51262",
+      "warmup_step": 51262,
+      "warmup_id": "a79f49dadace5c1fd456",
+      "plan_sources": {
+        "baseline": "/mnt/hdd_4A/choemj/STORM-1/ckpt/PrivateEye-3333_WarmupSweep/shared_warmup_51262"
+      }
     }
   ],
-  "campaign_id": "hash-grid-d2791bc31f2c76a2",
-  "created_at": "2026-12-15T04:06:11.354819+00:00",
+  "campaign_id": "hash-grid-083b8f9a252c4733",
+  "created_at": "2026-12-17T05:40:53.819790+00:00",
   "experiment_name": "hash-grid-anchor-rehash-combined",
   "experiment_names": [
     "hash-grid-anchor-rehash-20261125",
@@ -32427,6 +33507,7 @@
     "hash-grid-anchor-rehash-3090-retrieval-only-20261127",
     "hash-grid-anchor-rehash-3090-additions-retrieval-only-20261127",
     "hash-grid-anchor-rehash-3090-roadrunner-retrieval-only-20261127",
+    "hash-grid-anchor-rehash-3090-baseline-backfill-20261210",
     "a6000-20261126-grid",
     "a6000-20261130-qualified-grid-additions",
     "a6000-20261201-reinforcement-baseline-03",
