@@ -13,6 +13,7 @@ from frostbite_coverage import TRACE_VERSION, write_json
 
 
 UNKNOWN, UP, NO_UP = range(3)
+CALIBRATION_VERSION = 2  # Earlier calibrations used randomly initialized model weights.
 PERCENTILES = {"q95": 95, "q99": 99, "q995": 99.5}
 TRANSITION_KEYS = ("ram77", "reward", "episode", "life", "terminated", "truncated", "life_loss")
 
@@ -122,7 +123,9 @@ def encode_trace(trace, checkpoint, config, device_name, batch_size, end=None):
                        transformer_max_length=settings.TransformerMaxLength,
                        transformer_hidden_dim=settings.TransformerHiddenDim,
                        transformer_num_layers=settings.TransformerNumLayers,
-                       transformer_num_heads=settings.TransformerNumHeads).to(device).eval()
+                       transformer_num_heads=settings.TransformerNumHeads)
+    model.load_state_dict(state)
+    model.to(device).eval()
     model.use_amp = False
     size = trace.steps if end is None else end
     features = np.empty((size, model.stoch_flattened_dim), dtype=np.float32)
@@ -170,6 +173,23 @@ def calibrate_thresholds(trace, features, pairs, seed):
             values = np.clip(np.concatenate(similarities), -1.0, 1.0)
             return {key: float(np.percentile(values, percentile)) for key, percentile in PERCENTILES.items()}
     raise ValueError("Pilot has too few nonoverlapping anchor/candidate pairs to calibrate the threshold")
+
+
+def calibrate(pilot, checkpoint, config, device, batch_size, pairs=50_000, seed=2027):
+    if pairs < 1:
+        raise ValueError("Pilot pair count must be positive")
+    trace = Trace(pilot)
+    features = encode_trace(trace, checkpoint, config, device, batch_size)
+    thresholds = calibrate_thresholds(trace, features, pairs, seed)
+    return dict(calibration_version=CALIBRATION_VERSION, pilot=str(pilot.resolve()),
+                pilot_seed=trace.metadata["seed"], encoder_checkpoint=str(checkpoint.resolve()),
+                encoder_config=str(config.resolve()), checkpoint_sha256=sha256(checkpoint),
+                config_sha256=sha256(config), pairs=pairs, random_seed=seed, thresholds=thresholds)
+
+
+def validate_calibration(calibration):
+    if calibration.get("calibration_version") != CALIBRATION_VERSION:
+        raise ValueError("Recalibrate with the trained encoder using a new calibration file and a new output dataset")
 
 
 @dataclass
@@ -366,19 +386,12 @@ def main(argv=None):
         if args.encoder_batch_size < 1:
             raise ValueError("Encoder batch size must be positive")
         if args.command == "calibrate":
-            if args.pairs < 1:
-                raise ValueError("Pilot pair count must be positive")
-            trace = Trace(args.pilot)
-            features = encode_trace(trace, args.encoder_checkpoint, args.encoder_config,
-                                    args.device, args.encoder_batch_size)
-            thresholds = calibrate_thresholds(trace, features, args.pairs, args.seed)
-            result = dict(pilot=str(args.pilot.resolve()), pilot_seed=trace.metadata["seed"],
-                          encoder_checkpoint=str(args.encoder_checkpoint.resolve()),
-                          encoder_config=str(args.encoder_config.resolve()),
-                          checkpoint_sha256=sha256(args.encoder_checkpoint), config_sha256=sha256(args.encoder_config),
-                          pairs=args.pairs, random_seed=args.seed, thresholds=thresholds)
+            result = calibrate(args.pilot, args.encoder_checkpoint, args.encoder_config,
+                               args.device, args.encoder_batch_size, args.pairs, args.seed)
         else:
-            trace, calibrated = Trace(args.trace), read_metrics(args.calibration)
+            calibrated = read_metrics(args.calibration)
+            validate_calibration(calibrated)
+            trace = Trace(args.trace)
             if calibrated["pilot_seed"] == trace.metadata["seed"]:
                 raise ValueError("Analyze with an independent pilot seed")
             end_step = trace.steps if args.end_step is None else args.end_step

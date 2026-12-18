@@ -267,7 +267,13 @@ resume checkpoints are removed after branch success.
 #### Collect scatter-plot data across servers
 
 From the repository root, list local coverage runs and export the completed ones.
-Use the `calibrate` command above once to initialize the dataset.
+The first collection creates `coverage/calibration.json` if needed. It uses
+the separate 20k trace from seed 1000074 and the 100k pure STORM checkpoint
+and config from `Frostbite-life_done-wm_2L512D8H-100k-seed6000_X`.
+To choose other inputs for a new calibration, pass
+`--pilot runs/PILOT_X/context_coverage`, `--encoder-checkpoint` and `--encoder-config`.
+Version 2 calibrations use the trained model weights. Recreate earlier calibrations
+and their scatter datasets under fresh paths.
 
 ```bash
 python frostbite_scatter_data.py --list
@@ -282,7 +288,8 @@ vertical axis. The defaults measure coverage over the full 100k run and use
 alignment at 100k. `--start-step`, `--end-step` and `--alignment-step` set the
 protocol when creating a new dataset.
 
-Commit the JSON and pull it on the next server. The collector reads the saved
+Commit `results/frostbite_scatter.json` and pull it on the next server.
+Run `python frostbite_scatter_data.py` there. The collector reads the saved
 protocol and calibration from that file and adds the completed local runs. For
 new measurements, make the same reference checkpoint and config available on
 each server. Pass their local paths if they differ from the recorded paths.

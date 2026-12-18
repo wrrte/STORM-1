@@ -10,7 +10,10 @@ from unittest.mock import patch
 import numpy as np
 
 from frostbite_coverage import CoverageRecorder, RAM_INFO_KEY, coverage_overrides, sampled_endpoint_ids
-from frostbite_coverage_analysis import NO_UP, UNKNOWN, UP, Trace, analyze_batches, main, replay_outcomes, sha256
+from frostbite_coverage_analysis import (
+    CALIBRATION_VERSION, NO_UP, UNKNOWN, UP, Trace, analyze_batches, encode_trace, main,
+    replay_outcomes, sha256, validate_calibration,
+)
 from queue_train import ROOT, TrainingQueue
 
 
@@ -82,7 +85,8 @@ class FrostbiteCoverageTests(unittest.TestCase):
         reference = self.root / "reference"
         reference.touch()
         calibration = self.root / "calibration.json"
-        calibration.write_text(json.dumps(dict(pilot_seed=43, encoder_checkpoint=str(reference),
+        calibration.write_text(json.dumps(dict(calibration_version=CALIBRATION_VERSION, pilot_seed=43,
+                                               encoder_checkpoint=str(reference),
                                                encoder_config=str(reference), checkpoint_sha256=sha256(reference),
                                                config_sha256=sha256(reference), thresholds=dict(q99=.9))))
         output = self.root / "metrics.json"
@@ -92,6 +96,19 @@ class FrostbiteCoverageTests(unittest.TestCase):
                 main(args + flags)
                 data = json.loads(output.read_text())
                 self.assertEqual((data["start_step"], data["end_step"], data["counts"]["updates"]), expected)
+
+    def test_reference_encoder_applies_the_checkpoint(self):
+        import torch
+
+        with patch("sub_models.world_models.WorldModel") as model, patch("utils.load_config"), \
+                patch("torch.load") as load:
+            state = {"storm_transformer.stem.0.weight": torch.zeros(1, 1028)}
+            load.return_value = state
+            model.return_value.stoch_flattened_dim = 1024
+            encode_trace(SimpleNamespace(steps=0, parts=[]), "checkpoint", "config", "cpu", 16)
+            model.return_value.load_state_dict.assert_called_once_with(state)
+        with self.assertRaisesRegex(ValueError, "Recalibrate"):
+            validate_calibration({"thresholds": {"q99": 1.0}})
 
     def test_scatter_collection_merges_seeds_from_separate_run_directories(self):
         from frostbite_scatter_data import collect
@@ -118,24 +135,29 @@ class FrostbiteCoverageTests(unittest.TestCase):
         first = self.root / "first" / "runs"
         second = self.root / "second" / "runs"
         make_run(first, "Frostbite-first_X", 41)
+        make_run(first, "Frostbite-pilot_X", 1000074)
         make_run(second, "Frostbite-second_X", 42)
         reference = first.parent / "reference"
         other_copy = second.parent / "reference"
         for path in (reference, other_copy):
             path.write_bytes(b"shared reference")
-        calibration = self.root / "calibration.json"
-        calibration.write_text(json.dumps(dict(pilot_seed=99, encoder_checkpoint=str(reference),
-                                               encoder_config=str(reference), checkpoint_sha256=sha256(reference),
-                                               config_sha256=sha256(reference), thresholds=dict(q99=.9))))
+        calibration = self.root / "coverage" / "calibration.json"
         output = self.root / "results" / "frostbite_scatter.json"
         args = SimpleNamespace(list=False, runs_dir=first, output=output, run=["41"], calibration=calibration,
-                               encoder_checkpoint=None, encoder_config=None, device="cpu", encoder_batch_size=16,
+                               pilot=None, encoder_checkpoint=reference, encoder_config=reference,
+                               device="cpu", encoder_batch_size=16,
                                start_step=None, end_step=None, alignment_step=None)
         with patch("frostbite_scatter_data.FINAL_STEP", 40), patch(
             "frostbite_scatter_data.encode_trace", return_value=np.ones((40, 1), dtype=np.float32)
         ) as encoder:
-            collect(args)
-            args.runs_dir, args.run, args.calibration = second, [], None
+            with patch("frostbite_coverage_analysis.encode_trace",
+                       return_value=np.ones((40, 1), dtype=np.float32)):
+                collect(args)
+            saved = json.loads(calibration.read_text())
+            self.assertEqual(saved["pilot_seed"], 1000074)
+            self.assertEqual(saved, json.loads(output.read_text())["calibration"])
+            args.runs_dir, args.run = second, []
+            args.calibration = second.parent / "coverage" / "calibration.json"
             args.encoder_checkpoint, args.encoder_config = other_copy, other_copy
             collect(args)
             combined = output.read_bytes()

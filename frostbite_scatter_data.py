@@ -6,11 +6,15 @@ from pathlib import Path
 import re
 
 from frostbite_coverage import TRACE_VERSION, write_json
-from frostbite_coverage_analysis import Trace, analyze_batches, encode_trace, ratio, read_metrics, sha256
+from frostbite_coverage_analysis import (
+    Trace, analyze_batches, calibrate, encode_trace, ratio, read_metrics, sha256, validate_calibration,
+)
 from queue_train import locked
 
 
 FINAL_STEP = 100_000
+DEFAULT_PILOT_SEED = 1000074
+REFERENCE_RUN = "Frostbite-life_done-wm_2L512D8H-100k-seed6000_X"
 DATASET_VERSION = 1
 CALIBRATION_KEYS = ("pilot_seed", "checkpoint_sha256", "config_sha256", "thresholds")
 
@@ -95,6 +99,37 @@ def local_result(run, manifest, alignment_step):
     return "complete", (row, comparison)
 
 
+def initial_calibration(args, collected_seeds):
+    path = args.calibration or Path("coverage/calibration.json")
+    if path.resolve() == args.output.resolve():
+        raise ValueError("Choose different files for --calibration and --output")
+    if path.is_file():
+        return read_metrics(path)
+
+    pilot = args.pilot
+    if pilot is None:
+        matches = selected_runs(args.runs_dir, [str(DEFAULT_PILOT_SEED)])
+        if not matches:
+            raise ValueError(f"Missing {path} and pilot seed {DEFAULT_PILOT_SEED}. "
+                             "Supply --pilot runs/PILOT_X/context_coverage or a saved calibration")
+        pilot = next(iter(matches)) / "context_coverage"
+    pilot_seed = read_metrics(pilot / "manifest.json")["seed"]
+    if pilot_seed in collected_seeds:
+        raise ValueError("Choose an independent --pilot outside the collected seeds")
+
+    checkpoint = args.encoder_checkpoint or args.runs_dir.parent / "ckpt" / REFERENCE_RUN / "world_model_100000.pth"
+    config = args.encoder_config or args.runs_dir / REFERENCE_RUN / "config.yaml"
+    for source, option in ((checkpoint, "--encoder-checkpoint"), (config, "--encoder-config")):
+        if not source.is_file():
+            raise ValueError(f"Missing {source}. Supply {option} to initialize {path}")
+    print(f"Calibrating {path} with pilot seed {pilot_seed} and {checkpoint}", flush=True)
+    calibration = calibrate(pilot, checkpoint, config, args.device, args.encoder_batch_size)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_json(path, calibration)
+    print(f"Saved {path} (q99={calibration['thresholds']['q99']:.8g})", flush=True)
+    return calibration
+
+
 def reference_files(calibration, args):
     checkpoint = args.encoder_checkpoint or Path(calibration["encoder_checkpoint"])
     config = args.encoder_config or Path(calibration["encoder_config"])
@@ -118,6 +153,14 @@ def collect(args):
         dataset = read_metrics(args.output) if args.output.is_file() else None
         if dataset is not None and dataset.get("version") != DATASET_VERSION:
             raise ValueError(f"Unsupported scatter dataset: {args.output}")
+        if dataset is not None:
+            calibration = dataset["calibration"]
+            validate_calibration(calibration)
+            if args.calibration and args.calibration.is_file():
+                supplied = read_metrics(args.calibration)
+                validate_calibration(supplied)
+                if any(supplied[k] != calibration[k] for k in CALIBRATION_KEYS):
+                    raise ValueError("The supplied calibration differs from the existing dataset")
         protocol = dataset["protocol"] if dataset is not None else {}
         settings = dict(start_step=args.start_step, end_step=args.end_step, alignment_step=args.alignment_step)
         defaults = dict(start_step=0, end_step=FINAL_STEP, alignment_step=FINAL_STEP)
@@ -158,14 +201,9 @@ def collect(args):
             print(f"{args.output}: {len(dataset['runs'])} runs, no new rows", flush=True)
             return
 
-        calibration = read_metrics(args.calibration) if args.calibration else None
-        if dataset is not None:
-            existing = dataset["calibration"]
-            if calibration is not None and any(calibration[k] != existing[k] for k in CALIBRATION_KEYS):
-                raise ValueError("The supplied calibration differs from the existing dataset")
-            calibration = existing
-        if calibration is None:
-            raise ValueError("Supply --calibration for the first collection; see the Frostbite context coverage README")
+        if dataset is None:
+            calibration = initial_calibration(args, saved)
+            validate_calibration(calibration)
         if any(row["seed"] == calibration["pilot_seed"] for _, row in pending):
             raise ValueError("The calibration pilot must be independent of the collected seeds")
         checkpoint, config = reference_files(calibration, args)
@@ -199,7 +237,10 @@ def main():
     parser.add_argument("--run", action="append", default=[],
                         help="Restrict to a local run name, seed or W&B ID. Repeat for multiple runs")
     parser.add_argument("--list", action="store_true", help="Show local coverage run status without analyzing")
-    parser.add_argument("--calibration", type=Path, help="Calibration JSON for the initial dataset")
+    parser.add_argument("--calibration", type=Path,
+                        help="Read or create the initial calibration (default: coverage/calibration.json)")
+    parser.add_argument("--pilot", type=Path,
+                        help="Independent context_coverage directory for new calibration (default: seed 1000074)")
     parser.add_argument("--encoder-checkpoint", type=Path, help="Local copy of the calibrated checkpoint")
     parser.add_argument("--encoder-config", type=Path, help="Local copy of the calibrated config")
     parser.add_argument("--start-step", type=int, help="Coverage start; defaults to 0 for a new dataset")
