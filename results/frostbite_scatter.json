@@ -45,7 +45,8 @@
       "anchor_slot_rate": 0.030686890003637245,
       "neighbors_per_anchor": 5.260388434703747,
       "total_pairs": 16066857,
-      "pairs_per_batch": 162.33083777885548
+      "pairs_per_batch": 162.33083777885548,
+      "alignment_kendall": 0.05167050862623485
     },
     {
       "seed": 2000004,
