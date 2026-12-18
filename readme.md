@@ -176,6 +176,34 @@ Otherwise it uses the last complete checkpoint or the shared warmup, restarting
 only the unfinished branch. This is not an exact mid-episode ALE-state restore.
 Checkpoint publication is atomic; partially written checkpoints are ignored.
 
+### Fill each assigned game to five shared warmups
+
+Run the setup once per server in the STORM environment. It detects local GPU
+models and reads the same allocation workbook as `check_shared_warmup_results.py`.
+
+```bash
+python enqueue_five_seeds.py --dry-run
+python enqueue_five_seeds.py
+bash 0_train.sh
+```
+
+Start additional cards with their usual `N_train.sh` scripts. Use
+`python stop.py --0` to finish the current stage and `python queue_status.py --all`
+to inspect decisions. Setup skips active groups and games with five warmups.
+Optional filters include `--gpu-type 3090` and `--games Alien Amidar`. Default
+priority is 10. Use `--priority` to change it at enqueue time.
+
+Existing registered warmups define the frozen mean baseline HNS. Missing
+baselines run first from their exact checkpoints. New candidates use a 50k
+shared warmup and the 100k BF16 baseline evaluation. All new scores must be
+available before selection. Accept the group if its mean reaches the old
+mean, or if each candidate reaches the individual minimum. That minimum is
+the old mean for a recommendation of four seeds and 0.1 HNS below it otherwise.
+On failure the queue deletes the lowest candidate's local collector and
+baseline artifacts, allocates one fresh seed and checks the combination again.
+Only accepted groups enter the seed registry. Queue history and remote W&B
+records are retained.
+
 ### Frostbite context coverage
 
 `--context-coverage` queues one standalone pure STORM run per Frostbite seed.

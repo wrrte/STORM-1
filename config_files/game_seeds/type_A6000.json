@@ -1006,6 +1006,66 @@
       "seed": 1000180,
       "enabled": true,
       "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000181,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000182,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000183,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000184,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000185,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000186,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000187,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000188,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000189,
+      "enabled": true,
+      "warmups": []
+    },
+    {
+      "game": "Frostbite",
+      "seed": 1000190,
+      "enabled": true,
+      "warmups": []
     }
   ]
 }
