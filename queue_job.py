@@ -63,6 +63,11 @@ class JobRunner:
                'STORM_QUEUE_STAGE': f"{self.job['id']}:{stage}",
                'STORM_GPU_TYPE': self.job['gpu_type'],
                'STORM_QUEUE_COLLECT_ONLY': '1' if collect else '0'}
+        if self.job.get('seed_fill') and not self.job.get('fill_reference'):
+            # Keep all local W&B attempts with the candidate, including interrupted runs.
+            log_dir = self.root / 'runs' / stage_run_name(command)
+            log_dir.mkdir(parents=True, exist_ok=True)
+            env['WANDB_DIR'] = str(log_dir)
         command = resume_command(command, root=self.root)
         start = self.control.allow_start() if self.control is not None else nullcontext(True)
         with start as allowed:
@@ -92,7 +97,8 @@ class JobRunner:
     def run(self, *, once=False):
         from warmup_catalog import discover, choose_warmup, request_config, branch_commands, prune_replaced
         job, queue = self.job, self.queue
-        if self.control is not None and self.control.stop_file.exists():
+        if (self.control is not None and self.control.stop_file.exists()
+                and not (job.get('seed_fill') and 'baseline' in job.get('completed_branches', ()))):
             return 0
         if job.get('context_coverage') and not job.get('plan'):
             directory = queue.directory / 'requests' / job['id']
@@ -105,8 +111,16 @@ class JobRunner:
                 str(self.root / 'D_TRAJ' / f"{job['game']}.pkl"), '--context-coverage']}
             queue.update_job(job)
         if not job.get('plan'):
-            report = discover(job['gpu_type'], root=self.root, queue_dir=queue.directory, seed_dir=queue.seed_directory)
+            def inventory():
+                return discover(job['gpu_type'], root=self.root, queue_dir=queue.directory,
+                                seed_dir=queue.seed_directory, candidate_id=job['id'])
+
+            report = inventory()
+            if job.get('fill_reference'):
+                report['available'] = [r for r in report['available'] if r['source'] == job['fill_reference']]
             record, incompatible = choose_warmup(job, report)
+            if record is None and job.get('fill_reference'):
+                raise ValueError(f"Original shared warmup unavailable or incompatible: {job['fill_reference']}")
             if record is None:
                 conf = request_config(job)
                 conf.JointTrainAgent.Retrieval.enable = ['baseline']
@@ -118,17 +132,20 @@ class JobRunner:
                 config = directory / 'collector.yaml'
                 write_atomic(config, conf.dump())
                 name = job['name'] + '_collector'
+                trajectory = self.root / 'D_TRAJ' / f"{job['game']}.pkl"
+                if job['game'] == 'Freeway' and not trajectory.exists():
+                    trajectory = self.root / 'Freeway.pkl'
                 command = [job['python'], '-u', str(self.root / 'train.py'), '-n', name,
                            '-seed', str(job['seed']), '-config_path', str(config),
                            '-env_name', f"ALE/{job['game']}-v5",
-                           '-trajectory_path', str(self.root / 'D_TRAJ' / f"{job['game']}.pkl")]
+                           '-trajectory_path', str(trajectory)]
                 if not self.has_completion_marker(command, 'collect'):
                     code = self.execute(command, 'collect', collect=True)
                     if code is None:
                         return 0
                     if code or self.stopping:
                         return code or 143
-                report = discover(job['gpu_type'], root=self.root, queue_dir=queue.directory, seed_dir=queue.seed_directory)
+                report = inventory()
                 record, _ = choose_warmup(job, report)
                 if record is None:
                     raise ValueError('Collector completed without publishing a compatible shared warmup')
@@ -138,9 +155,9 @@ class JobRunner:
             job['resume_warmup'] = record['resume_warmup']
             job['plan'] = branch_commands(job, record, root=self.root)
             queue.update_job(job)  # Pin the source and exact plan before training starts.
-            removed = prune_replaced(job, record, incompatible, queue, root=self.root)
-            for source in removed:
-                print(f"Removed replaced incompatible warmup: {source}", flush=True)
+            if not job.get('seed_fill'):
+                for source in prune_replaced(job, record, incompatible, queue, root=self.root):
+                    print(f"Removed replaced incompatible warmup: {source}", flush=True)
         completed = job.setdefault('completed_branches', [])
         for stage, command in job['plan'].items():
             if stage in completed:
@@ -156,6 +173,9 @@ class JobRunner:
                 self.ran_branch = True
             completed.append(stage)
             queue.update_job(job)
+        if job.get('seed_fill') and 'baseline' in completed:
+            from enqueue_five_seeds import record_baseline
+            record_baseline(queue, job, root=self.root)
         return 0
 
 

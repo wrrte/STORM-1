@@ -6,7 +6,7 @@ import sys
 
 from queue_train import (ROOT, SEED_DIR, PAIR_PREFIX, TrainingQueue, canonical_game,
                          gpu_type, pair_key, override_args, read_seed_files, save_seed_files, locked,
-                         experiment_name)
+                         experiment_name, screening_pairs)
 
 
 def validate_overrides(config_path, overrides):
@@ -136,8 +136,12 @@ def main(argv=None):
         # Catalog lock also protects user selection merges from concurrent enqueuers/discovery.
         with locked(queue.directory / "catalog.lock"):
             selections = read_seed_files()
+            with queue.connect() as db:
+                reserved = screening_pairs(db)
             for game, seed in pairs:
                 key = pair_key(game, seed)
+                if key in reserved:
+                    raise ValueError(f"{key} is still being screened")
                 entry = selections.setdefault(key, dict(game=canonical_game(game), seed=seed,
                                                          gpu_type=model, enabled=True, warmups=[]))
                 if entry["gpu_type"] != model:

@@ -225,7 +225,8 @@ def collect_rows(manifest, live_jobs, root, cached=None, remote=None, remote_iss
     return output
 
 
-def warmup_reference_scores(manifest, rows, root, references, *, project=None, live_jobs=None):
+def warmup_reference_scores(manifest, rows, root, references, *, project=None, live_jobs=None,
+                            include_hash_baselines=False):
     """Pick a representative score for each exact warmup in the frozen cohort."""
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
@@ -257,7 +258,7 @@ def warmup_reference_scores(manifest, rows, root, references, *, project=None, l
                 prefix = identity[:4]
                 sweep_cutoffs[prefix] = min(sweep_cutoffs.get(prefix, job['created']), job['created'])
 
-    if manifest.get('axis') == THRESHOLD_AXIS:
+    if include_hash_baselines or manifest.get('axis') == THRESHOLD_AXIS:
         reference_path, reference_csv, _ = report_paths(DEFAULT_REPORT, results_dir=root/'results')
         if reference_path.is_file():
             reference_manifest = load_manifest(reference_path)

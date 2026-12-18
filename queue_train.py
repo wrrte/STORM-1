@@ -1,6 +1,6 @@
 """Durable priority queues shared by workers of the same GPU model."""
 import argparse
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, nullcontext
 import fcntl
 import hashlib
 from itertools import islice
@@ -228,6 +228,21 @@ def game_seed_owners(db):
     return owners
 
 
+def screening_jobs(db):
+    rows = db.execute("""SELECT payload,priority FROM jobs WHERE payload LIKE '%"seed_fill"%' ORDER BY seq""")
+    for payload, priority in rows:
+        job = json.loads(payload)
+        if job.get("seed_fill"):
+            job["priority"] = priority
+            yield job
+
+
+def screening_pairs(db):
+    """Keep provisional seeds private until their whole group is accepted."""
+    return {pair_key(job["game"], job["seed"]): job["id"] for job in screening_jobs(db)
+            if not job.get("fill_reference") and not job.get("fill_result")}
+
+
 class TrainingQueue:
     """SQLite transactions make claims, recovery and reprioritization atomic."""
     def __init__(self, directory=QUEUE_DIR, seed_directory=None):
@@ -298,11 +313,11 @@ class TrainingQueue:
             for entry in selections.values():
                 self.own_seed(db, entry["game"], entry["seed"], gpu_type(entry["gpu_type"]))
 
-    def allocate_seeds(self, model, count, *, reserve=True):
+    def allocate_seeds(self, model, count, *, reserve=True, db=None):
         model = gpu_type(model)
         if count < 1:
             raise ValueError("Seed count must be positive")
-        with self.connect() as db:
+        with self.connect() if db is None else nullcontext(db) as db:
             row = db.execute("SELECT start,end FROM seed_ranges WHERE gpu_type=?", (model,)).fetchone()
             if model in SEED_RANGES:
                 start, end = SEED_RANGES[model]
@@ -327,17 +342,22 @@ class TrainingQueue:
                 db.executemany("INSERT INTO seed_reservations VALUES(?)", ((seed,) for seed in result))
             return result
 
-    def enqueue_jobs(self, specs, model=None, python=sys.executable, priority=0):
+    def enqueue_jobs(self, specs, model=None, python=sys.executable, priority=0, *, db=None):
         added, skipped = [], 0
-        with self.connect() as db:
+        with self.connect() if db is None else nullcontext(db) as db:
             prepared, experiments = [], {}
             existing_ids = None
+            reserved = screening_pairs(db)
             for spec in specs:
                 kind = gpu_type(spec.get("gpu_type", model or ""))
                 job = dict(spec, game=canonical_game(spec["game"]), gpu_type=kind,
                            python=str(Path(python).absolute()))
                 # Runtime progress never changes the identity of a requested experiment.
                 identity = {k: job.get(k) for k in ("game", "seed", "gpu_type", "config_text", "overrides", "python")}
+                if pair_key(job["game"], job["seed"]) in reserved:
+                    raise ValueError(f"{job['game']}/{job['seed']} is still being screened")
+                if job.get("seed_fill"):
+                    identity["seed_fill"] = job["seed_fill"]["group"]
                 if job.get("context_coverage"):
                     identity["context_coverage"] = True
                 if job.get("threshold_target_pairs"):

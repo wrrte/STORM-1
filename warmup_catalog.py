@@ -10,7 +10,7 @@ import zipfile
 
 from queue_train import (ROOT, QUEUE_DIR, SEED_DIR, PAIR_PREFIX, TrainingQueue, game_seed_owners,
                          canonical_game, gpu_type, json_line, locked, pair_key, save_seed_files,
-                         read_seed_files, write_atomic, override_args)
+                         read_seed_files, screening_pairs, write_atomic, override_args)
 
 sys.path.insert(0, str(ROOT.parent))
 
@@ -181,7 +181,8 @@ def warmup_sources(root=ROOT, *, include_unpublished=False):
     return sorted(candidates)
 
 
-def discover(model, *, root=ROOT, queue_dir=QUEUE_DIR, seed_dir=SEED_DIR, refresh=False, persist=True):
+def discover(model, *, root=ROOT, queue_dir=QUEUE_DIR, seed_dir=SEED_DIR, refresh=False, persist=True,
+             candidate_id=None):
     """Incremental discovery on enqueue and execution; metadata is the publication marker."""
     model = gpu_type(model)
     queue = TrainingQueue(queue_dir, seed_dir)
@@ -193,10 +194,11 @@ def discover(model, *, root=ROOT, queue_dir=QUEUE_DIR, seed_dir=SEED_DIR, refres
         selections = read_seed_files(seed_dir)
         owners = {pair: entry["gpu_type"] for pair, entry in selections.items()}
         with queue.connect() as db:
+            screening = screening_pairs(db)
             for pair, owner in game_seed_owners(db).items():
                 if owners.setdefault(pair, owner) != owner:
                     raise ValueError(f"GPU assignment for {pair} differs between selections and queue")
-        records, excluded = [], []
+        records, excluded, private = [], [], []
         for source in sorted(candidates):
             name, stamp = relative(source, root), source_stamp(source)
             try:
@@ -216,6 +218,12 @@ def discover(model, *, root=ROOT, queue_dir=QUEUE_DIR, seed_dir=SEED_DIR, refres
                 if owners.get(pair, kind) != kind:
                     raise ValueError(f"{pair} is assigned to {owners[pair]}; warmup GPU is {kind}")
                 record["gpu_type"] = kind
+                if pair in screening:
+                    if screening[pair] == candidate_id:
+                        if not origin.is_file() or json.loads(origin.read_text()).get("job_id") != candidate_id:
+                            raise ValueError(f"Unexpected warmup owner for {pair}")
+                        private.append(record)
+                    continue
                 if persist:
                     materialize(record)
                 owners[pair] = kind
@@ -239,7 +247,7 @@ def discover(model, *, root=ROOT, queue_dir=QUEUE_DIR, seed_dir=SEED_DIR, refres
                       note="Untagged warmups use the supplied model or the GPU assigned to their registered path.")
         if persist:
             write_atomic(report_path, json.dumps(report, indent=2) + "\n")
-    return report
+    return dict(report, available=records + private)
 
 
 def resolve_prepared(source, *, root=ROOT, queue_dir=QUEUE_DIR):

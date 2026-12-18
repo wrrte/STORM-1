@@ -80,6 +80,15 @@ def stage_label(stage):
 
 
 def describe_job(job, inventory):
+    if job.get("seed_fill"):
+        label = "기존 warmup baseline 보충" if job.get("fill_reference") else "5시드 선별"
+        if "fill_hns" in job:
+            result = {"accepted": "채택", "rejected": "탈락"}.get(job.get("fill_result"), "조합 대기")
+            if job.get("fill_reference"):
+                result = "평가 완료"
+            return label, f"{job['fill_hns']:.6f} HNS · {result}"
+        stage = "baseline 평가" if job.get("plan") or job.get("fill_reference") else "신규 warmup 수집"
+        return label, stage
     if job.get("context_coverage"):
         done = int("baseline" in job.get("completed_branches", ()))
         return "pure STORM · Frostbite context coverage", f"{done}/1"
