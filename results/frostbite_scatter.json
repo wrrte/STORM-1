@@ -62,7 +62,10 @@
       "joint_given_anchor_update_rate": 0.9997373074008588,
       "contrasting_update_rate": 0.9965951341739412,
       "anchor_slot_rate": 0.030108989884542716,
-      "neighbors_per_anchor": 2.1687487186154546
+      "neighbors_per_anchor": 2.1687487186154546,
+      "alignment_kendall": 0.055474161036226245,
+      "total_pairs": 6505563,
+      "pairs_per_batch": 65.72869180407372
     },
     {
       "seed": 2000035,
@@ -78,7 +81,10 @@
       "joint_given_anchor_update_rate": 0.9999898965405755,
       "contrasting_update_rate": 0.9999292757840285,
       "anchor_slot_rate": 0.0316165562705858,
-      "neighbors_per_anchor": 5.058064142531606
+      "neighbors_per_anchor": 5.058064142531606,
+      "alignment_kendall": -0.18355069833576076,
+      "total_pairs": 15897182,
+      "pairs_per_batch": 160.61653330100225
     }
   ],
   "encoder_sha256": "6e24cdac870f3a7a7dde5934b0767cbf6e1ad17886bae02cffccc354a481e67d"
