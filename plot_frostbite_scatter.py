@@ -22,7 +22,7 @@ X_METRICS = {
 }
 
 
-def plot_dataset(dataset, output, x_metric, annotate_seeds=True):
+def plot_dataset(dataset, output, x_metric, annotate_seeds=True, threshold=None):
     protocol = dataset["protocol"]
     is_rate = x_metric.endswith("_rate")
     scale = 100 if is_rate else 1
@@ -31,6 +31,27 @@ def plot_dataset(dataset, output, x_metric, annotate_seeds=True):
         raise ValueError("No completed runs in the dataset")
     if len({row["seed"] for row in rows}) != len(rows):
         raise ValueError("Expected one row per seed")
+    seed_count = str(len(rows))
+    percentile = protocol["similarity_percentile"]
+    calibrated = dataset.get("calibration", {}).get("thresholds", {}).get(percentile)
+    similarity = f"Similarity {percentile}"
+    if calibrated is not None:
+        similarity = f"Cosine similarity ≥ {calibrated:.8g} ({percentile})"
+    if threshold is not None and threshold != calibrated:
+        key = str(threshold or 0.0)
+        similarity = f"Cosine similarity ≥ {key}"
+        missing = [str(row["seed"]) for row in rows if key not in row.get("threshold_metrics", {})]
+        if missing:
+            message = (f"Run frostbite_scatter_data.py --threshold {key} on the server with "
+                       "recorded batches for seeds " + ", ".join(missing))
+            if len(missing) == len(rows):
+                raise ValueError(message)
+            print(message)
+            seed_count = f"{len(rows) - len(missing)}/{len(rows)}"
+        # Only the selected threshold supplies pair statistics. Never substitute q99.
+        rows = [row for row in rows if key in row.get("threshold_metrics", {})]
+        if x_metric != "anchor_slot_rate":
+            rows = [{**row, x_metric: row["threshold_metrics"][key][x_metric]} for row in rows]
     if x_metric == "pairs_per_batch":
         missing = [str(row["seed"]) for row in rows if x_metric not in row]
         if missing:
@@ -69,9 +90,9 @@ def plot_dataset(dataset, output, x_metric, annotate_seeds=True):
     fig, axes = plt.subplots(1, len(panels), figsize=(5.5 * len(panels), 4.8),
                              sharex=True, layout="constrained")
     fig.suptitle(
-        f"Frostbite · {len(rows)} seeds\n"
+        f"Frostbite · {seed_count} seeds\n"
         f"Coverage window {protocol['start_step']:,}–{protocol['end_step']:,} steps"
-        f" · Similarity {protocol['similarity_percentile']}",
+        f" · {similarity}",
         fontsize=12,
     )
     for axis, (field, label, points) in zip(axes, panels):
@@ -105,14 +126,18 @@ def main():
     parser.add_argument("--input", type=Path, default=Path("results/frostbite_scatter.json"))
     parser.add_argument("--output", type=Path, help="Output figure path (PNG, PDF, SVG, etc.)")
     parser.add_argument("--x-metric", choices=X_METRICS, default="joint_update_rate")
+    parser.add_argument("--threshold", type=float, help="Plot a collected cosine cutoff (default: pilot q99)")
     parser.add_argument("--no-labels", action="store_true", help="Hide seed labels on the points")
     args = parser.parse_args()
-    output = args.output or args.input.with_name(f"{args.input.stem}_{args.x_metric}.png")
+    if args.threshold is not None and not -1 <= args.threshold <= 1:
+        parser.error("Cosine similarity thresholds must be between -1 and 1")
+    suffix = "" if args.threshold is None else f"_threshold_{args.threshold or 0.0}"
+    output = args.output or args.input.with_name(f"{args.input.stem}_{args.x_metric}{suffix}.png")
     try:
         if output.resolve() == args.input.resolve():
             raise ValueError("Choose a different output path from the input JSON")
         dataset = json.loads(args.input.read_text())
-        plot_dataset(dataset, output, args.x_metric, not args.no_labels)
+        plot_dataset(dataset, output, args.x_metric, not args.no_labels, args.threshold)
     except (OSError, KeyError, ValueError) as error:
         parser.error(str(error))
 

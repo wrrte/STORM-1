@@ -167,7 +167,10 @@ def prepare_encoder(dataset, args):
 
 def backfill_pairs(row, trace, start, end):
     """Recover the integer pair count from a legacy row and its recorded batch IDs."""
-    counts = count_batch_anchors(trace, start, end)
+    recover_pair_count(row, count_batch_anchors(trace, start, end))
+
+
+def recover_pair_count(row, counts):
     anchors = counts["anchors"]
     mean = row["neighbors_per_anchor"]
     if (counts["updates"] != row["imagination_batches"]
@@ -185,12 +188,26 @@ def backfill_pairs(row, trace, start, end):
     row.update(total_pairs=pairs, pairs_per_batch=pairs / counts["updates"])
 
 
+def scatter_metrics(metrics):
+    return dict(joint_batches=metrics["joint_updates"], total_pairs=metrics["neighbors"],
+                pairs_per_batch=metrics["pairs_per_batch"], joint_update_rate=metrics["joint_update_rate"],
+                joint_given_anchor_update_rate=metrics["joint_given_anchor_update_rate"],
+                contrasting_update_rate=metrics["contrasting_update_rate"],
+                neighbors_per_anchor=metrics["neighbors_per_anchor"])
+
+
 def collect(args):
     if args.list:
         for run, manifest in selected_runs(args.runs_dir, args.run).items():
             status, _ = local_result(run, manifest, args.alignment_step or FINAL_STEP)
             print(f"{manifest['seed']}\t{status}\t{run.name}", flush=True)
         return
+
+    requested = {}
+    for value in getattr(args, "threshold", []):
+        if not -1 <= value <= 1:
+            raise ValueError("Cosine similarity thresholds must be between -1 and 1")
+        requested[str(value or 0.0)] = value
 
     with locked(args.output.with_name(args.output.name + ".lock")):
         dataset = read_metrics(args.output) if args.output.is_file() else None
@@ -199,6 +216,7 @@ def collect(args):
         if dataset is not None:
             calibration = dataset["calibration"]
             validate_calibration(calibration)
+            requested.pop(str(float(calibration["thresholds"]["q99"])), None)
             if args.calibration and args.calibration.is_file():
                 supplied = read_metrics(args.calibration)
                 validate_calibration(supplied)
@@ -240,7 +258,11 @@ def collect(args):
                     previous["alignment_kendall"] = row["alignment_kendall"]
                     upgraded = True
                     print(f"{run.name}: added Kendall τ_b = {row['alignment_kendall']:.6f}", flush=True)
-                if "pairs_per_batch" not in previous:
+                missing_thresholds = {key: value for key, value in requested.items()
+                                      if key not in previous.get("threshold_metrics", {})}
+                if missing_thresholds:
+                    pending.append((run, previous, missing_thresholds))
+                elif "pairs_per_batch" not in previous:
                     print(f"{run.name}: counting anchors from recorded batch IDs", flush=True)
                     backfill_pairs(previous, Trace(run / "context_coverage"), start, end)
                     upgraded = True
@@ -249,10 +271,12 @@ def collect(args):
                     print(f"{run.name}: already collected", flush=True)
                 continue
             saved[row["seed"]] = row
-            pending.append((run, row))
+            pending.append((run, row, requested.copy()))
 
         if dataset is not None:
-            missing = [str(row["seed"]) for row in dataset["runs"] if "pairs_per_batch" not in row]
+            pending_seeds = {row["seed"] for _, row, _ in pending}
+            missing = [str(row["seed"]) for row in dataset["runs"]
+                       if "pairs_per_batch" not in row and row["seed"] not in pending_seeds]
             if missing:
                 print("For pairs_per_batch, run the collector on the server with traces for seeds "
                       + ", ".join(missing), flush=True)
@@ -273,31 +297,44 @@ def collect(args):
         if dataset is None:
             calibration = initial_calibration(args, saved)
             validate_calibration(calibration)
-        if any(row["seed"] == calibration["pilot_seed"] for _, row in pending):
+        if any(row["seed"] == calibration["pilot_seed"] for _, row, _ in pending):
             raise ValueError("The calibration pilot must be independent of the collected seeds")
         if dataset is None:
             dataset = dict(version=DATASET_VERSION, protocol=protocol, calibration=calibration, runs=[])
         checkpoint, config = prepare_encoder(dataset, args)
-        for run, row in pending:
+        q99 = calibration["thresholds"]["q99"]
+        for run, row, thresholds in pending:
+            new_run = "imagination_batches" not in row
+            if new_run:
+                thresholds.pop(str(float(q99)), None)
+                thresholds["q99"] = q99
             print(f"{run.name}: encoding observations through step {end:,}", flush=True)
             trace = Trace(run / "context_coverage")
             features = encode_trace(trace, checkpoint, config, args.device, args.encoder_batch_size, end=end)
-            threshold = {"q99": calibration["thresholds"]["q99"]}
-            print(f"Comparing up to {args.parallel_batches} imagination batches in parallel", flush=True)
-            coverage = analyze_batches(trace, features, threshold, start, end,
+            print(f"Comparing up to {args.parallel_batches} imagination batches in parallel "
+                  f"at thresholds {list(thresholds.values())}", flush=True)
+            coverage = analyze_batches(trace, features, thresholds, start, end,
                                        parallel_batches=args.parallel_batches, progress=True, scatter_only=True)
-            counts, metrics = coverage["counts"], coverage["metrics"]["q99"]
+            counts = coverage["counts"]
             if not counts["updates"]:
                 raise ValueError(f"No recorded imagination batches in the selected window for {run.name}")
-            row.update(imagination_batches=counts["updates"], joint_batches=metrics["joint_updates"],
-                       total_pairs=metrics["neighbors"], pairs_per_batch=metrics["pairs_per_batch"],
-                       joint_update_rate=metrics["joint_update_rate"],
-                       joint_given_anchor_update_rate=metrics["joint_given_anchor_update_rate"],
-                       contrasting_update_rate=metrics["contrasting_update_rate"],
-                       anchor_slot_rate=ratio(counts["anchor_slots"], counts["slots"]),
-                       neighbors_per_anchor=metrics["neighbors_per_anchor"])
-            dataset["runs"].append(row)
-            dataset["runs"].sort(key=lambda entry: entry["seed"])
+            anchor_rate = ratio(counts["anchor_slots"], counts["slots"])
+            if not new_run and (counts["updates"] != row["imagination_batches"]
+                                or anchor_rate != row["anchor_slot_rate"]):
+                raise ValueError(f"Recorded batches disagree with saved coverage for seed {row['seed']}")
+            if not new_run and "pairs_per_batch" not in row:
+                # Every threshold uses the same deduplicated anchors.
+                anchors = next(iter(coverage["metrics"].values()))["anchors"]
+                recover_pair_count(row, dict(counts, anchors=anchors))
+            for key, metrics in coverage["metrics"].items():
+                if key == "q99":
+                    row.update(scatter_metrics(metrics))
+                else:
+                    row.setdefault("threshold_metrics", {})[key] = scatter_metrics(metrics)
+            if new_run:
+                row.update(imagination_batches=counts["updates"], anchor_slot_rate=anchor_rate)
+                dataset["runs"].append(row)
+                dataset["runs"].sort(key=lambda entry: entry["seed"])
             write_json(args.output, dataset)
             print(f"{args.output}: {len(dataset['runs'])} runs", flush=True)
 
@@ -311,6 +348,8 @@ def main():
     parser.add_argument("--list", action="store_true", help="Show local coverage run status without analyzing")
     parser.add_argument("--calibration", type=Path,
                         help="Read or create the initial calibration (default: coverage/calibration.json)")
+    parser.add_argument("--threshold", type=float, action="append", default=[],
+                        help="Also count pairs at this cosine cutoff. Repeat to share one analysis pass")
     parser.add_argument("--pilot", type=Path,
                         help="Independent context_coverage directory for new calibration (default: seed 1000074)")
     parser.add_argument("--encoder-checkpoint", type=Path, help="Local copy of the calibrated checkpoint")

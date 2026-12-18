@@ -188,11 +188,13 @@ class FrostbiteCoverageTests(unittest.TestCase):
                                pilot=None, encoder_checkpoint=reference, encoder_config=reference,
                                device="cpu", encoder_batch_size=16, parallel_batches=100,
                                start_step=None, end_step=None, alignment_step=None)
+        features = np.ones((40, 1), dtype=np.float32)
+        features[19] = 0.9
         with patch("frostbite_scatter_data.FINAL_STEP", 40), patch(
-            "frostbite_scatter_data.encode_trace", return_value=np.ones((40, 1), dtype=np.float32)
+            "frostbite_scatter_data.encode_trace", return_value=features
         ) as encoder:
             with patch("frostbite_coverage_analysis.encode_trace",
-                       return_value=np.ones((40, 1), dtype=np.float32)), patch(
+                       return_value=np.full((40, 1), 0.8, dtype=np.float32)), patch(
                 "frostbite_scatter_data.export_encoder",
                 side_effect=lambda checkpoint, config, path: path.write_bytes(b"portable weights")
             ):
@@ -259,6 +261,23 @@ class FrostbiteCoverageTests(unittest.TestCase):
             self.assertEqual(json.loads(remote.read_text()), json.loads(combined))
             self.assertEqual(encoder.call_count, 2)
             combined = remote.read_bytes()
+
+            # One pass for multiple cutoffs, including an inclusive boundary.
+            bundle.write_bytes(output.with_suffix(".encoder.pt").read_bytes())
+            args.threshold = [0.85, 0.95, 1.0]
+            collect(args)
+            self.assertEqual(encoder.call_count, 3)
+            custom = json.loads(remote.read_text())
+            self.assertEqual(custom["runs"][0], runs[0])
+            metrics = custom["runs"][1].pop("threshold_metrics")
+            self.assertEqual(custom, json.loads(combined))
+            self.assertEqual(metrics["0.85"]["pairs_per_batch"], 2.0)
+            self.assertEqual(metrics["0.95"]["pairs_per_batch"], 1.0)
+            self.assertEqual(metrics["1.0"]["pairs_per_batch"], 1.0)
+            combined = remote.read_bytes()
+            collect(args)
+            self.assertEqual(encoder.call_count, 3)
+            self.assertEqual(remote.read_bytes(), combined)
 
             make_run(second, "Frostbite-other-panel_X", 43, panel="incompatible")
             with self.assertRaisesRegex(ValueError, "different alignment panel"):

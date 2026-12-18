@@ -337,6 +337,21 @@ syncing the JSON between servers. The collector counts distinct anchors using
 recorded batch IDs and RAM, then recovers the exact integer pair total from
 the saved mean. This step skips encoding and similarity comparisons.
 
+To compare fixed cosine similarity cutoffs, run the collector on each server
+and sync the same scatter JSON between servers. For example,
+
+```bash
+python frostbite_scatter_data.py --threshold 0.85 --threshold 0.90
+python plot_frostbite_scatter.py --threshold 0.85 --x-metric pairs_per_batch
+```
+
+Each cutoff includes pairs with cosine similarity at least that value.
+Additional cutoffs share one encoding and similarity pass per run. The collector
+stores the results under each seed's `threshold_metrics` and skips cutoffs
+already collected for that seed. The original fields use the pilot q99 stored
+in the dataset. The plot uses q99 by default. For a custom cutoff the figure
+filename includes the cutoff, and the plot reports any missing seeds.
+
 A dead worker's running job is recovered when its lease lock is released.
 A surviving trainer retains that lock, preventing duplicate execution after a
 worker-only SIGKILL. Errors are recorded as failed jobs rather than retried in
