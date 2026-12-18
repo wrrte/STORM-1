@@ -44,6 +44,38 @@
       "contrasting_update_rate": 0.9997272065955383,
       "anchor_slot_rate": 0.030686890003637245,
       "neighbors_per_anchor": 5.260388434703747
+    },
+    {
+      "seed": 2000004,
+      "run_name": "Frostbite-seed2000004-queue-48e8e8a64d9d4f698784c310e51887ec_X",
+      "evaluation_return": 2837.0,
+      "evaluation_episodes": 20,
+      "evaluation_precision": "bf16",
+      "alignment_spearman": 0.06343275026750517,
+      "alignment_contexts": 11175,
+      "imagination_batches": 98976,
+      "joint_batches": 98949,
+      "joint_update_rate": 0.9997272065955383,
+      "joint_given_anchor_update_rate": 0.9997373074008588,
+      "contrasting_update_rate": 0.9965951341739412,
+      "anchor_slot_rate": 0.030108989884542716,
+      "neighbors_per_anchor": 2.1687487186154546
+    },
+    {
+      "seed": 2000035,
+      "run_name": "Frostbite-seed2000035-queue-523351a2c2b747d68acfcdc5786ceadf_X",
+      "evaluation_return": 2344.0,
+      "evaluation_episodes": 20,
+      "evaluation_precision": "bf16",
+      "alignment_spearman": -0.20494411060625503,
+      "alignment_contexts": 11173,
+      "imagination_batches": 98976,
+      "joint_batches": 98975,
+      "joint_update_rate": 0.9999898965405755,
+      "joint_given_anchor_update_rate": 0.9999898965405755,
+      "contrasting_update_rate": 0.9999292757840285,
+      "anchor_slot_rate": 0.0316165562705858,
+      "neighbors_per_anchor": 5.058064142531606
     }
   ],
   "encoder_sha256": "6e24cdac870f3a7a7dde5934b0767cbf6e1ad17886bae02cffccc354a481e67d"
