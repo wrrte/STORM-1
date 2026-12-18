@@ -85,6 +85,7 @@ def local_result(run, manifest, alignment_step):
     ):
         raise ValueError(f"Critic alignment does not match {run.name} at {alignment_step:,}")
     mean = stats["metrics"]["spearman"]["mean"]
+    kendall = stats["metrics"].get("kendall", {}).get("mean")
     if mean is None:
         return "undefined critic alignment", None
     if not math.isfinite(mean) or not math.isfinite(evaluation["episode_avg_return"]):
@@ -94,6 +95,10 @@ def local_result(run, manifest, alignment_step):
                evaluation_episodes=len(evaluation["episode_returns"]),
                evaluation_precision=evaluation["precision"],
                alignment_spearman=mean, alignment_contexts=stats["metrics"]["spearman"]["n"])
+    if kendall is not None:
+        if not math.isfinite(kendall):
+            raise ValueError(f"Nonfinite Kendall alignment for {run.name}")
+        row["alignment_kendall"] = kendall
     comparison = dict(alignment_data_sha256=protocol["data_sha256"],
                       alignment_seed=protocol["seed"], trace_version=manifest["version"],
                       batch_size=manifest["batch_size"], context_length=manifest["context_length"])
@@ -227,15 +232,21 @@ def collect(args):
             protocol = dict(**settings, **comparison, evaluation_step=FINAL_STEP, similarity_percentile="q99")
             previous = saved.get(row["seed"])
             if previous is not None:
-                if any(previous.get(key) != value for key, value in row.items()):
+                add_kendall = "alignment_kendall" in row and previous.get("alignment_kendall") is None
+                if any(previous.get(key) != value for key, value in row.items()
+                       if not (add_kendall and key == "alignment_kendall")):
                     raise ValueError(f"Seed {row['seed']} conflicts with an existing run in {args.output}")
+                if add_kendall:
+                    previous["alignment_kendall"] = row["alignment_kendall"]
+                    upgraded = True
+                    print(f"{run.name}: added Kendall τ_b = {row['alignment_kendall']:.6f}", flush=True)
                 if "pairs_per_batch" not in previous:
                     print(f"{run.name}: counting anchors from recorded batch IDs", flush=True)
                     backfill_pairs(previous, Trace(run / "context_coverage"), start, end)
                     upgraded = True
                     print(f"{run.name}: {previous['pairs_per_batch']:.6f} pairs per batch", flush=True)
-                    continue
-                print(f"{run.name}: already collected", flush=True)
+                elif not add_kendall:
+                    print(f"{run.name}: already collected", flush=True)
                 continue
             saved[row["seed"]] = row
             pending.append((run, row))

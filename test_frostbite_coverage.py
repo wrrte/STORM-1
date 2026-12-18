@@ -170,7 +170,8 @@ class FrostbiteCoverageTests(unittest.TestCase):
             (run / "final_evaluation.json").write_text(json.dumps(evaluation))
             alignment = run / "value_alignment" / "step_40"
             alignment.mkdir(parents=True)
-            stats = dict(run_name=name, checkpoint_step=40, metrics={"spearman": {"mean": 0.1, "n": 8}})
+            stats = dict(run_name=name, checkpoint_step=40,
+                         metrics={"spearman": {"mean": 0.1, "n": 8}, "kendall": {"mean": 0.06, "n": 8}})
             (alignment / "statistics.json").write_text(json.dumps(stats))
             (alignment / "protocol.json").write_text(json.dumps(dict(checkpoint_step=40, data_sha256=panel, seed=2027)))
 
@@ -226,6 +227,7 @@ class FrostbiteCoverageTests(unittest.TestCase):
             self.assertEqual([row["seed"] for row in runs], [41, 42])
             self.assertEqual([row["evaluation_return"] for row in runs], [41.0, 42.0])
             self.assertEqual([row["alignment_spearman"] for row in runs], [0.1, 0.1])
+            self.assertEqual([row["alignment_kendall"] for row in runs], [0.06, 0.06])
             self.assertEqual([row["joint_update_rate"] for row in runs], [1.0, 1.0])
             self.assertEqual([row["total_pairs"] for row in runs], [2, 2])
             self.assertEqual([row["pairs_per_batch"] for row in runs], [2.0, 2.0])
@@ -233,7 +235,7 @@ class FrostbiteCoverageTests(unittest.TestCase):
             # Upgrade only the local seed. Duplicate anchor slots must count once.
             legacy = json.loads(combined)
             for row in legacy["runs"]:
-                del row["total_pairs"], row["pairs_per_batch"]
+                del row["total_pairs"], row["pairs_per_batch"], row["alignment_kendall"]
             remote.write_text(json.dumps(legacy))
             bundle.unlink()
             collect(args)
@@ -246,6 +248,16 @@ class FrostbiteCoverageTests(unittest.TestCase):
             self.assertEqual(json.loads(remote.read_text()), json.loads(combined))
             self.assertEqual(encoder.call_count, 2)
             args.runs_dir, args.run = second, []
+            combined = remote.read_bytes()
+
+            # An existing pair count only needs the saved alignment summary.
+            legacy = json.loads(combined)
+            del legacy["runs"][1]["alignment_kendall"]
+            remote.write_text(json.dumps(legacy))
+            with patch("frostbite_scatter_data.Trace", side_effect=AssertionError("unexpected trace read")):
+                collect(args)
+            self.assertEqual(json.loads(remote.read_text()), json.loads(combined))
+            self.assertEqual(encoder.call_count, 2)
             combined = remote.read_bytes()
 
             make_run(second, "Frostbite-other-panel_X", 43, panel="incompatible")

@@ -36,13 +36,29 @@ def plot_dataset(dataset, output, x_metric, annotate_seeds=True):
         if missing:
             raise ValueError("Run frostbite_scatter_data.py on the server with recorded batches "
                              "for seeds " + ", ".join(missing) + " to add pairs_per_batch")
-    fields = ("evaluation_return", "alignment_spearman")
+    panels = [
+        ("evaluation_return", f"Mean evaluation return at {protocol['evaluation_step']:,} steps", rows),
+        ("alignment_spearman", f"Mean critic Spearman ρ at {protocol['alignment_step']:,} steps", rows),
+    ]
+    kendall_rows = [row for row in rows if row.get("alignment_kendall") is not None]
+    if len(kendall_rows) < len(rows):
+        missing = [str(row["seed"]) for row in rows if row.get("alignment_kendall") is None]
+        print("Missing Kendall τ_b for seeds " + ", ".join(missing)
+              + ". Run frostbite_scatter_data.py on the server with their alignment statistics.")
+    if kendall_rows:
+        label = rf"Mean critic Kendall $\tau_b$ at {protocol['alignment_step']:,} steps"
+        if len(kendall_rows) < len(rows):
+            label += f" ({len(kendall_rows)}/{len(rows)} seeds)"
+        panels.append(("alignment_kendall", label, kendall_rows))
     for row in rows:
-        for field in (x_metric, *fields):
-            if row[field] is None or not math.isfinite(row[field]):
-                raise ValueError(f"Seed {row['seed']} has an undefined {field}")
+        if row[x_metric] is None or not math.isfinite(row[x_metric]):
+            raise ValueError(f"Seed {row['seed']} has an undefined {x_metric}")
         if is_rate and not 0 <= row[x_metric] <= 1:
             raise ValueError(f"Seed {row['seed']} has a rate outside [0, 1]")
+    for field, _, points in panels:
+        for row in points:
+            if row[field] is None or not math.isfinite(row[field]):
+                raise ValueError(f"Seed {row['seed']} has an undefined {field}")
 
     x = [row[x_metric] * scale for row in rows]
     low, high = min(x), max(x)
@@ -50,32 +66,30 @@ def plot_dataset(dataset, output, x_metric, annotate_seeds=True):
     left = max(0, low - pad)
     right = min(100, high + pad) if is_rate else high + pad
 
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.8), sharex=True, layout="constrained")
+    fig, axes = plt.subplots(1, len(panels), figsize=(5.5 * len(panels), 4.8),
+                             sharex=True, layout="constrained")
     fig.suptitle(
         f"Frostbite · {len(rows)} seeds\n"
         f"Coverage window {protocol['start_step']:,}–{protocol['end_step']:,} steps"
         f" · Similarity {protocol['similarity_percentile']}",
         fontsize=12,
     )
-    labels = (
-        f"Mean evaluation return at {protocol['evaluation_step']:,} steps",
-        f"Mean critic Spearman ρ at {protocol['alignment_step']:,} steps",
-    )
-    for axis, field, label in zip(axes, fields, labels):
-        y = [row[field] for row in rows]
-        axis.scatter(x, y, s=52, color="#2166ac", edgecolors="white", linewidths=0.7,
+    for axis, (field, label, points) in zip(axes, panels):
+        panel_x = [row[x_metric] * scale for row in points]
+        y = [row[field] for row in points]
+        axis.scatter(panel_x, y, s=52, color="#2166ac", edgecolors="white", linewidths=0.7,
                      clip_on=False, zorder=3)
         axis.set(xlabel=X_METRICS[x_metric], ylabel=label, xlim=(left, right))
         axis.margins(y=0.18)
         axis.xaxis.set_major_locator(MaxNLocator(nbins=5))
         if is_rate:
             axis.xaxis.set_major_formatter(PercentFormatter(xmax=100))
-        if field == "alignment_spearman":
+        if field in ("alignment_spearman", "alignment_kendall"):
             axis.axhline(0, color="0.6", linewidth=0.9, linestyle="--", zorder=1)
         axis.grid(alpha=0.23)
         axis.spines[["top", "right"]].set_visible(False)
         if annotate_seeds:
-            for row, x_value, y_value in zip(rows, x, y):
+            for row, x_value, y_value in zip(points, panel_x, y):
                 on_right = x_value > (left + right) / 2
                 axis.annotate(str(row["seed"]), (x_value, y_value),
                               xytext=(-7 if on_right else 7, 5), textcoords="offset points",

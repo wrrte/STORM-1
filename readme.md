@@ -283,8 +283,8 @@ python frostbite_scatter_data.py --calibration coverage/calibration.json
 The collector checks the trace, final evaluation and critic-alignment files. Use
 repeatable `--run` flags to select local run names, training seeds or W&B IDs.
 `results/frostbite_scatter.json` stores one row per seed. Use `joint_update_rate`
-for the horizontal axis and `evaluation_return` or `alignment_spearman` for the
-vertical axis. The defaults measure coverage over the full 100k run and use
+for the horizontal axis and `evaluation_return`, `alignment_spearman` and
+`alignment_kendall` for the vertical axes. The defaults measure coverage over the full 100k run and use
 alignment at 100k. `--start-step`, `--end-step` and `--alignment-step` set the
 protocol when creating a new dataset.
 
@@ -315,8 +315,13 @@ python plot_frostbite_scatter.py
 python plot_frostbite_scatter.py --x-metric pairs_per_batch
 ```
 
-This saves `results/frostbite_scatter_joint_update_rate.png`, with one panel for
-the final evaluation return and one for the mean critic Spearman correlation.
+The first command saves `results/frostbite_scatter_joint_update_rate.png`, with
+panels for final evaluation return, mean critic Spearman ρ and mean critic
+Kendall τ_b. The collector reads both correlations from the selected alignment
+checkpoint's `statistics.json` and fills in Kendall for previously saved seeds.
+While merging servers, the plot reports missing seeds and shows the number
+of available seeds on a partial Kendall panel. Older datasets with no Kendall
+values still produce the first two panels.
 Each point represents one seed. The horizontal axis is scaled to the observed
 range of joint update rates, expressed as percentages. The plot requires only
 the JSON and Matplotlib. Use `--input` for another dataset, `--output` for a
