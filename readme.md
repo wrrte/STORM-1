@@ -288,6 +288,10 @@ vertical axis. The defaults measure coverage over the full 100k run and use
 alignment at 100k. `--start-step`, `--end-step` and `--alignment-step` set the
 protocol when creating a new dataset.
 
+The collector and `frostbite_coverage_analysis.py analyze` compare up to 100
+imagination batches concurrently on the CPU. Use `--parallel-batches 1` for
+serial analysis. Progress shows the environment step reached during comparison.
+
 Commit `results/frostbite_scatter.json` and pull it on the next server.
 Run `python frostbite_scatter_data.py` there. The collector reads the saved
 protocol and calibration from that file and adds the completed local runs. For

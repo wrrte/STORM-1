@@ -1,9 +1,11 @@
 """Calibrate, measure and compare Frostbite context coverage from recorded batches."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import csv
 from dataclasses import asdict, dataclass
 import hashlib
+from itertools import islice
 import json
 from pathlib import Path
 
@@ -13,6 +15,7 @@ from frostbite_coverage import TRACE_VERSION, write_json
 
 
 UNKNOWN, UP, NO_UP = range(3)
+DEFAULT_PARALLEL_BATCHES = 100
 CALIBRATION_VERSION = 2  # Earlier calibrations used randomly initialized model weights.
 PERCENTILES = {"q95": 95, "q99": 99, "q995": 99.5}
 TRANSITION_KEYS = ("ram77", "reward", "episode", "life", "terminated", "truncated", "life_loss")
@@ -228,15 +231,7 @@ def ratio(numerator, denominator):
     return numerator / denominator if denominator else None
 
 
-def analyze_batches(trace, features, thresholds, start, end, outcome_data=None):
-    codes, known_at = replay_outcomes(trace) if outcome_data is None else outcome_data
-    counts = {"updates": 0, "slots": 0, "anchor_updates": 0, "anchor_slots": 0,
-              "noncontiguous_slots": 0, "boundary_or_history_excluded_slots": 0,
-              "overlapping_candidate_pairs": 0}
-    totals = {key: Totals() for key in thresholds}
-    overlap_allowed = Totals()
-    strata = [Totals() for _ in range(4)]
-    stratum_updates = [0] * len(strata)
+def _anchor_batches(trace, start, end, counts):
     for step, ids, contiguous in trace.batches(start, end):
         counts["updates"] += 1
         counts["slots"] += len(ids)
@@ -250,10 +245,44 @@ def analyze_batches(trace, features, thresholds, start, end, outcome_data=None):
             continue
         counts["anchor_updates"] += 1
         counts["anchor_slots"] += len(anchor_slots)
-        anchors, candidates = np.unique(anchor_slots), np.unique(ids[valid])
+        yield step, np.unique(anchor_slots), np.unique(ids[valid])
+
+
+def _batch_matches(trace, features, batches, parallel_batches):
+    def match(batch):
+        step, anchors, candidates = batch
+        # Keep the original per-batch float32 reduction and threshold inputs.
         similarity = np.clip(np.einsum("ij,kj->ik", features[anchors], features[candidates]), -1, 1)
         distinct = anchors[:, None] != candidates
         overlap = distinct & same_life_overlap(trace, anchors[:, None], candidates)
+        return step, anchors, candidates, similarity, distinct, overlap
+
+    # NumPy releases the GIL during the dot products. Share the read-only features
+    # and bound the number of outstanding matrices, even for long traces.
+    if parallel_batches == 1:
+        yield from map(match, batches)
+        return
+    with ThreadPoolExecutor(max_workers=parallel_batches) as executor:
+        while group := list(islice(batches, parallel_batches)):
+            yield from executor.map(match, group)
+
+
+def analyze_batches(trace, features, thresholds, start, end, outcome_data=None, *,
+                    parallel_batches=1, progress=False):
+    if parallel_batches < 1:
+        raise ValueError("Parallel batch count must be positive")
+    codes, known_at = replay_outcomes(trace) if outcome_data is None else outcome_data
+    counts = {"updates": 0, "slots": 0, "anchor_updates": 0, "anchor_slots": 0,
+              "noncontiguous_slots": 0, "boundary_or_history_excluded_slots": 0,
+              "overlapping_candidate_pairs": 0}
+    totals = {key: Totals() for key in thresholds}
+    overlap_allowed = Totals()
+    strata = [Totals() for _ in range(4)]
+    stratum_updates = [0] * len(strata)
+    batches = _anchor_batches(trace, start, end, counts)
+    matches = _batch_matches(trace, features, batches, parallel_batches)
+    next_progress = start + 1000
+    for step, anchors, candidates, similarity, distinct, overlap in matches:
         counts["overlapping_candidate_pairs"] += int(overlap.sum())
         eligible = distinct & ~overlap
         outcomes = np.where(known_at[candidates] < step, codes[candidates], UNKNOWN)
@@ -267,6 +296,9 @@ def analyze_batches(trace, features, thresholds, start, end, outcome_data=None):
             if present.any():
                 stratum_updates[index] += 1
                 total.add((eligible & above)[present], outcomes, life)
+        if progress and step >= next_progress:
+            print(f"Imagination batches processed through step {step:,} / {end:,}", flush=True)
+            next_progress = step + 1000
     updates, anchor_updates = counts["updates"], counts["anchor_updates"]
     rates = {key: total.rates(updates, anchor_updates) for key, total in totals.items()}
     return dict(counts=counts, anchor_update_rate=ratio(anchor_updates, updates),
@@ -369,6 +401,8 @@ def main(argv=None):
     analysis = sub.add_parser("analyze")
     analysis.add_argument("--trace", type=Path, required=True)
     analysis.add_argument("--calibration", type=Path, required=True)
+    analysis.add_argument("--parallel-batches", type=int, default=DEFAULT_PARALLEL_BATCHES,
+                          help="Concurrent CPU batch comparisons (default: 100, serial: 1)")
     analysis.add_argument("--start-step", type=int, default=0, help="Start at this transition index (default: 0)")
     analysis.add_argument("--end-step", type=int, help="Stop at this transition index (default: end of the trace)")
     for command in (calibration, analysis):
@@ -389,6 +423,8 @@ def main(argv=None):
             result = calibrate(args.pilot, args.encoder_checkpoint, args.encoder_config,
                                args.device, args.encoder_batch_size, args.pairs, args.seed)
         else:
+            if args.parallel_batches < 1:
+                raise ValueError("Parallel batch count must be positive")
             calibrated = read_metrics(args.calibration)
             validate_calibration(calibrated)
             trace = Trace(args.trace)
@@ -401,7 +437,8 @@ def main(argv=None):
             if sha256(checkpoint) != calibrated["checkpoint_sha256"] or sha256(config) != calibrated["config_sha256"]:
                 raise ValueError("Reference encoder or config changed after calibration")
             features = encode_trace(trace, checkpoint, config, args.device, args.encoder_batch_size, end=end_step)
-            result = analyze_batches(trace, features, calibrated["thresholds"], args.start_step, end_step)
+            result = analyze_batches(trace, features, calibrated["thresholds"], args.start_step, end_step,
+                                     parallel_batches=args.parallel_batches, progress=True)
             result.update(run_name=trace.metadata["run_name"], seed=trace.metadata["seed"],
                           calibration_sha256=sha256(args.calibration), thresholds=calibrated["thresholds"],
                           start_step=args.start_step, end_step=end_step,

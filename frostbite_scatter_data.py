@@ -7,7 +7,8 @@ import re
 
 from frostbite_coverage import TRACE_VERSION, write_json
 from frostbite_coverage_analysis import (
-    Trace, analyze_batches, calibrate, encode_trace, ratio, read_metrics, sha256, validate_calibration,
+    DEFAULT_PARALLEL_BATCHES, Trace, analyze_batches, calibrate, encode_trace, ratio, read_metrics,
+    sha256, validate_calibration,
 )
 from queue_train import locked
 
@@ -210,11 +211,13 @@ def collect(args):
         if dataset is None:
             dataset = dict(version=DATASET_VERSION, protocol=protocol, calibration=calibration, runs=[])
         for run, row in pending:
-            print(f"{run.name}: analyzing recorded imagination batches", flush=True)
+            print(f"{run.name}: encoding observations through step {end:,}", flush=True)
             trace = Trace(run / "context_coverage")
             features = encode_trace(trace, checkpoint, config, args.device, args.encoder_batch_size, end=end)
             threshold = {"q99": calibration["thresholds"]["q99"]}
-            coverage = analyze_batches(trace, features, threshold, start, end)
+            print(f"Comparing up to {args.parallel_batches} imagination batches in parallel", flush=True)
+            coverage = analyze_batches(trace, features, threshold, start, end,
+                                       parallel_batches=args.parallel_batches, progress=True)
             counts, metrics = coverage["counts"], coverage["metrics"]["q99"]
             if not counts["updates"]:
                 raise ValueError(f"No recorded imagination batches in the selected window for {run.name}")
@@ -248,9 +251,13 @@ def main():
     parser.add_argument("--alignment-step", type=int, help="Alignment checkpoint; defaults to 100000")
     parser.add_argument("--device", default="auto")
     parser.add_argument("--encoder-batch-size", type=int, default=128)
+    parser.add_argument("--parallel-batches", type=int, default=DEFAULT_PARALLEL_BATCHES,
+                        help="Concurrent CPU batch comparisons (default: 100, serial: 1)")
     args = parser.parse_args()
     if args.encoder_batch_size < 1:
         parser.error("Encoder batch size must be positive")
+    if args.parallel_batches < 1:
+        parser.error("Parallel batch count must be positive")
     try:
         collect(args)
     except (OSError, ValueError, KeyError) as error:

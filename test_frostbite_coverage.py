@@ -64,6 +64,28 @@ class FrostbiteCoverageTests(unittest.TestCase):
             for field in ("neighbors_per_anchor", "joint_update_rate", "joint_given_anchor_update_rate"):
                 self.assertEqual(updated["metrics"]["q99"][field], totals[field])
 
+    def test_parallel_batches_match_serial_counts_and_rates_exactly(self):
+        rng = np.random.default_rng(2027)
+        recorder = CoverageRecorder(self.root, **{**self.options, "batch_size": 64, "chunk_size": 47})
+        for step in range(310):
+            self.record(recorder, step, ram=(step // 3) % 16, life_loss=step == 161)
+            if step >= 32:
+                replay = SimpleNamespace(last_pointer=step, length=step + 1, max_length=400)
+                starts = rng.integers(0, step - 6, size=64)
+                recorder.record_batch(replay, starts, np.zeros(64, dtype=int))
+        recorder.flush()
+        trace = Trace(self.root)
+        features = rng.random((trace.steps, 1024), dtype=np.float32)
+        features /= np.linalg.norm(features, axis=1, keepdims=True)
+        thresholds = dict(q95=.74, q99=.76, q995=.78)
+        serial = analyze_batches(trace, features, thresholds, 33, 306, parallel_batches=1)
+        self.assertGreater(serial["counts"]["anchor_updates"], 200)
+        for parallel_batches in (7, 100):
+            with self.subTest(parallel_batches=parallel_batches):
+                report = analyze_batches(trace, features, thresholds, 33, 306,
+                                         parallel_batches=parallel_batches)
+                self.assertEqual(report, serial)
+
     def test_ring_buffer_endpoint_is_resolved_when_sampled(self):
         replay = SimpleNamespace(last_pointer=2, length=10, max_length=10)
         ids, contiguous = sampled_endpoint_ids(replay, np.array([0, 3, 7]), np.zeros(3), 3, latest_id=42)
@@ -145,7 +167,7 @@ class FrostbiteCoverageTests(unittest.TestCase):
         output = self.root / "results" / "frostbite_scatter.json"
         args = SimpleNamespace(list=False, runs_dir=first, output=output, run=["41"], calibration=calibration,
                                pilot=None, encoder_checkpoint=reference, encoder_config=reference,
-                               device="cpu", encoder_batch_size=16,
+                               device="cpu", encoder_batch_size=16, parallel_batches=100,
                                start_step=None, end_step=None, alignment_step=None)
         with patch("frostbite_scatter_data.FINAL_STEP", 40), patch(
             "frostbite_scatter_data.encode_trace", return_value=np.ones((40, 1), dtype=np.float32)
