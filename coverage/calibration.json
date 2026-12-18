@@ -1,0 +1,16 @@
+{
+  "calibration_version": 2,
+  "pilot": "/home/choemj/STORM-1/runs/Frostbite-seed1000074-queue-df80aeca0d644874a07e6f0f9d6cb108_X/context_coverage",
+  "pilot_seed": 1000074,
+  "encoder_checkpoint": "/home/choemj/STORM-1/ckpt/Frostbite-life_done-wm_2L512D8H-100k-seed6000_X/world_model_100000.pth",
+  "encoder_config": "/home/choemj/STORM-1/runs/Frostbite-life_done-wm_2L512D8H-100k-seed6000_X/config.yaml",
+  "checkpoint_sha256": "cbb366143b083c835951d33bcd757c19da3a6ad1c63fcb13621e34d38b6c24da",
+  "config_sha256": "8d7e5e001a9d3da6800e780aa75950c6ec07aedeb018eeae7e9a0b7a08c0ee2a",
+  "pairs": 50000,
+  "random_seed": 2027,
+  "thresholds": {
+    "q95": 0.5643408298492432,
+    "q99": 0.7777771949768066,
+    "q995": 0.8390085697174072
+  }
+}
