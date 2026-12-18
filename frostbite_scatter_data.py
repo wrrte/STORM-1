@@ -7,7 +7,7 @@ import re
 
 from frostbite_coverage import TRACE_VERSION, write_json
 from frostbite_coverage_analysis import (
-    DEFAULT_PARALLEL_BATCHES, Trace, analyze_batches, calibrate, encode_trace, export_encoder,
+    DEFAULT_PARALLEL_BATCHES, Trace, analyze_batches, calibrate, count_batch_anchors, encode_trace, export_encoder,
     ratio, read_metrics, sha256, validate_calibration,
 )
 from queue_train import locked
@@ -160,6 +160,26 @@ def prepare_encoder(dataset, args):
     return bundle, None
 
 
+def backfill_pairs(row, trace, start, end):
+    """Recover the integer pair count from a legacy row and its recorded batch IDs."""
+    counts = count_batch_anchors(trace, start, end)
+    anchors = counts["anchors"]
+    mean = row["neighbors_per_anchor"]
+    if (counts["updates"] != row["imagination_batches"]
+            or ratio(counts["anchor_slots"], counts["slots"]) != row["anchor_slot_rate"]
+            or ratio(row["joint_batches"], counts["anchor_updates"]) != row["joint_given_anchor_update_rate"]
+            or (mean is None) != (anchors == 0)):
+        raise ValueError(f"Recorded batches disagree with saved coverage for seed {row['seed']}")
+    # The collector stored the full-precision quotient. Require a unique integer
+    # numerator that reproduces it exactly, even after JSON serialization.
+    pairs = round(mean * anchors) if anchors else 0
+    if (pairs < row["joint_batches"] or ratio(pairs, anchors) != mean
+            or (anchors and (pairs - 1) / anchors == mean)
+            or (anchors and (pairs + 1) / anchors == mean)):
+        raise ValueError(f"Cannot recover an exact pair count for seed {row['seed']}")
+    row.update(total_pairs=pairs, pairs_per_batch=pairs / counts["updates"])
+
+
 def collect(args):
     if args.list:
         for run, manifest in selected_runs(args.runs_dir, args.run).items():
@@ -192,6 +212,7 @@ def collect(args):
 
         saved = {row["seed"]: row for row in dataset["runs"]} if dataset is not None else {}
         pending = []
+        upgraded = False
         for run, manifest in selected_runs(args.runs_dir, args.run).items():
             status, result = local_result(run, manifest, alignment_step)
             if result is None:
@@ -208,11 +229,22 @@ def collect(args):
             if previous is not None:
                 if any(previous.get(key) != value for key, value in row.items()):
                     raise ValueError(f"Seed {row['seed']} conflicts with an existing run in {args.output}")
+                if "pairs_per_batch" not in previous:
+                    print(f"{run.name}: counting anchors from recorded batch IDs", flush=True)
+                    backfill_pairs(previous, Trace(run / "context_coverage"), start, end)
+                    upgraded = True
+                    print(f"{run.name}: {previous['pairs_per_batch']:.6f} pairs per batch", flush=True)
+                    continue
                 print(f"{run.name}: already collected", flush=True)
                 continue
             saved[row["seed"]] = row
             pending.append((run, row))
 
+        if dataset is not None:
+            missing = [str(row["seed"]) for row in dataset["runs"] if "pairs_per_batch" not in row]
+            if missing:
+                print("For pairs_per_batch, run the collector on the server with traces for seeds "
+                      + ", ".join(missing), flush=True)
         if not pending:
             if dataset is None:
                 raise ValueError("No completed local Frostbite coverage run matched; use --list to see run status")
@@ -221,6 +253,8 @@ def collect(args):
                 args.encoder_checkpoint or Path(calibration["encoder_checkpoint"]).is_file()
             ):
                 prepare_encoder(dataset, args)
+                upgraded = True
+            if upgraded:
                 write_json(args.output, dataset)
             print(f"{args.output}: {len(dataset['runs'])} runs, no new rows", flush=True)
             return
@@ -240,11 +274,12 @@ def collect(args):
             threshold = {"q99": calibration["thresholds"]["q99"]}
             print(f"Comparing up to {args.parallel_batches} imagination batches in parallel", flush=True)
             coverage = analyze_batches(trace, features, threshold, start, end,
-                                       parallel_batches=args.parallel_batches, progress=True)
+                                       parallel_batches=args.parallel_batches, progress=True, scatter_only=True)
             counts, metrics = coverage["counts"], coverage["metrics"]["q99"]
             if not counts["updates"]:
                 raise ValueError(f"No recorded imagination batches in the selected window for {run.name}")
             row.update(imagination_batches=counts["updates"], joint_batches=metrics["joint_updates"],
+                       total_pairs=metrics["neighbors"], pairs_per_batch=metrics["pairs_per_batch"],
                        joint_update_rate=metrics["joint_update_rate"],
                        joint_given_anchor_update_rate=metrics["joint_given_anchor_update_rate"],
                        contrasting_update_rate=metrics["contrasting_update_rate"],

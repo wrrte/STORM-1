@@ -30,6 +30,8 @@ class FrostbiteCoverageTests(unittest.TestCase):
                                    [0], [0.0], [terminated], [False], {"life_loss": [life_loss]})
 
     def test_actual_batch_and_result_invariance(self):
+        from frostbite_scatter_data import backfill_pairs
+
         recorder = CoverageRecorder(self.root, **self.options)
         for step in range(40):
             self.record(recorder, step, ram=0 if step >= 12 else 255, life_loss=(step == 23))
@@ -54,14 +56,26 @@ class FrostbiteCoverageTests(unittest.TestCase):
         self.assertEqual(report["counts"]["anchor_slots"], 3)
         self.assertEqual(totals["anchors"], 2)
         self.assertEqual(totals["neighbors_per_anchor"], 1.0)
+        self.assertEqual(totals["pairs_per_batch"], 2 / 3)
         self.assertEqual(totals["joint_update_rate"], 1 / 3)
         self.assertEqual(totals["joint_given_anchor_update_rate"], 1 / 2)
+        legacy = dict(seed=42, imagination_batches=3, joint_batches=1, anchor_slot_rate=3 / 18,
+                      neighbors_per_anchor=1.0, joint_given_anchor_update_rate=1 / 2)
+        backfill_pairs(legacy, trace, 0, 40)
+        self.assertEqual(legacy["total_pairs"], totals["neighbors"])
+        self.assertEqual(legacy["pairs_per_batch"], totals["pairs_per_batch"])
+        with self.assertRaisesRegex(ValueError, "exact pair count"):
+            backfill_pairs(dict(legacy, neighbors_per_anchor=1.1), trace, 0, 40)
+        no_anchors = dict(seed=42, imagination_batches=1, joint_batches=0, anchor_slot_rate=0,
+                          neighbors_per_anchor=None, joint_given_anchor_update_rate=None)
+        backfill_pairs(no_anchors, trace, 0, 11)
+        self.assertEqual(no_anchors["pairs_per_batch"], 0)
         self.assertEqual(totals["contrasting_anchor_rate"], 1 / 2)
         self.assertGreater(report["overlap_allowed_q99"]["neighbors"], totals["neighbors"])
         for label in (UP, NO_UP, UNKNOWN):
             updated = analyze_batches(trace, features, thresholds, 0, 40,
                                       (np.full(40, label), np.zeros(40)))
-            for field in ("neighbors_per_anchor", "joint_update_rate", "joint_given_anchor_update_rate"):
+            for field in ("neighbors_per_anchor", "pairs_per_batch", "joint_update_rate", "joint_given_anchor_update_rate"):
                 self.assertEqual(updated["metrics"]["q99"][field], totals[field])
 
     def test_parallel_batches_match_serial_counts_and_rates_exactly(self):
@@ -85,6 +99,12 @@ class FrostbiteCoverageTests(unittest.TestCase):
                 report = analyze_batches(trace, features, thresholds, 33, 306,
                                          parallel_batches=parallel_batches)
                 self.assertEqual(report, serial)
+        scatter = analyze_batches(trace, features, thresholds, 33, 306, parallel_batches=100,
+                                  scatter_only=True)
+        self.assertEqual(scatter["counts"], serial["counts"])
+        for key, metrics in scatter["metrics"].items():
+            for field, value in metrics.items():
+                self.assertEqual(value, serial["metrics"][key][field])
 
     def test_ring_buffer_endpoint_is_resolved_when_sampled(self):
         replay = SimpleNamespace(last_pointer=2, length=10, max_length=10)
@@ -207,6 +227,26 @@ class FrostbiteCoverageTests(unittest.TestCase):
             self.assertEqual([row["evaluation_return"] for row in runs], [41.0, 42.0])
             self.assertEqual([row["alignment_spearman"] for row in runs], [0.1, 0.1])
             self.assertEqual([row["joint_update_rate"] for row in runs], [1.0, 1.0])
+            self.assertEqual([row["total_pairs"] for row in runs], [2, 2])
+            self.assertEqual([row["pairs_per_batch"] for row in runs], [2.0, 2.0])
+
+            # Upgrade only the local seed. Duplicate anchor slots must count once.
+            legacy = json.loads(combined)
+            for row in legacy["runs"]:
+                del row["total_pairs"], row["pairs_per_batch"]
+            remote.write_text(json.dumps(legacy))
+            bundle.unlink()
+            collect(args)
+            updated = json.loads(remote.read_text())
+            self.assertEqual(updated["runs"][0], legacy["runs"][0])
+            self.assertEqual(updated["runs"][1], runs[1])
+            args.runs_dir = first
+            args.run = ["41"]
+            collect(args)
+            self.assertEqual(json.loads(remote.read_text()), json.loads(combined))
+            self.assertEqual(encoder.call_count, 2)
+            args.runs_dir, args.run = second, []
+            combined = remote.read_bytes()
 
             make_run(second, "Frostbite-other-panel_X", 43, panel="incompatible")
             with self.assertRaisesRegex(ValueError, "different alignment panel"):

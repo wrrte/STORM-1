@@ -308,6 +308,30 @@ shared encoder, reads the thresholds from the JSON and adds completed local runs
 using their recorded batches, critic alignment and evaluation returns. Each
 server can have its own independent training checkpoints.
 
+To plot the merged JSON, run:
+
+```bash
+python plot_frostbite_scatter.py
+python plot_frostbite_scatter.py --x-metric pairs_per_batch
+```
+
+This saves `results/frostbite_scatter_joint_update_rate.png`, with one panel for
+the final evaluation return and one for the mean critic Spearman correlation.
+Each point represents one seed. The horizontal axis is scaled to the observed
+range of joint update rates, expressed as percentages. The plot requires only
+the JSON and Matplotlib. Use `--input` for another dataset, `--output` for a
+custom figure path (including PDF), or `--x-metric neighbors_per_anchor` to
+inspect the average number of similar neighbors per anchor.
+
+The second command saves `results/frostbite_scatter_pairs_per_batch.png`.
+Its x-axis is `total_pairs / imagination_batches`, including batches with zero
+matches. Within each batch the analysis deduplicates endpoints, then counts
+each eligible anchor–neighbor match in the same way as `neighbors_per_anchor`.
+For an older JSON, run `python frostbite_scatter_data.py` once on each server,
+syncing the JSON between servers. The collector counts distinct anchors using
+recorded batch IDs and RAM, then recovers the exact integer pair total from
+the saved mean. This step skips encoding and similarity comparisons.
+
 A dead worker's running job is recovered when its lease lock is released.
 A surviving trainer retains that lock, preventing duplicate execution after a
 worker-only SIGKILL. Errors are recorded as failed jobs rather than retried in

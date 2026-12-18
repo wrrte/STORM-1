@@ -233,24 +233,33 @@ class Totals:
     joint_updates: int = 0
     contrasting_updates: int = 0
 
-    def add(self, close, outcomes, life):
+    def add(self, close, outcomes, life=None):
         contrasting = close & (outcomes == NO_UP)
+        pairs = int(close.sum())
         self.anchors += len(close)
-        self.neighbors += int(close.sum())
+        self.neighbors += pairs
+        self.joint_updates += int(pairs > 0)
+        self.contrasting_updates += int(contrasting.any())
+        if life is None:
+            return  # Scatter collection only needs the pair and update counts.
         self.anchors_with_neighbor += int(close.any(axis=1).sum())
         self.anchors_with_no_up_neighbor += int(contrasting.any(axis=1).sum())
         self.neighbors_unknown += int((close & (outcomes == UNKNOWN)).sum())
         self.life_sum += sum(len(np.unique(life[row])) for row in close)
-        self.joint_updates += int(close.any())
-        self.contrasting_updates += int(contrasting.any())
 
-    def rates(self, updates, anchor_updates):
-        return dict(**asdict(self), neighbors_per_anchor=ratio(self.neighbors, self.anchors),
-                    unique_lives_per_anchor=ratio(self.life_sum, self.anchors),
+    def pair_metrics(self, updates, anchor_updates):
+        return dict(anchors=self.anchors, neighbors=self.neighbors, joint_updates=self.joint_updates,
+                    contrasting_updates=self.contrasting_updates,
+                    pairs_per_batch=ratio(self.neighbors, updates),
+                    neighbors_per_anchor=ratio(self.neighbors, self.anchors),
                     joint_update_rate=ratio(self.joint_updates, updates),
                     joint_given_anchor_update_rate=ratio(self.joint_updates, anchor_updates),
+                    contrasting_update_rate=ratio(self.contrasting_updates, updates))
+
+    def rates(self, updates, anchor_updates):
+        return dict(asdict(self), **self.pair_metrics(updates, anchor_updates),
+                    unique_lives_per_anchor=ratio(self.life_sum, self.anchors),
                     contrasting_anchor_rate=ratio(self.anchors_with_no_up_neighbor, self.anchors),
-                    contrasting_update_rate=ratio(self.contrasting_updates, updates),
                     unknown_neighbor_rate=ratio(self.neighbors_unknown, self.neighbors))
 
 
@@ -258,7 +267,12 @@ def ratio(numerator, denominator):
     return numerator / denominator if denominator else None
 
 
-def _anchor_batches(trace, start, end, counts):
+def _batch_counts():
+    return dict(updates=0, slots=0, anchor_updates=0, anchor_slots=0,
+                noncontiguous_slots=0, boundary_or_history_excluded_slots=0)
+
+
+def _anchor_batches(trace, start, end, counts, *, anchors_only=False):
     for step, ids, contiguous in trace.batches(start, end):
         counts["updates"] += 1
         counts["slots"] += len(ids)
@@ -272,7 +286,15 @@ def _anchor_batches(trace, start, end, counts):
             continue
         counts["anchor_updates"] += 1
         counts["anchor_slots"] += len(anchor_slots)
-        yield step, np.unique(anchor_slots), np.unique(ids[valid])
+        yield step, np.unique(anchor_slots), None if anchors_only else np.unique(ids[valid])
+
+
+def count_batch_anchors(trace, start, end):
+    """Recover the denominator of neighbors_per_anchor without loading observations."""
+    counts = _batch_counts()
+    batches = _anchor_batches(trace, start, end, counts, anchors_only=True)
+    counts["anchors"] = sum(len(anchors) for _, anchors, _ in batches)
+    return counts
 
 
 def _batch_matches(trace, features, batches, parallel_batches):
@@ -295,13 +317,12 @@ def _batch_matches(trace, features, batches, parallel_batches):
 
 
 def analyze_batches(trace, features, thresholds, start, end, outcome_data=None, *,
-                    parallel_batches=1, progress=False):
+                    parallel_batches=1, progress=False, scatter_only=False):
     if parallel_batches < 1:
         raise ValueError("Parallel batch count must be positive")
     codes, known_at = replay_outcomes(trace) if outcome_data is None else outcome_data
-    counts = {"updates": 0, "slots": 0, "anchor_updates": 0, "anchor_slots": 0,
-              "noncontiguous_slots": 0, "boundary_or_history_excluded_slots": 0,
-              "overlapping_candidate_pairs": 0}
+    counts = _batch_counts()
+    counts["overlapping_candidate_pairs"] = 0
     totals = {key: Totals() for key in thresholds}
     overlap_allowed = Totals()
     strata = [Totals() for _ in range(4)]
@@ -313,20 +334,24 @@ def analyze_batches(trace, features, thresholds, start, end, outcome_data=None, 
         counts["overlapping_candidate_pairs"] += int(overlap.sum())
         eligible = distinct & ~overlap
         outcomes = np.where(known_at[candidates] < step, codes[candidates], UNKNOWN)
-        life = trace.life[candidates]
+        life = None if scatter_only else trace.life[candidates]
         for key, threshold in thresholds.items():
             totals[key].add(eligible & (similarity >= threshold), outcomes, life)
-        above = similarity >= thresholds["q99"]
-        overlap_allowed.add(distinct & above, outcomes, life)
-        for index, total in enumerate(strata):
-            present = (trace.stage[anchors + 1] // 4) == index
-            if present.any():
-                stratum_updates[index] += 1
-                total.add((eligible & above)[present], outcomes, life)
+        if not scatter_only:
+            above = similarity >= thresholds["q99"]
+            overlap_allowed.add(distinct & above, outcomes, life)
+            for index, total in enumerate(strata):
+                present = (trace.stage[anchors + 1] // 4) == index
+                if present.any():
+                    stratum_updates[index] += 1
+                    total.add((eligible & above)[present], outcomes, life)
         if progress and step >= next_progress:
             print(f"Imagination batches processed through step {step:,} / {end:,}", flush=True)
             next_progress = step + 1000
     updates, anchor_updates = counts["updates"], counts["anchor_updates"]
+    if scatter_only:
+        return dict(counts=counts, metrics={key: total.pair_metrics(updates, anchor_updates)
+                                           for key, total in totals.items()})
     rates = {key: total.rates(updates, anchor_updates) for key, total in totals.items()}
     return dict(counts=counts, anchor_update_rate=ratio(anchor_updates, updates),
                 stage_up_slots_per_1000=ratio(1000 * counts["anchor_slots"], counts["slots"]),
