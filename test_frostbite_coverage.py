@@ -233,6 +233,23 @@ class FrostbiteCoverageTests(unittest.TestCase):
             self.assertEqual([row["joint_update_rate"] for row in runs], [1.0, 1.0])
             self.assertEqual([row["total_pairs"] for row in runs], [2, 2])
             self.assertEqual([row["pairs_per_batch"] for row in runs], [2.0, 2.0])
+            for row in runs:
+                self.assertEqual(set(row["threshold_metrics"]), {"0.8", "0.85", "0.9", "0.95"})
+
+            # A partially collected seed only needs the missing cutoffs in one pass.
+            partial = json.loads(combined)
+            for cutoff in ("0.85", "0.95"):
+                del partial["runs"][1]["threshold_metrics"][cutoff]
+            remote.write_text(json.dumps(partial))
+            with patch("frostbite_scatter_data.analyze_batches", wraps=analyze_batches) as analyze:
+                collect(args)
+                analyze.assert_called_once()
+                self.assertEqual(analyze.call_args.args[2], {"0.85": 0.85, "0.95": 0.95})
+                collect(args)
+                analyze.assert_called_once()
+            self.assertEqual(json.loads(remote.read_text()), json.loads(combined))
+            self.assertEqual(encoder.call_count, 3)
+            encoder.reset_mock()
 
             # Upgrade only the local seed. Duplicate anchor slots must count once.
             legacy = json.loads(combined)
@@ -248,7 +265,7 @@ class FrostbiteCoverageTests(unittest.TestCase):
             args.run = ["41"]
             collect(args)
             self.assertEqual(json.loads(remote.read_text()), json.loads(combined))
-            self.assertEqual(encoder.call_count, 2)
+            encoder.assert_not_called()
             args.runs_dir, args.run = second, []
             combined = remote.read_bytes()
 
@@ -259,24 +276,24 @@ class FrostbiteCoverageTests(unittest.TestCase):
             with patch("frostbite_scatter_data.Trace", side_effect=AssertionError("unexpected trace read")):
                 collect(args)
             self.assertEqual(json.loads(remote.read_text()), json.loads(combined))
-            self.assertEqual(encoder.call_count, 2)
+            encoder.assert_not_called()
             combined = remote.read_bytes()
 
             # One pass for multiple cutoffs, including an inclusive boundary.
             bundle.write_bytes(output.with_suffix(".encoder.pt").read_bytes())
             args.threshold = [0.85, 0.95, 1.0]
             collect(args)
-            self.assertEqual(encoder.call_count, 3)
+            encoder.assert_called_once()
             custom = json.loads(remote.read_text())
             self.assertEqual(custom["runs"][0], runs[0])
-            metrics = custom["runs"][1].pop("threshold_metrics")
-            self.assertEqual(custom, json.loads(combined))
+            metrics = custom["runs"][1]["threshold_metrics"]
             self.assertEqual(metrics["0.85"]["pairs_per_batch"], 2.0)
             self.assertEqual(metrics["0.95"]["pairs_per_batch"], 1.0)
-            self.assertEqual(metrics["1.0"]["pairs_per_batch"], 1.0)
+            self.assertEqual(metrics.pop("1.0")["pairs_per_batch"], 1.0)
+            self.assertEqual(custom, json.loads(combined))
             combined = remote.read_bytes()
             collect(args)
-            self.assertEqual(encoder.call_count, 3)
+            encoder.assert_called_once()
             self.assertEqual(remote.read_bytes(), combined)
 
             make_run(second, "Frostbite-other-panel_X", 43, panel="incompatible")

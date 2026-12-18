@@ -333,18 +333,19 @@ Its x-axis is `total_pairs / imagination_batches`, including batches with zero
 matches. Within each batch the analysis deduplicates endpoints, then counts
 each eligible anchor–neighbor match in the same way as `neighbors_per_anchor`.
 For an older JSON, run `python frostbite_scatter_data.py` once on each server,
-syncing the JSON between servers. The collector counts distinct anchors using
-recorded batch IDs and RAM, then recovers the exact integer pair total from
-the saved mean. This step skips encoding and similarity comparisons.
+syncing the JSON between servers. The collector fills in missing cutoffs and
+skips seeds that already have all requested results.
 
 To compare fixed cosine similarity cutoffs, run the collector on each server
 and sync the same scatter JSON between servers. For example,
 
 ```bash
-python frostbite_scatter_data.py --threshold 0.85 --threshold 0.90
+python frostbite_scatter_data.py
 python plot_frostbite_scatter.py --threshold 0.85 --x-metric pairs_per_batch
 ```
 
+By default the collector measures pilot q99 and fixed cutoffs 0.8, 0.85, 0.9
+and 0.95. Explicit `--threshold` flags replace the fixed list for that run.
 Each cutoff includes pairs with cosine similarity at least that value.
 Additional cutoffs share one encoding and similarity pass per run. The collector
 stores the results under each seed's `threshold_metrics` and skips cutoffs

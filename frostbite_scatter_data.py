@@ -15,6 +15,7 @@ from queue_train import locked
 
 FINAL_STEP = 100_000
 DEFAULT_PILOT_SEED = 1000074
+DEFAULT_THRESHOLDS = (0.8, 0.85, 0.9, 0.95)
 REFERENCE_RUN = "Frostbite-life_done-wm_2L512D8H-100k-seed6000_X"
 DATASET_VERSION = 1
 CALIBRATION_KEYS = ("pilot_seed", "checkpoint_sha256", "config_sha256", "thresholds")
@@ -204,7 +205,7 @@ def collect(args):
         return
 
     requested = {}
-    for value in getattr(args, "threshold", []):
+    for value in getattr(args, "threshold", None) or DEFAULT_THRESHOLDS:
         if not -1 <= value <= 1:
             raise ValueError("Cosine similarity thresholds must be between -1 and 1")
         requested[str(value or 0.0)] = value
@@ -348,8 +349,9 @@ def main():
     parser.add_argument("--list", action="store_true", help="Show local coverage run status without analyzing")
     parser.add_argument("--calibration", type=Path,
                         help="Read or create the initial calibration (default: coverage/calibration.json)")
-    parser.add_argument("--threshold", type=float, action="append", default=[],
-                        help="Also count pairs at this cosine cutoff. Repeat to share one analysis pass")
+    parser.add_argument("--threshold", type=float, action="append",
+                        help="Cosine cutoff in addition to pilot q99. Repeat to select multiple cutoffs "
+                             "(default: 0.8, 0.85, 0.9, 0.95)")
     parser.add_argument("--pilot", type=Path,
                         help="Independent context_coverage directory for new calibration (default: seed 1000074)")
     parser.add_argument("--encoder-checkpoint", type=Path, help="Local copy of the calibrated checkpoint")
