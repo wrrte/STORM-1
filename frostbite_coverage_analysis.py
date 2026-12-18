@@ -8,6 +8,7 @@ import hashlib
 from itertools import islice
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
@@ -112,22 +113,48 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def encode_trace(trace, checkpoint, config, device_name, batch_size, end=None):
+def _reference_model(checkpoint, config):
     import torch
     from sub_models.world_models import WorldModel
     from utils import load_config
 
-    device = torch.device(("cuda" if torch.cuda.is_available() else "cpu") if device_name == "auto" else device_name)
-    conf = load_config(config)
-    settings = conf.Models.WorldModel
     state = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    action_dim = state["storm_transformer.stem.0.weight"].shape[1] - 1024
-    model = WorldModel(in_channels=settings.InChannels, action_dim=action_dim,
-                       transformer_max_length=settings.TransformerMaxLength,
-                       transformer_hidden_dim=settings.TransformerHiddenDim,
-                       transformer_num_layers=settings.TransformerNumLayers,
-                       transformer_num_heads=settings.TransformerNumHeads)
+    if config is None:
+        # The portable file contains exactly the two components used by encode_obs.
+        model = WorldModel(**state["model_args"])
+        model.encoder.load_state_dict(state["encoder"])
+        model.dist_head.post_head.load_state_dict(state["post_head"])
+        return model, state["model_args"]
+
+    settings = load_config(config).Models.WorldModel
+    model_args = dict(in_channels=settings.InChannels,
+                      action_dim=state["storm_transformer.stem.0.weight"].shape[1] - 1024,
+                      transformer_max_length=settings.TransformerMaxLength,
+                      transformer_hidden_dim=settings.TransformerHiddenDim,
+                      transformer_num_layers=settings.TransformerNumLayers,
+                      transformer_num_heads=settings.TransformerNumHeads)
+    model = WorldModel(**model_args)
     model.load_state_dict(state)
+    return model, model_args
+
+
+def export_encoder(checkpoint, config, destination):
+    import torch
+
+    model, model_args = _reference_model(checkpoint, config)
+    bundle = dict(model_args=model_args, encoder=model.encoder.state_dict(),
+                  post_head=model.dist_head.post_head.state_dict())
+    with TemporaryDirectory(dir=destination.parent) as temporary:
+        path = Path(temporary) / "encoder.pt"
+        torch.save(bundle, path)
+        path.replace(destination)
+
+
+def encode_trace(trace, checkpoint, config, device_name, batch_size, end=None):
+    import torch
+
+    device = torch.device(("cuda" if torch.cuda.is_available() else "cpu") if device_name == "auto" else device_name)
+    model, _ = _reference_model(checkpoint, config)
     model.to(device).eval()
     model.use_amp = False
     size = trace.steps if end is None else end

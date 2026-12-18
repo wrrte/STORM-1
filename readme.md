@@ -292,16 +292,21 @@ The collector and `frostbite_coverage_analysis.py analyze` compare up to 100
 imagination batches concurrently on the CPU. Use `--parallel-batches 1` for
 serial analysis. Progress shows the environment step reached during comparison.
 
-Commit `results/frostbite_scatter.json` and pull it on the next server.
-Run `python frostbite_scatter_data.py` there. The collector reads the saved
-protocol and calibration from that file and adds the completed local runs. For
-new measurements, make the same reference checkpoint and config available on
-each server. Pass their local paths if they differ from the recorded paths.
+The first collection exports the frozen observation encoder and posterior head
+to `results/frostbite_scatter.encoder.pt`. The JSON records its SHA-256 digest.
+For a previous dataset, running the collector once on the machine with the
+original calibration inputs exports the encoder even if all seeds are saved.
+With a custom `--output`, keep the matching `.encoder.pt` beside the JSON.
 
 ```bash
-python frostbite_scatter_data.py --encoder-checkpoint PATH/TO/world_model_100000.pth \
-  --encoder-config PATH/TO/config.yaml
+git add results/frostbite_scatter.json results/frostbite_scatter.encoder.pt
 ```
+
+Commit and push both files with the updated scripts. After pulling on another
+server, run `python frostbite_scatter_data.py` there. The collector verifies the
+shared encoder, reads the thresholds from the JSON and adds completed local runs
+using their recorded batches, critic alignment and evaluation returns. Each
+server can have its own independent training checkpoints.
 
 A dead worker's running job is recovered when its lease lock is released.
 A surviving trainer retains that lock, preventing duplicate execution after a

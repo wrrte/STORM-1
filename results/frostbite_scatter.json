@@ -45,5 +45,6 @@
       "anchor_slot_rate": 0.030686890003637245,
       "neighbors_per_anchor": 5.260388434703747
     }
-  ]
+  ],
+  "encoder_sha256": "6e24cdac870f3a7a7dde5934b0767cbf6e1ad17886bae02cffccc354a481e67d"
 }

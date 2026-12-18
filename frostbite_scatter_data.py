@@ -7,8 +7,8 @@ import re
 
 from frostbite_coverage import TRACE_VERSION, write_json
 from frostbite_coverage_analysis import (
-    DEFAULT_PARALLEL_BATCHES, Trace, analyze_batches, calibrate, encode_trace, ratio, read_metrics,
-    sha256, validate_calibration,
+    DEFAULT_PARALLEL_BATCHES, Trace, analyze_batches, calibrate, encode_trace, export_encoder,
+    ratio, read_metrics, sha256, validate_calibration,
 )
 from queue_train import locked
 
@@ -131,16 +131,33 @@ def initial_calibration(args, collected_seeds):
     return calibration
 
 
-def reference_files(calibration, args):
+def prepare_encoder(dataset, args):
+    """Resolve the frozen analysis encoder independently of each server's training runs."""
+    bundle = args.output.with_suffix(".encoder.pt")
+    expected = dataset.get("encoder_sha256")
+    if expected and bundle.is_file() and not (args.encoder_checkpoint or args.encoder_config):
+        if sha256(bundle) != expected:
+            raise ValueError(f"Encoder checksum mismatch. Pull {bundle} and {args.output} from the same commit")
+        return bundle, None
+
+    calibration = dataset["calibration"]
     checkpoint = args.encoder_checkpoint or Path(calibration["encoder_checkpoint"])
     config = args.encoder_config or Path(calibration["encoder_config"])
     for path, option, key in ((checkpoint, "--encoder-checkpoint", "checkpoint_sha256"),
                               (config, "--encoder-config", "config_sha256")):
         if not path.is_file():
-            raise ValueError(f"Reference file missing: {path}. Set {option} to its local copy")
+            raise ValueError(f"Pull {bundle} and {args.output} together. To export the encoder, run the "
+                             f"collector on the source server with {option} pointing to {path}")
         if sha256(path) != calibration[key]:
             raise ValueError(f"{path} differs from the reference file used for calibration")
-    return checkpoint, config
+    if bundle.resolve() in (checkpoint.resolve(), config.resolve()):
+        raise ValueError(f"Encoder export would overwrite a reference input: {bundle}")
+    if expected and bundle.is_file():
+        return checkpoint, config
+    export_encoder(checkpoint, config, bundle)
+    dataset["encoder_sha256"] = sha256(bundle)
+    print(f"Saved portable reference encoder: {bundle}", flush=True)
+    return bundle, None
 
 
 def collect(args):
@@ -199,6 +216,12 @@ def collect(args):
         if not pending:
             if dataset is None:
                 raise ValueError("No completed local Frostbite coverage run matched; use --list to see run status")
+            # Upgrade a pre-bundle result on the original server without reanalyzing any seed.
+            if "encoder_sha256" not in dataset and (
+                args.encoder_checkpoint or Path(calibration["encoder_checkpoint"]).is_file()
+            ):
+                prepare_encoder(dataset, args)
+                write_json(args.output, dataset)
             print(f"{args.output}: {len(dataset['runs'])} runs, no new rows", flush=True)
             return
 
@@ -207,9 +230,9 @@ def collect(args):
             validate_calibration(calibration)
         if any(row["seed"] == calibration["pilot_seed"] for _, row in pending):
             raise ValueError("The calibration pilot must be independent of the collected seeds")
-        checkpoint, config = reference_files(calibration, args)
         if dataset is None:
             dataset = dict(version=DATASET_VERSION, protocol=protocol, calibration=calibration, runs=[])
+        checkpoint, config = prepare_encoder(dataset, args)
         for run, row in pending:
             print(f"{run.name}: encoding observations through step {end:,}", flush=True)
             trace = Trace(run / "context_coverage")

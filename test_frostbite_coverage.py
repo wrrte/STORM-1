@@ -160,9 +160,7 @@ class FrostbiteCoverageTests(unittest.TestCase):
         make_run(first, "Frostbite-pilot_X", 1000074)
         make_run(second, "Frostbite-second_X", 42)
         reference = first.parent / "reference"
-        other_copy = second.parent / "reference"
-        for path in (reference, other_copy):
-            path.write_bytes(b"shared reference")
+        reference.write_bytes(b"source reference")
         calibration = self.root / "coverage" / "calibration.json"
         output = self.root / "results" / "frostbite_scatter.json"
         args = SimpleNamespace(list=False, runs_dir=first, output=output, run=["41"], calibration=calibration,
@@ -173,18 +171,35 @@ class FrostbiteCoverageTests(unittest.TestCase):
             "frostbite_scatter_data.encode_trace", return_value=np.ones((40, 1), dtype=np.float32)
         ) as encoder:
             with patch("frostbite_coverage_analysis.encode_trace",
-                       return_value=np.ones((40, 1), dtype=np.float32)):
+                       return_value=np.ones((40, 1), dtype=np.float32)), patch(
+                "frostbite_scatter_data.export_encoder",
+                side_effect=lambda checkpoint, config, path: path.write_bytes(b"portable weights")
+            ):
                 collect(args)
             saved = json.loads(calibration.read_text())
             self.assertEqual(saved["pilot_seed"], 1000074)
             self.assertEqual(saved, json.loads(output.read_text())["calibration"])
             args.runs_dir, args.run = second, []
             args.calibration = second.parent / "coverage" / "calibration.json"
-            args.encoder_checkpoint, args.encoder_config = other_copy, other_copy
+            args.encoder_checkpoint, args.encoder_config = None, None
+            reference.unlink()
+            remote = second.parent / "results" / output.name
+            remote.parent.mkdir()
+            remote.write_bytes(output.read_bytes())
+            bundle = remote.with_suffix(".encoder.pt")
+            args.output = remote
+            with self.assertRaisesRegex(ValueError, "Pull .*encoder.pt"):
+                collect(args)
+            bundle.write_bytes(b"wrong weights")
+            with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                collect(args)
+            self.assertEqual(remote.read_bytes(), output.read_bytes())
+            bundle.write_bytes(output.with_suffix(".encoder.pt").read_bytes())
             collect(args)
-            combined = output.read_bytes()
+            self.assertEqual(encoder.call_args.args[1:3], (bundle, None))
+            combined = remote.read_bytes()
             collect(args)
-            self.assertEqual(output.read_bytes(), combined)
+            self.assertEqual(remote.read_bytes(), combined)
             self.assertEqual(encoder.call_count, 2)
 
             runs = json.loads(combined)["runs"]
@@ -196,7 +211,7 @@ class FrostbiteCoverageTests(unittest.TestCase):
             make_run(second, "Frostbite-other-panel_X", 43, panel="incompatible")
             with self.assertRaisesRegex(ValueError, "different alignment panel"):
                 collect(args)
-            self.assertEqual(output.read_bytes(), combined)
+            self.assertEqual(remote.read_bytes(), combined)
 
     def test_trainer_hook_preserves_imagination_inputs_and_rng(self):
         import torch
