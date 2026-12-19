@@ -225,6 +225,46 @@ can contribute `시드별 진행` and `전체 GPU 조합` until they are regener
 with the five-seed sheets. Check `기준` for source files and timestamps.
 The original recommendation and checkpoint sheets remain local to the model.
 
+### Queue missing FLASH and ablation runs
+
+Run these commands from STORM-1 in the STORM environment on each TITAN RTX,
+RTX 3090 or A6000 server.
+
+```bash
+python enqueue_flash.py --dry-run
+python enqueue_flash.py
+bash 0_train.sh
+```
+
+The preview reads local files without modifying the queue. The second command
+adds one job per missing warmup and branch to the usual SQLite queue. Existing
+workers pick them up automatically. Start additional workers with their normal
+`N_train.sh` scripts as needed. The default priority is 0, below the five-seed
+screening priority of 10.
+
+The script uses enabled, registered 50k checkpoints for assigned games. It
+includes all five seeds after selection and the previously swept checkpoints
+for games still being screened. It skips provisional and rejected candidates.
+Each job resumes the exact checkpoint, rebuilds the PCA-ITQ index, and evaluates
+the 100k checkpoint over 20 episodes. Missing or incompatible warmups are
+reported and skipped. No new warmups are collected.
+
+| Branch | Settings |
+| --- | --- |
+| `retrieval` | Full FLASH, 10 bits, target 4, multiplicative threshold 3.5 |
+| `add` | Additive scoring, additive threshold 4.0 |
+| `value` | Absolute value signal |
+| `target1` | Target 1, anchor only |
+| `randomneighor` | Random neighbors, using the existing preset spelling |
+| `td_error_only` | TD-error-only scoring, threshold 3.5 |
+
+Repeat `python enqueue_flash.py` as new groups are accepted. The script
+checks completed sweep CSVs against their manifests, local final evaluations
+and the local queue. It skips completed branches, pending or running jobs,
+and paused or held work. Failed and cancelled branches without a result are
+eligible again. Use `--games Gopher`, `--gpu-type titan`, `--branches retrieval add`
+or `--priority 5` to narrow or prioritize a batch.
+
 ### Frostbite context coverage
 
 `--context-coverage` queues one standalone pure STORM run per Frostbite seed.

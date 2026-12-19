@@ -358,6 +358,11 @@ class TrainingQueue:
                     raise ValueError(f"{job['game']}/{job['seed']} is still being screened")
                 if job.get("seed_fill"):
                     identity["seed_fill"] = job["seed_fill"]["group"]
+                if job.get("flash_branch"):
+                    if (not job.get("warmup_source") or not job.get("resume_warmup")
+                            or list(job.get("plan") or {}) != [job["flash_branch"]]):
+                        raise ValueError("FLASH jobs require one pinned warmup continuation")
+                    identity["warmup_source"] = job["warmup_source"]
                 if job.get("context_coverage"):
                     identity["context_coverage"] = True
                 if job.get("threshold_target_pairs"):
