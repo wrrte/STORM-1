@@ -10,7 +10,9 @@ import sys
 import time
 import uuid
 
-from check_shared_warmup_results import ALLOCATION, EVALUATION, required_seeds
+from check_shared_warmup_results import (
+    ALLOCATION, EVALUATION, FIVE_SEED_TARGET as TARGET, individual_minimum, required_seeds,
+)
 from collect_warmup_scores import inventory, saved_warmup, TARGET_STEP
 from enqueue_train import build_specs
 from queue_status import detect_models
@@ -23,12 +25,6 @@ from select_shared_warmups import Reference, collect_queue_baselines
 sys.path.insert(0, str(ROOT / "results"))
 from classify_wandb_runs import warmup_reference_scores
 from convert_csv_to_excel import REFERENCE_SCORES
-
-TARGET = 5
-
-
-def individual_minimum(mean, recommended):
-    return mean if recommended == 4 else mean - 0.1
 
 
 def rejected_candidate(candidates, mean, recommended):

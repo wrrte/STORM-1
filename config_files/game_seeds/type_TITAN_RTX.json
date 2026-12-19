@@ -80,6 +80,30 @@
       "warmups": [
         "ckpt/Gopher-9994_Shared/shared_warmup_50297"
       ]
+    },
+    {
+      "game": "ChopperCommand",
+      "seed": 3000008,
+      "enabled": true,
+      "warmups": [
+        "ckpt/ChopperCommand-seed3000008-queue-976b91ac5a7b4859b9a5a8233d4a2801_collector_Shared/shared_warmup_50361"
+      ]
+    },
+    {
+      "game": "ChopperCommand",
+      "seed": 3000009,
+      "enabled": true,
+      "warmups": [
+        "ckpt/ChopperCommand-seed3000009-queue-7f764e6e56f74f9ba0491e90428687e5_collector_Shared/shared_warmup_50100"
+      ]
+    },
+    {
+      "game": "ChopperCommand",
+      "seed": 3000010,
+      "enabled": true,
+      "warmups": [
+        "ckpt/ChopperCommand-seed3000010-queue-5fe9fe1b8e724b35b79293bd90a132d3_collector_Shared/shared_warmup_50067"
+      ]
     }
   ]
 }

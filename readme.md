@@ -204,6 +204,27 @@ baseline artifacts, allocates one fresh seed and checks the combination again.
 Only accepted groups enter the seed registry. Queue history and remote W&B
 records are retained.
 
+Run `python check_shared_warmup_results.py` in the STORM environment on each
+server to refresh its local report. It detects TITAN RTX, RTX 3090 and A6000
+and writes `results/shared_warmup_selection_<model>_check.xlsx` per detected
+model. Use `--gpu-type titan`, `--gpu-type 3090` or `--gpu-type A6000` to
+select one model explicitly. The script reads the local queue and seed registry
+without starting jobs or contacting other servers.
+
+The first sheet (`5시드 선별`) shows registered seeds, screening progress,
+acceptances, rejections and the final five-seed baseline mean. The second
+(`5시드 상세`) includes original scores, backfills, candidates and replacements.
+HNS comes from the frozen queue records, so rejected scores survive cleanup.
+
+To combine machines, pull the latest changes on each server, run the checker,
+then commit and push that server's workbook before moving to the next server.
+The first four sheets combine the current model with the other models' files
+in `results/`. Each file contributes only its own GPU's rows, so repeating
+the cycle refreshes scores without importing stale copies. Old workbooks
+can contribute `시드별 진행` and `전체 GPU 조합` until they are regenerated
+with the five-seed sheets. Check `기준` for source files and timestamps.
+The original recommendation and checkpoint sheets remain local to the model.
+
 ### Frostbite context coverage
 
 `--context-coverage` queues one standalone pure STORM run per Frostbite seed.
