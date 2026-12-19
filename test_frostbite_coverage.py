@@ -78,6 +78,26 @@ class FrostbiteCoverageTests(unittest.TestCase):
             for field in ("neighbors_per_anchor", "pairs_per_batch", "joint_update_rate", "joint_given_anchor_update_rate"):
                 self.assertEqual(updated["metrics"]["q99"][field], totals[field])
 
+    def test_second_half_counts_batches_without_anchors_and_excludes_midpoint(self):
+        recorder = CoverageRecorder(self.root, **self.options)
+        for step in range(40):
+            self.record(recorder, step, ram=0 if step >= 12 else 255)
+            if step in (19, 20, 39):
+                replay = SimpleNamespace(last_pointer=step, length=step + 1, max_length=100)
+                ids = [19] * 6 if step == 20 else [10, 19] * 3
+                recorder.record_batch(replay, np.array(ids) - 7, np.zeros(6, dtype=int))
+        recorder.flush()
+        trace = Trace(self.root)
+        features = np.ones((40, 1), dtype=np.float32)
+        features[19] = 0.8
+        thresholds = {"0.8": 0.8, "0.9": 0.9}
+        report = analyze_batches(trace, features, thresholds, 0, 40, scatter_only=True,
+                                 pair_start=20, parallel_batches=4)
+        self.assertEqual(report["metrics"]["0.8"]["pairs_per_batch"], 2 / 3)
+        self.assertEqual(report["counts"]["pair_window_updates"], 2)
+        self.assertEqual(report["metrics"]["0.8"]["window_pairs"], 1)
+        self.assertEqual(report["metrics"]["0.9"]["window_pairs"], 0)
+
     def test_parallel_batches_match_serial_counts_and_rates_exactly(self):
         rng = np.random.default_rng(2027)
         recorder = CoverageRecorder(self.root, **{**self.options, "batch_size": 64, "chunk_size": 47})
@@ -235,6 +255,17 @@ class FrostbiteCoverageTests(unittest.TestCase):
             self.assertEqual([row["pairs_per_batch"] for row in runs], [2.0, 2.0])
             for row in runs:
                 self.assertEqual(set(row["threshold_metrics"]), {"0.8", "0.85", "0.9", "0.95"})
+                self.assertEqual(row["second_half"], dict(imagination_batches=1, total_pairs=2, pairs_per_batch=2))
+                self.assertEqual(row["threshold_metrics"]["0.95"]["second_half"]["pairs_per_batch"], 1)
+
+            # An existing cutoff only needs batches after the midpoint.
+            legacy = json.loads(combined)
+            del legacy["runs"][1]["threshold_metrics"]["0.8"]["second_half"]
+            remote.write_text(json.dumps(legacy))
+            with patch("frostbite_scatter_data.analyze_batches", wraps=analyze_batches) as analyze:
+                collect(args)
+                self.assertEqual(analyze.call_args.args[2:5], ({"0.8": 0.8}, 20, 40))
+            self.assertEqual(json.loads(remote.read_text()), json.loads(combined))
 
             # A partially collected seed only needs the missing cutoffs in one pass.
             partial = json.loads(combined)
@@ -248,7 +279,7 @@ class FrostbiteCoverageTests(unittest.TestCase):
                 collect(args)
                 analyze.assert_called_once()
             self.assertEqual(json.loads(remote.read_text()), json.loads(combined))
-            self.assertEqual(encoder.call_count, 3)
+            self.assertEqual(encoder.call_count, 4)
             encoder.reset_mock()
 
             # Upgrade only the local seed. Duplicate anchor slots must count once.
@@ -300,6 +331,25 @@ class FrostbiteCoverageTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "different alignment panel"):
                 collect(args)
             self.assertEqual(remote.read_bytes(), combined)
+
+    def test_pair_plot_uses_selected_cutoff_in_both_rows(self):
+        from plot_frostbite_scatter import plot_dataset, plt
+
+        protocol = dict(start_step=0, end_step=100_000, alignment_step=100_000,
+                        evaluation_step=100_000, similarity_percentile="q99")
+        rows = [dict(seed=seed, evaluation_return=seed * 10, alignment_spearman=0.2, alignment_kendall=0.1,
+                     pairs_per_batch=100, second_half=dict(pairs_per_batch=90),
+                     threshold_metrics={"0.8": dict(pairs_per_batch=seed)}) for seed in (1, 2)]
+        rows[1]["threshold_metrics"]["0.8"]["second_half"] = dict(pairs_per_batch=0.5)
+        with patch.object(plt.Figure, "savefig", autospec=True) as save:
+            plot_dataset(dict(protocol=protocol, runs=rows), self.root / "plot.png",
+                         "pairs_per_batch", threshold=0.8)
+        axes = save.call_args.args[0].axes
+        self.assertEqual(len(axes), 6)
+        np.testing.assert_array_equal(axes[0].collections[0].get_offsets(), [[1, 10], [2, 20]])
+        for axis, y in zip(axes[3:], [20, 0.2, 0.1]):
+            np.testing.assert_array_equal(axis.collections[0].get_offsets(), [[0.5, y]])
+            self.assertIn("50,000–100,000", axis.get_xlabel())
 
     def test_trainer_hook_preserves_imagination_inputs_and_rng(self):
         import torch

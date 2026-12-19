@@ -233,6 +233,7 @@ def collect(args):
             raise ValueError("Use a coverage window and an alignment checkpoint within the first 100,000 steps")
         if dataset is not None and any(protocol[k] != v for k, v in settings.items()):
             raise ValueError("The analysis window or alignment step differs from the existing dataset")
+        pair_start = end // 2 if start == 0 and end == FINAL_STEP else None
 
         saved = {row["seed"]: row for row in dataset["runs"]} if dataset is not None else {}
         pending = []
@@ -259,8 +260,11 @@ def collect(args):
                     previous["alignment_kendall"] = row["alignment_kendall"]
                     upgraded = True
                     print(f"{run.name}: added Kendall τ_b = {row['alignment_kendall']:.6f}", flush=True)
+                fixed = previous.get("threshold_metrics", {})
                 missing_thresholds = {key: value for key, value in requested.items()
-                                      if key not in previous.get("threshold_metrics", {})}
+                                      if key not in fixed or (pair_start is not None and "second_half" not in fixed[key])}
+                if pair_start is not None and "second_half" not in previous:
+                    missing_thresholds["q99"] = calibration["thresholds"]["q99"]
                 if missing_thresholds:
                     pending.append((run, previous, missing_thresholds))
                 elif "pairs_per_batch" not in previous:
@@ -309,29 +313,40 @@ def collect(args):
             if new_run:
                 thresholds.pop(str(float(q99)), None)
                 thresholds["q99"] = q99
+            # A legacy dataset may only need the second half. Replay samples
+            # can still refer to observations collected before the midpoint.
+            fixed = row.get("threshold_metrics", {})
+            late_only = (pair_start is not None and "pairs_per_batch" in row
+                         and all(key == "q99" or key in fixed for key in thresholds))
+            analysis_start = pair_start if late_only else start
             print(f"{run.name}: encoding observations through step {end:,}", flush=True)
             trace = Trace(run / "context_coverage")
             features = encode_trace(trace, checkpoint, config, args.device, args.encoder_batch_size, end=end)
             print(f"Comparing up to {args.parallel_batches} imagination batches in parallel "
                   f"at thresholds {list(thresholds.values())}", flush=True)
-            coverage = analyze_batches(trace, features, thresholds, start, end,
-                                       parallel_batches=args.parallel_batches, progress=True, scatter_only=True)
+            coverage = analyze_batches(trace, features, thresholds, analysis_start, end,
+                                       parallel_batches=args.parallel_batches, progress=True,
+                                       scatter_only=True, pair_start=pair_start)
             counts = coverage["counts"]
             if not counts["updates"]:
                 raise ValueError(f"No recorded imagination batches in the selected window for {run.name}")
             anchor_rate = ratio(counts["anchor_slots"], counts["slots"])
-            if not new_run and (counts["updates"] != row["imagination_batches"]
-                                or anchor_rate != row["anchor_slot_rate"]):
+            if not new_run and not late_only and (counts["updates"] != row["imagination_batches"]
+                                                  or anchor_rate != row["anchor_slot_rate"]):
                 raise ValueError(f"Recorded batches disagree with saved coverage for seed {row['seed']}")
             if not new_run and "pairs_per_batch" not in row:
                 # Every threshold uses the same deduplicated anchors.
                 anchors = next(iter(coverage["metrics"].values()))["anchors"]
                 recover_pair_count(row, dict(counts, anchors=anchors))
             for key, metrics in coverage["metrics"].items():
-                if key == "q99":
-                    row.update(scatter_metrics(metrics))
-                else:
-                    row.setdefault("threshold_metrics", {})[key] = scatter_metrics(metrics)
+                target = row if key == "q99" else row.setdefault("threshold_metrics", {}).setdefault(key, {})
+                if "pairs_per_batch" not in target:
+                    target.update(scatter_metrics(metrics))
+                if pair_start is not None:
+                    batches = counts["pair_window_updates"]
+                    pairs = metrics["window_pairs"]
+                    target["second_half"] = dict(imagination_batches=batches, total_pairs=pairs,
+                                                 pairs_per_batch=ratio(pairs, batches))
             if new_run:
                 row.update(imagination_batches=counts["updates"], anchor_slot_rate=anchor_rate)
                 dataset["runs"].append(row)

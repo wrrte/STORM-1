@@ -241,11 +241,12 @@ class Totals:
         self.joint_updates += int(pairs > 0)
         self.contrasting_updates += int(contrasting.any())
         if life is None:
-            return  # Scatter collection only needs the pair and update counts.
+            return pairs  # Scatter collection only needs the pair and update counts.
         self.anchors_with_neighbor += int(close.any(axis=1).sum())
         self.anchors_with_no_up_neighbor += int(contrasting.any(axis=1).sum())
         self.neighbors_unknown += int((close & (outcomes == UNKNOWN)).sum())
         self.life_sum += sum(len(np.unique(life[row])) for row in close)
+        return pairs
 
     def pair_metrics(self, updates, anchor_updates):
         return dict(anchors=self.anchors, neighbors=self.neighbors, joint_updates=self.joint_updates,
@@ -272,9 +273,12 @@ def _batch_counts():
                 noncontiguous_slots=0, boundary_or_history_excluded_slots=0)
 
 
-def _anchor_batches(trace, start, end, counts, *, anchors_only=False):
+def _anchor_batches(trace, start, end, counts, *, anchors_only=False, pair_start=None):
     for step, ids, contiguous in trace.batches(start, end):
         counts["updates"] += 1
+        # Count every batch in the denominator, including batches without anchors.
+        if pair_start is not None and step > pair_start:
+            counts["pair_window_updates"] += 1
         counts["slots"] += len(ids)
         if np.any((ids < 0) | (ids >= step)):
             raise ValueError("Batch contains an endpoint outside its recorded replay history")
@@ -317,17 +321,22 @@ def _batch_matches(trace, features, batches, parallel_batches):
 
 
 def analyze_batches(trace, features, thresholds, start, end, outcome_data=None, *,
-                    parallel_batches=1, progress=False, scatter_only=False):
+                    parallel_batches=1, progress=False, scatter_only=False, pair_start=None):
     if parallel_batches < 1:
         raise ValueError("Parallel batch count must be positive")
     codes, known_at = replay_outcomes(trace) if outcome_data is None else outcome_data
     counts = _batch_counts()
     counts["overlapping_candidate_pairs"] = 0
+    if pair_start is not None:
+        if not scatter_only or not start <= pair_start < end:
+            raise ValueError("The extra pair window must be within the scatter analysis window")
+        counts["pair_window_updates"] = 0
+        window_pairs = dict.fromkeys(thresholds, 0)
     totals = {key: Totals() for key in thresholds}
     overlap_allowed = Totals()
     strata = [Totals() for _ in range(4)]
     stratum_updates = [0] * len(strata)
-    batches = _anchor_batches(trace, start, end, counts)
+    batches = _anchor_batches(trace, start, end, counts, pair_start=pair_start)
     matches = _batch_matches(trace, features, batches, parallel_batches)
     next_progress = start + 1000
     for step, anchors, candidates, similarity, distinct, overlap in matches:
@@ -336,7 +345,9 @@ def analyze_batches(trace, features, thresholds, start, end, outcome_data=None, 
         outcomes = np.where(known_at[candidates] < step, codes[candidates], UNKNOWN)
         life = None if scatter_only else trace.life[candidates]
         for key, threshold in thresholds.items():
-            totals[key].add(eligible & (similarity >= threshold), outcomes, life)
+            pairs = totals[key].add(eligible & (similarity >= threshold), outcomes, life)
+            if pair_start is not None and step > pair_start:
+                window_pairs[key] += pairs
         if not scatter_only:
             above = similarity >= thresholds["q99"]
             overlap_allowed.add(distinct & above, outcomes, life)
@@ -350,8 +361,11 @@ def analyze_batches(trace, features, thresholds, start, end, outcome_data=None, 
             next_progress = step + 1000
     updates, anchor_updates = counts["updates"], counts["anchor_updates"]
     if scatter_only:
-        return dict(counts=counts, metrics={key: total.pair_metrics(updates, anchor_updates)
-                                           for key, total in totals.items()})
+        metrics = {key: total.pair_metrics(updates, anchor_updates) for key, total in totals.items()}
+        if pair_start is not None:
+            for key, pairs in window_pairs.items():
+                metrics[key]["window_pairs"] = pairs
+        return dict(counts=counts, metrics=metrics)
     rates = {key: total.rates(updates, anchor_updates) for key, total in totals.items()}
     return dict(counts=counts, anchor_update_rate=ratio(anchor_updates, updates),
                 stage_up_slots_per_1000=ratio(1000 * counts["anchor_slots"], counts["slots"]),

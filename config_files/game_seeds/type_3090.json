@@ -1342,6 +1342,30 @@
       "seed": 2000059,
       "enabled": true,
       "warmups": []
+    },
+    {
+      "game": "Alien",
+      "seed": 2000060,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Alien-seed2000060-queue-38218ce45f3049eb98e5801e41a041b8_collector_Shared/shared_warmup_50174"
+      ]
+    },
+    {
+      "game": "Alien",
+      "seed": 2000061,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Alien-seed2000061-queue-48a9719f20c94e2484122cc70913d04d_collector_Shared/shared_warmup_50223"
+      ]
+    },
+    {
+      "game": "Alien",
+      "seed": 2000062,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Alien-seed2000062-queue-37152b7e736e4f7cb397e5438909c701_collector_Shared/shared_warmup_50172"
+      ]
     }
   ]
 }
