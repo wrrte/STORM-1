@@ -70,6 +70,9 @@ if [[ -z "$queue_gpu_name" ]]; then
     echo "No GPU name returned for GPU $queue_gpu." >&2
     exit 1
 fi
+if [[ "${HOSTNAME%%.*}" == A6000 && "$queue_gpu_name" == *A6000* ]]; then
+    export STORM_ARCHIVE_LEGACY_QUEUE=1
+fi
 queue_lock="${queue_path%.txt}.lock"
 touch -- "$queue_path"
 echo "Worker started on GPU $queue_gpu ($queue_gpu_name). Waiting for jobs in $queue_path..."

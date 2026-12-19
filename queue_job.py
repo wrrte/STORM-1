@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -173,10 +174,25 @@ class JobRunner:
                 self.ran_branch = True
             completed.append(stage)
             queue.update_job(job)
+            if not job.get('seed_fill'):
+                self.archive_completed()
         if job.get('seed_fill') and 'baseline' in completed:
             from enqueue_five_seeds import record_baseline
             record_baseline(queue, job, root=self.root)
+            # A committed screening decision may have accepted earlier candidates too.
+            self.archive_completed()
         return 0
+
+    def archive_completed(self):
+        if (self.job.get('gpu_type') != 'A6000' or socket.gethostname().split('.')[0].upper() != 'A6000'
+                or self.root != ROOT or self.queue.directory != ROOT / 'training_queue'):
+            return
+        # warmup_catalog already adds the shared training helpers to sys.path.
+        try:
+            from archive_100k import launch
+            launch(ROOT, self.queue.directory, self.job['id'])
+        except ImportError as exc:
+            print(f'NAS archive deferred: {exc}', file=sys.stderr, flush=True)
 
 
 def main(argv=None):

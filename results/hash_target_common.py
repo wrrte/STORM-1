@@ -9,6 +9,7 @@ import math
 import os
 from pathlib import Path
 import re
+import socket
 import sqlite3
 from statistics import fmean, stdev
 import sys
@@ -281,8 +282,23 @@ def evaluation_fields(score, returns, precision, step, episodes, seed, manifest)
             'Episode SD': stdev(returns) if len(returns) > 1 else None}
 
 
+def evaluation_directory(root, name, gpu_type):
+    """Prefer a published A6000 result. Keep the local metadata as a fallback."""
+    local = root / 'runs' / name
+    if (gpu_type != 'A6000' or socket.gethostname().split('.')[0].upper() != 'A6000'
+            or root != ROOT or Path(name).name != name):
+        return local
+    weight = root / 'ckpt' / name / 'world_model_final.pth'
+    archive = Path('/mnt/nas_storage/choemj/A6000/STORM-1')
+    if weight.is_symlink() and weight.readlink() == archive / weight.relative_to(root):
+        directory = archive / 'runs' / name
+        if all((directory / f).is_file() for f in ('final_evaluation.json', 'config.yaml')):
+            return directory
+    return local
+
+
 def local_result(root, job, stage, live, manifest, *, expected_config=None):
-    directory = root / 'runs' / stage['local_name']
+    directory = evaluation_directory(root, stage['local_name'], job.get('gpu_type'))
     result_path = directory / 'final_evaluation.json'
     if not result_path.exists():
         return None
@@ -297,7 +313,7 @@ def local_result(root, job, stage, live, manifest, *, expected_config=None):
             or result.get('sample_max_steps') != manifest['evaluation']['sample_max_steps']):
         raise ValueError('Local final evaluation identity/training budget mismatch')
     proof = plan_proves_source(job, stage, live)
-    shared = directory / 'shared_warmup.json'
+    shared = root / 'runs' / stage['local_name'] / 'shared_warmup.json'
     if shared.exists():
         check_source(json.loads(shared.read_text()).get('checkpoint_dir'), job, stage, root, proof)
     elif not proof:

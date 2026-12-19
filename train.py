@@ -16,6 +16,7 @@ import json
 import shutil
 import pickle
 import os
+import socket
 
 from utils import seed_np_torch, Logger, load_config, configure_performance
 from replay_buffer import ReplayBuffer
@@ -839,6 +840,13 @@ if __name__ == "__main__":
 
     # set seed
     seed_np_torch(seed=args.seed)
+    # Direct torch.save() follows symlinks. A reused name must never overwrite
+    # an archived result, even if the NAS is temporarily unavailable.
+    archive_gpu = (socket.gethostname().split('.')[0].upper() == "A6000"
+                   and os.environ.get("STORM_GPU_TYPE", "A6000") == "A6000")
+    if archive_gpu and any(os.path.islink(f"ckpt/{args.n}/{filename}") for filename in
+           ("agent_100000.pth", "world_model_100000.pth", "agent_final.pth", "world_model_final.pth")):
+        raise FileExistsError(f"Archived run {args.n!r} already exists. Use a new -n name.")
     # tensorboard writer
     logger = Logger(path=f"runs/{args.n}", config=conf, seed=args.seed)
     # Save the effective config, including branch mode and CLI overrides.
@@ -986,8 +994,13 @@ if __name__ == "__main__":
             # A local result lets queue workers make decisions without W&B polling.
             from training_branches import _write_json
             from pathlib import Path
+            archive_info = {}
+            if archive_gpu:
+                import wandb
+                archive_info["wandb_run_id"] = getattr(wandb.run, "id", None)
             _write_json(Path(f"runs/{args.n}/final_evaluation.json"), {
                 "run_name": args.n, "seed": args.seed, "env_name": args.env_name,
+                **archive_info,
                 "checkpoint_step": final_eval_step,
                 "sample_max_steps": conf.JointTrainAgent.SampleMaxSteps,
                 "precision": "bf16" if conf.JointTrainAgent.EvalPrecision == "both"
@@ -1019,3 +1032,13 @@ if __name__ == "__main__":
     wandb.finish()
 
     queue_checkpoint.stage_complete(args.n)
+    if (archive_gpu and os.getenv("STORM_ARCHIVE_LEGACY_QUEUE") == "1"
+            and not os.getenv("STORM_QUEUE_JOB")
+            and os.path.isfile(f"runs/{args.n}/final_evaluation.json")):
+        from pathlib import Path
+        try:
+            from archive_100k import launch
+            root = Path(__file__).resolve().parent
+            launch(root, root / "training_queue", run_name=args.n)
+        except ImportError as exc:
+            print(f"NAS archive deferred: {exc}", file=sys.stderr, flush=True)
