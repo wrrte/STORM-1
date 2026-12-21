@@ -30,63 +30,6 @@
   },
   "runs": [
     {
-      "seed": 1000071,
-      "run_name": "Frostbite-seed1000071-queue-779b691de8f247539b6cb1780c1b55a5_X",
-      "evaluation_return": 2294.0,
-      "evaluation_episodes": 20,
-      "evaluation_precision": "bf16",
-      "alignment_spearman": 0.08290004959078885,
-      "alignment_contexts": 11175,
-      "imagination_batches": 98976,
-      "joint_batches": 98974,
-      "joint_update_rate": 0.999979793081151,
-      "joint_given_anchor_update_rate": 0.999979793081151,
-      "contrasting_update_rate": 0.9997272065955383,
-      "anchor_slot_rate": 0.030686890003637245,
-      "neighbors_per_anchor": 5.260388434703747,
-      "total_pairs": 16066857,
-      "pairs_per_batch": 162.33083777885548,
-      "alignment_kendall": 0.05167050862623485,
-      "threshold_metrics": {
-        "0.8": {
-          "joint_batches": 98973,
-          "total_pairs": 12799482,
-          "pairs_per_batch": 129.31904704170708,
-          "joint_update_rate": 0.9999696896217265,
-          "joint_given_anchor_update_rate": 0.9999696896217265,
-          "contrasting_update_rate": 0.9980399288716456,
-          "neighbors_per_anchor": 4.1906296348438765
-        },
-        "0.85": {
-          "joint_batches": 98953,
-          "total_pairs": 6989549,
-          "pairs_per_batch": 70.61862471710313,
-          "joint_update_rate": 0.9997676204332363,
-          "joint_given_anchor_update_rate": 0.9997676204332363,
-          "contrasting_update_rate": 0.9545546395085678,
-          "neighbors_per_anchor": 2.288421607498911
-        },
-        "0.9": {
-          "joint_batches": 98850,
-          "total_pairs": 3142074,
-          "pairs_per_batch": 31.745817167798254,
-          "joint_update_rate": 0.9987269641125122,
-          "joint_given_anchor_update_rate": 0.9987269641125122,
-          "contrasting_update_rate": 0.5805346750727449,
-          "neighbors_per_anchor": 1.0287344768540194
-        },
-        "0.95": {
-          "joint_batches": 96516,
-          "total_pairs": 1044388,
-          "pairs_per_batch": 10.551931781441965,
-          "joint_update_rate": 0.9751454898157129,
-          "joint_given_anchor_update_rate": 0.9751454898157129,
-          "contrasting_update_rate": 0.0998524894924022,
-          "neighbors_per_anchor": 0.3419390959005471
-        }
-      }
-    },
-    {
       "seed": 2000004,
       "run_name": "Frostbite-seed2000004-queue-48e8e8a64d9d4f698784c310e51887ec_X",
       "evaluation_return": 2837.0,
@@ -100,10 +43,10 @@
       "joint_given_anchor_update_rate": 0.9997373074008588,
       "contrasting_update_rate": 0.9965951341739412,
       "anchor_slot_rate": 0.030108989884542716,
-      "neighbors_per_anchor": 2.1687487186154546,
+      "neighbors_per_anchor": 5.260388434703747,
       "alignment_kendall": 0.055474161036226245,
-      "total_pairs": 6505563,
-      "pairs_per_batch": 65.72869180407372,
+      "total_pairs": 16066857,
+      "pairs_per_batch": 162.33083777885548,
       "threshold_metrics": {
         "0.8": {
           "joint_batches": 98929,
@@ -166,88 +109,6 @@
         "imagination_batches": 50000,
         "total_pairs": 3253646,
         "pairs_per_batch": 65.07292
-      }
-    },
-    {
-      "seed": 2000035,
-      "run_name": "Frostbite-seed2000035-queue-523351a2c2b747d68acfcdc5786ceadf_X",
-      "evaluation_return": 2344.0,
-      "evaluation_episodes": 20,
-      "evaluation_precision": "bf16",
-      "alignment_spearman": -0.20494411060625503,
-      "alignment_contexts": 11173,
-      "imagination_batches": 98976,
-      "joint_batches": 98975,
-      "joint_update_rate": 0.9999898965405755,
-      "joint_given_anchor_update_rate": 0.9999898965405755,
-      "contrasting_update_rate": 0.9999292757840285,
-      "anchor_slot_rate": 0.0316165562705858,
-      "neighbors_per_anchor": 5.058064142531606,
-      "alignment_kendall": -0.18355069833576076,
-      "total_pairs": 15897182,
-      "pairs_per_batch": 160.61653330100225,
-      "threshold_metrics": {
-        "0.8": {
-          "joint_batches": 98975,
-          "total_pairs": 12460047,
-          "pairs_per_batch": 125.88957929194956,
-          "joint_update_rate": 0.9999898965405755,
-          "joint_given_anchor_update_rate": 0.9999898965405755,
-          "contrasting_update_rate": 0.9994948270287747,
-          "neighbors_per_anchor": 3.964458414388066,
-          "second_half": {
-            "imagination_batches": 50000,
-            "total_pairs": 5651518,
-            "pairs_per_batch": 113.03036
-          }
-        },
-        "0.85": {
-          "joint_batches": 98961,
-          "total_pairs": 6568763,
-          "pairs_per_batch": 66.36723043970255,
-          "joint_update_rate": 0.9998484481086324,
-          "joint_given_anchor_update_rate": 0.9998484481086324,
-          "contrasting_update_rate": 0.9806619786614937,
-          "neighbors_per_anchor": 2.0900071843606205,
-          "second_half": {
-            "imagination_batches": 50000,
-            "total_pairs": 3012974,
-            "pairs_per_batch": 60.25948
-          }
-        },
-        "0.9": {
-          "joint_batches": 98665,
-          "total_pairs": 2704008,
-          "pairs_per_batch": 27.319835111542194,
-          "joint_update_rate": 0.9968578241189784,
-          "joint_given_anchor_update_rate": 0.9968578241189784,
-          "contrasting_update_rate": 0.6448836081474297,
-          "neighbors_per_anchor": 0.8603440475122321,
-          "second_half": {
-            "imagination_batches": 50000,
-            "total_pairs": 1227621,
-            "pairs_per_batch": 24.55242
-          }
-        },
-        "0.95": {
-          "joint_batches": 95298,
-          "total_pairs": 914100,
-          "pairs_per_batch": 9.235572259941804,
-          "joint_update_rate": 0.9628394762366634,
-          "joint_given_anchor_update_rate": 0.9628394762366634,
-          "contrasting_update_rate": 0.1766084707403815,
-          "neighbors_per_anchor": 0.29084251741523376,
-          "second_half": {
-            "imagination_batches": 50000,
-            "total_pairs": 449779,
-            "pairs_per_batch": 8.99558
-          }
-        }
-      },
-      "second_half": {
-        "imagination_batches": 50000,
-        "total_pairs": 7131203,
-        "pairs_per_batch": 142.62406
       }
     },
     {
@@ -482,12 +343,12 @@
         }
       },
       "joint_batches": 98975,
-      "total_pairs": 5426218,
-      "pairs_per_batch": 54.82357339152926,
+      "total_pairs": 15897182,
+      "pairs_per_batch": 160.61653330100225,
       "joint_update_rate": 0.9999898965405755,
       "joint_given_anchor_update_rate": 0.9999898965405755,
       "contrasting_update_rate": 0.9984440672486259,
-      "neighbors_per_anchor": 1.7294349411502608,
+      "neighbors_per_anchor": 5.058064142531606,
       "second_half": {
         "imagination_batches": 50000,
         "total_pairs": 2623302,
@@ -564,12 +425,11 @@
         }
       },
       "joint_batches": 98976,
-      "total_pairs": 8049940,
-      "pairs_per_batch": 81.33224215971549,
+      "total_pairs": 14262406,
+      "pairs_per_batch": 142.62406,
       "joint_update_rate": 1.0,
       "joint_given_anchor_update_rate": 1.0,
       "contrasting_update_rate": 0.9970598933074685,
-      "neighbors_per_anchor": 2.407221838957752,
       "second_half": {
         "imagination_batches": 50000,
         "total_pairs": 3333756,
