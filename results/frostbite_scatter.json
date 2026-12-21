@@ -32,7 +32,7 @@
     {
       "seed": 2000004,
       "run_name": "Frostbite-seed2000004-queue-48e8e8a64d9d4f698784c310e51887ec_X",
-      "evaluation_return": 2837.0,
+      "evaluation_return": 2344.0,
       "evaluation_episodes": 20,
       "evaluation_precision": "bf16",
       "alignment_spearman": 0.06343275026750517,
@@ -43,10 +43,10 @@
       "joint_given_anchor_update_rate": 0.9997373074008588,
       "contrasting_update_rate": 0.9965951341739412,
       "anchor_slot_rate": 0.030108989884542716,
-      "neighbors_per_anchor": 5.260388434703747,
+      "neighbors_per_anchor": 2.1687487186154546,
       "alignment_kendall": 0.055474161036226245,
-      "total_pairs": 16066857,
-      "pairs_per_batch": 162.33083777885548,
+      "total_pairs": 6505563,
+      "pairs_per_batch": 65.72869180407372,
       "threshold_metrics": {
         "0.8": {
           "joint_batches": 98929,
@@ -196,7 +196,7 @@
     {
       "seed": 2000111,
       "run_name": "Frostbite-seed2000111-queue-57de03114a9a4b43820bbba0aa703cef_X",
-      "evaluation_return": 2589.0,
+      "evaluation_return": 2893.5,
       "evaluation_episodes": 20,
       "evaluation_precision": "bf16",
       "alignment_spearman": 0.0842060067787576,
@@ -278,7 +278,7 @@
     {
       "seed": 2000121,
       "run_name": "Frostbite-seed2000121-queue-7633e81d7a224de89ceb7b299a8347b4_X",
-      "evaluation_return": 2887.0,
+      "evaluation_return": 2294.0,
       "evaluation_episodes": 20,
       "evaluation_precision": "bf16",
       "alignment_spearman": 0.00025285786825555236,
@@ -343,12 +343,12 @@
         }
       },
       "joint_batches": 98975,
-      "total_pairs": 15897182,
-      "pairs_per_batch": 160.61653330100225,
+      "total_pairs": 5426218,
+      "pairs_per_batch": 54.82357339152926,
       "joint_update_rate": 0.9999898965405755,
       "joint_given_anchor_update_rate": 0.9999898965405755,
       "contrasting_update_rate": 0.9984440672486259,
-      "neighbors_per_anchor": 5.058064142531606,
+      "neighbors_per_anchor": 1.7294349411502608,
       "second_half": {
         "imagination_batches": 50000,
         "total_pairs": 2623302,
@@ -360,7 +360,7 @@
     {
       "seed": 2000135,
       "run_name": "Frostbite-seed2000135-queue-12d3ce279424482a814ed62ae82aeadb_X",
-      "evaluation_return": 2893.5,
+      "evaluation_return": 2589.0,
       "evaluation_episodes": 20,
       "evaluation_precision": "bf16",
       "alignment_spearman": 0.1007337843285014,
@@ -425,11 +425,12 @@
         }
       },
       "joint_batches": 98976,
-      "total_pairs": 14262406,
-      "pairs_per_batch": 142.62406,
+      "total_pairs": 8049940,
+      "pairs_per_batch": 81.33224215971549,
       "joint_update_rate": 1.0,
       "joint_given_anchor_update_rate": 1.0,
       "contrasting_update_rate": 0.9970598933074685,
+      "neighbors_per_anchor": 2.407221838957752,
       "second_half": {
         "imagination_batches": 50000,
         "total_pairs": 3333756,
@@ -441,7 +442,7 @@
     {
       "seed": 2000151,
       "run_name": "Frostbite-seed2000151-queue-53180f5cf5a6454d845f82e5f75ada36_X",
-      "evaluation_return": 2355.0,
+      "evaluation_return": 2887.0,
       "evaluation_episodes": 20,
       "evaluation_precision": "bf16",
       "alignment_spearman": 0.13399640086479972,
