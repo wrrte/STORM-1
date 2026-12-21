@@ -14,7 +14,7 @@ from matplotlib.ticker import MaxNLocator, PercentFormatter
 
 X_METRICS = {
     "joint_update_rate": "Batches with an anchor–neighbor pair",
-    "pairs_per_batch": "Mean anchor–neighbor pairs per imagination batch",
+    "pairs_per_batch": "Mean anchor–neighbor pairs per batch",
     "joint_given_anchor_update_rate": "Anchor-containing batches with a neighbor",
     "contrasting_update_rate": "Batches with an anchor and a no-increase neighbor",
     "anchor_slot_rate": "Anchor slots",
@@ -36,7 +36,6 @@ def plot_dataset(dataset, output, x_metric, annotate_seeds=True, threshold=None)
     similarity = f"Similarity {percentile}"
     if calibrated is not None:
         similarity = f"Cosine similarity ≥ {calibrated:.8g} ({percentile})"
-    key = None
     if threshold is not None and threshold != calibrated:
         key = str(threshold or 0.0)
         similarity = f"Cosine similarity ≥ {key}"
@@ -52,25 +51,31 @@ def plot_dataset(dataset, output, x_metric, annotate_seeds=True, threshold=None)
         rows = [row for row in rows if key in row.get("threshold_metrics", {})]
         if x_metric != "anchor_slot_rate":
             rows = [{**row, x_metric: row["threshold_metrics"][key][x_metric]} for row in rows]
-    if x_metric == "pairs_per_batch":
+    compact = x_metric == "pairs_per_batch"
+    if compact:
         missing = [str(row["seed"]) for row in rows if x_metric not in row]
         if missing:
             raise ValueError("Run frostbite_scatter_data.py on the server with recorded batches "
                              "for seeds " + ", ".join(missing) + " to add pairs_per_batch")
-    panels = [
-        ("evaluation_return", f"Mean evaluation return at {protocol['evaluation_step']:,} steps", rows),
-        ("alignment_spearman", f"Mean critic Spearman ρ at {protocol['alignment_step']:,} steps", rows),
-    ]
-    kendall_rows = [row for row in rows if row.get("alignment_kendall") is not None]
-    if len(kendall_rows) < len(rows):
-        missing = [str(row["seed"]) for row in rows if row.get("alignment_kendall") is None]
-        print("Missing Kendall τ_b for seeds " + ", ".join(missing)
-              + ". Run frostbite_scatter_data.py on the server with their alignment statistics.")
-    if kendall_rows:
-        label = rf"Mean critic Kendall $\tau_b$ at {protocol['alignment_step']:,} steps"
+        panels = [
+            ("evaluation_return", "Mean return", rows),
+            ("alignment_spearman", "Mean Spearman ρ", rows),
+        ]
+    else:
+        panels = [
+            ("evaluation_return", f"Mean evaluation return at {protocol['evaluation_step']:,} steps", rows),
+            ("alignment_spearman", f"Mean critic Spearman ρ at {protocol['alignment_step']:,} steps", rows),
+        ]
+        kendall_rows = [row for row in rows if row.get("alignment_kendall") is not None]
         if len(kendall_rows) < len(rows):
-            label += f" ({len(kendall_rows)}/{len(rows)} seeds)"
-        panels.append(("alignment_kendall", label, kendall_rows))
+            missing = [str(row["seed"]) for row in rows if row.get("alignment_kendall") is None]
+            print("Missing Kendall τ_b for seeds " + ", ".join(missing)
+                  + ". Run frostbite_scatter_data.py on the server with their alignment statistics.")
+        if kendall_rows:
+            label = rf"Mean critic Kendall $\tau_b$ at {protocol['alignment_step']:,} steps"
+            if len(kendall_rows) < len(rows):
+                label += f" ({len(kendall_rows)}/{len(rows)} seeds)"
+            panels.append(("alignment_kendall", label, kendall_rows))
     for row in rows:
         if row[x_metric] is None or not math.isfinite(row[x_metric]):
             raise ValueError(f"Seed {row['seed']} has an undefined {x_metric}")
@@ -82,66 +87,36 @@ def plot_dataset(dataset, output, x_metric, annotate_seeds=True, threshold=None)
                 raise ValueError(f"Seed {row['seed']} has an undefined {field}")
 
     start, end = protocol["start_step"], protocol["end_step"]
-    windows = [(start, {row["seed"]: row[x_metric] for row in rows})]
-    if x_metric == "pairs_per_batch" and (start, end) == (0, 100_000):
-        late = {}
-        missing = []
-        for row in rows:
-            metrics = row if key is None else row["threshold_metrics"][key]
-            mean = metrics.get("second_half", {}).get("pairs_per_batch")
-            if mean is None:
-                missing.append(str(row["seed"]))
-            elif not math.isfinite(mean) or mean < 0:
-                raise ValueError(f"Seed {row['seed']} has an invalid second-half pair count")
-            else:
-                late[row["seed"]] = mean
-        if missing:
-            option = f" --threshold {key}" if key is not None else ""
-            print(f"Missing 50,000–100,000 pair averages. Run frostbite_scatter_data.py{option} "
-                  "on the server with recorded batches for seeds " + ", ".join(missing))
-        if late:
-            windows.append((end // 2, late))
-
-    # Keep the same horizontal scale so changes between windows are visible.
     scale = 100 if is_rate else 1
-    x = [value * scale for _, values in windows for value in values.values()]
+    x = [row[x_metric] * scale for row in rows]
     low, high = min(x), max(x)
     pad = max((high - low) * 0.16, 0.001 if is_rate else 0.05)
     left = max(0, low - pad)
     right = min(100, high + pad) if is_rate else high + pad
 
-    fig, axes = plt.subplots(len(windows), len(panels), figsize=(5.5 * len(panels), 4.8 * len(windows)),
-                             squeeze=False, sharex="row", sharey="col", layout="constrained")
-    title = f"Frostbite · {seed_count} seeds"
-    if len(windows) == 1:
-        title += f"\nCoverage window {start:,}–{end:,} steps"
-    fig.suptitle(f"{title} · {similarity}", fontsize=12)
-    for row_axes, (window_start, values) in zip(axes, windows):
-        xlabel = X_METRICS[x_metric]
-        if len(windows) > 1:
-            xlabel += f"\n{window_start:,}–{end:,} steps"
-            if len(values) < len(rows):
-                xlabel += f" ({len(values)}/{len(rows)} seeds)"
-        plot_row(row_axes, panels, values, xlabel, is_rate, annotate_seeds, (left, right))
-    output.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(output, dpi=200, bbox_inches="tight")
-    plt.close(fig)
-    print(f"Saved {output} ({len(rows)} seeds)")
-
-
-def plot_row(axes, panels, values, xlabel, is_rate, annotate_seeds, xlim):
-    scale = 100 if is_rate else 1
-    left, right = xlim
+    figsize = (3.25, 1.65) if compact else (5.5 * len(panels), 4.8)
+    fig, axes = plt.subplots(1, len(panels), figsize=figsize, sharex=True, layout="constrained")
+    if compact:
+        fig.supxlabel(X_METRICS[x_metric], fontsize=8)
+    else:
+        title = f"Frostbite · {seed_count} seeds\nCoverage window {start:,}–{end:,} steps"
+        fig.suptitle(f"{title} · {similarity}", fontsize=12)
 
     for axis, (field, label, points) in zip(axes, panels):
-        points = [row for row in points if row["seed"] in values]
-        panel_x = [values[row["seed"]] * scale for row in points]
+        panel_x = [row[x_metric] * scale for row in points]
         y = [row[field] for row in points]
-        axis.scatter(panel_x, y, s=52, color="#2166ac", edgecolors="white", linewidths=0.7,
-                     clip_on=False, zorder=3)
-        axis.set(xlabel=xlabel, ylabel=label, xlim=(left, right))
+        axis.scatter(panel_x, y, s=18 if compact else 52, color="#2166ac", edgecolors="white",
+                     linewidths=0.5 if compact else 0.7, clip_on=False, zorder=3)
+        axis.set_xlim(left, right)
         axis.margins(y=0.18)
-        axis.xaxis.set_major_locator(MaxNLocator(nbins=5))
+        if compact:
+            axis.set_title(label, fontsize=8, pad=4)
+            axis.tick_params(labelsize=7, length=2, pad=2)
+            axis.xaxis.set_major_locator(MaxNLocator(nbins=4))
+            axis.yaxis.set_major_locator(MaxNLocator(nbins=5))
+        else:
+            axis.set(xlabel=X_METRICS[x_metric], ylabel=label)
+            axis.xaxis.set_major_locator(MaxNLocator(nbins=5))
         if is_rate:
             axis.xaxis.set_major_formatter(PercentFormatter(xmax=100))
         if field in ("alignment_spearman", "alignment_kendall"):
@@ -151,9 +126,22 @@ def plot_row(axes, panels, values, xlabel, is_rate, annotate_seeds, xlim):
         if annotate_seeds:
             for row, x_value, y_value in zip(points, panel_x, y):
                 on_right = x_value > (left + right) / 2
+                dx, dy = (4, 3) if compact else (7, 5)
+                ha = "right" if on_right else "left"
+                if compact and 1 / 3 < (x_value - left) / (right - left) < 2 / 3:
+                    dx, dy, ha = 0, 4, "center"
                 axis.annotate(str(row["seed"]), (x_value, y_value),
-                              xytext=(-7 if on_right else 7, 5), textcoords="offset points",
-                              ha="right" if on_right else "left", fontsize=9)
+                              xytext=(-dx if on_right else dx, dy), textcoords="offset points",
+                              ha=ha, fontsize=6.5 if compact else 9)
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if compact:
+        with matplotlib.rc_context({"pdf.fonttype": 42}):
+            fig.savefig(output, dpi=400)
+    else:
+        fig.savefig(output, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Saved {output} ({len(rows)} seeds)")
 
 
 def main():

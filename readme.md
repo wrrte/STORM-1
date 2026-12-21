@@ -418,6 +418,9 @@ custom figure path (including PDF), or `--x-metric neighbors_per_anchor` to
 inspect the average number of similar neighbors per anchor.
 
 The second command saves `results/frostbite_scatter_pairs_per_batch.png`.
+It plots mean evaluation return and mean critic Spearman ρ side by side
+using the full training window. The figure is 3.25 inches wide for a single
+paper column. Use `--output frostbite_scatter_pairs_per_batch.pdf` for a vector PDF.
 Its x-axis is `total_pairs / imagination_batches`, including batches with zero
 matches. Within each batch the analysis deduplicates endpoints, then counts
 each eligible anchor–neighbor match in the same way as `neighbors_per_anchor`.

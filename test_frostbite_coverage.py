@@ -332,7 +332,7 @@ class FrostbiteCoverageTests(unittest.TestCase):
                 collect(args)
             self.assertEqual(remote.read_bytes(), combined)
 
-    def test_pair_plot_uses_selected_cutoff_in_both_rows(self):
+    def test_pair_plot_uses_only_full_window_at_selected_cutoff(self):
         from plot_frostbite_scatter import plot_dataset, plt
 
         protocol = dict(start_step=0, end_step=100_000, alignment_step=100_000,
@@ -345,11 +345,10 @@ class FrostbiteCoverageTests(unittest.TestCase):
             plot_dataset(dict(protocol=protocol, runs=rows), self.root / "plot.png",
                          "pairs_per_batch", threshold=0.8)
         axes = save.call_args.args[0].axes
-        self.assertEqual(len(axes), 6)
+        self.assertEqual(len(axes), 2)
         np.testing.assert_array_equal(axes[0].collections[0].get_offsets(), [[1, 10], [2, 20]])
-        for axis, y in zip(axes[3:], [20, 0.2, 0.1]):
-            np.testing.assert_array_equal(axis.collections[0].get_offsets(), [[0.5, y]])
-            self.assertIn("50,000–100,000", axis.get_xlabel())
+        np.testing.assert_array_equal(axes[1].collections[0].get_offsets(), [[1, 0.2], [2, 0.2]])
+        self.assertLessEqual(save.call_args.args[0].get_figwidth(), 3.25)
 
     def test_trainer_hook_preserves_imagination_inputs_and_rng(self):
         import torch
