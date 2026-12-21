@@ -30,8 +30,8 @@
   },
   "runs": [
     {
-      "seed": 2000004,
-      "run_name": "Frostbite-seed2000004-queue-48e8e8a64d9d4f698784c310e51887ec_X",
+      "seed": 5,
+      "run_name": "Frostbite-seed5-queue-48e8e8a64d9d4f698784c310e51887ec_X",
       "evaluation_return": 2344.0,
       "evaluation_episodes": 20,
       "evaluation_precision": "bf16",
@@ -112,8 +112,8 @@
       }
     },
     {
-      "seed": 2000042,
-      "run_name": "Frostbite-seed2000042-queue-4a0034f68f1d4bf2abbb0dd1cd58b0cf_X",
+      "seed": 7,
+      "run_name": "Frostbite-seed7-queue-4a0034f68f1d4bf2abbb0dd1cd58b0cf_X",
       "evaluation_return": 2250.5,
       "evaluation_episodes": 20,
       "evaluation_precision": "bf16",
@@ -194,8 +194,8 @@
       "anchor_slot_rate": 0.031009016706070158
     },
     {
-      "seed": 2000111,
-      "run_name": "Frostbite-seed2000111-queue-57de03114a9a4b43820bbba0aa703cef_X",
+      "seed": 8,
+      "run_name": "Frostbite-seed8-queue-57de03114a9a4b43820bbba0aa703cef_X",
       "evaluation_return": 2893.5,
       "evaluation_episodes": 20,
       "evaluation_precision": "bf16",
@@ -276,8 +276,8 @@
       "anchor_slot_rate": 0.03158373976077534
     },
     {
-      "seed": 2000121,
-      "run_name": "Frostbite-seed2000121-queue-7633e81d7a224de89ceb7b299a8347b4_X",
+      "seed": 9,
+      "run_name": "Frostbite-seed9-queue-7633e81d7a224de89ceb7b299a8347b4_X",
       "evaluation_return": 2294.0,
       "evaluation_episodes": 20,
       "evaluation_precision": "bf16",
@@ -358,8 +358,8 @@
       "anchor_slot_rate": 0.031530479532285605
     },
     {
-      "seed": 2000135,
-      "run_name": "Frostbite-seed2000135-queue-12d3ce279424482a814ed62ae82aeadb_X",
+      "seed": 10,
+      "run_name": "Frostbite-seed10-queue-12d3ce279424482a814ed62ae82aeadb_X",
       "evaluation_return": 2589.0,
       "evaluation_episodes": 20,
       "evaluation_precision": "bf16",
@@ -440,8 +440,8 @@
       "anchor_slot_rate": 0.03355954821118251
     },
     {
-      "seed": 2000151,
-      "run_name": "Frostbite-seed2000151-queue-53180f5cf5a6454d845f82e5f75ada36_X",
+      "seed": 11,
+      "run_name": "Frostbite-seed11-queue-53180f5cf5a6454d845f82e5f75ada36_X",
       "evaluation_return": 2887.0,
       "evaluation_episodes": 20,
       "evaluation_precision": "bf16",
