@@ -842,8 +842,9 @@ if __name__ == "__main__":
     seed_np_torch(seed=args.seed)
     # Direct torch.save() follows symlinks. A reused name must never overwrite
     # an archived result, even if the NAS is temporarily unavailable.
-    archive_gpu = (socket.gethostname().split('.')[0].upper() == "A6000"
-                   and os.environ.get("STORM_GPU_TYPE", "A6000") == "A6000")
+    archive_host = socket.gethostname().split('.')[0].upper()
+    local_gpu = {"A6000": "A6000", "GPUSERVER3090": "3090"}.get(archive_host)
+    archive_gpu = local_gpu is not None and os.environ.get("STORM_GPU_TYPE", local_gpu) == local_gpu
     if archive_gpu and any(os.path.islink(f"ckpt/{args.n}/{filename}") for filename in
            ("agent_100000.pth", "world_model_100000.pth", "agent_final.pth", "world_model_final.pth")):
         raise FileExistsError(f"Archived run {args.n!r} already exists. Use a new -n name.")
@@ -1032,9 +1033,11 @@ if __name__ == "__main__":
     wandb.finish()
 
     queue_checkpoint.stage_complete(args.n)
-    if (archive_gpu and os.getenv("STORM_ARCHIVE_LEGACY_QUEUE") == "1"
-            and not os.getenv("STORM_QUEUE_JOB")
-            and os.path.isfile(f"runs/{args.n}/final_evaluation.json")):
+    # Queued runs must wait for the worker to commit the branch and seed decision.
+    if (archive_gpu and not os.getenv("STORM_QUEUE_JOB") and (
+            (local_gpu == "3090" and os.path.isfile(f"ckpt/{args.n}/training_complete.json"))
+            or (os.getenv("STORM_ARCHIVE_LEGACY_QUEUE") == "1"
+                and os.path.isfile(f"runs/{args.n}/final_evaluation.json")))):
         from pathlib import Path
         try:
             from archive_100k import launch

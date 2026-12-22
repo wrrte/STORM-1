@@ -5,7 +5,6 @@ import json
 import os
 from pathlib import Path
 import signal
-import socket
 import subprocess
 import sys
 import time
@@ -184,13 +183,13 @@ class JobRunner:
         return 0
 
     def archive_completed(self):
-        if (self.job.get('gpu_type') != 'A6000' or socket.gethostname().split('.')[0].upper() != 'A6000'
+        if (self.job.get('gpu_type') not in ('A6000', '3090')
                 or self.root != ROOT or self.queue.directory != ROOT / 'training_queue'):
             return
         # warmup_catalog already adds the shared training helpers to sys.path.
         try:
             from archive_100k import launch
-            launch(ROOT, self.queue.directory, self.job['id'])
+            launch(ROOT, self.queue.directory, self.job['id'], gpu_type=self.job['gpu_type'])
         except ImportError as exc:
             print(f'NAS archive deferred: {exc}', file=sys.stderr, flush=True)
 
