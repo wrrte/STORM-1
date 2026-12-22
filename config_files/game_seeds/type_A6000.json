@@ -1066,6 +1066,102 @@
       "seed": 1000190,
       "enabled": true,
       "warmups": []
+    },
+    {
+      "game": "Assault",
+      "seed": 1000181,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Assault-seed1000181-queue-cc206e2f50134e58a001af4a7c63b202_collector_Shared/shared_warmup_50622"
+      ]
+    },
+    {
+      "game": "Assault",
+      "seed": 1000182,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Assault-seed1000182-queue-9d6cdbdea68046b6a4737aab4990f10d_collector_Shared/shared_warmup_50640"
+      ]
+    },
+    {
+      "game": "Assault",
+      "seed": 1000183,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Assault-seed1000183-queue-45c67c8a892e4b548c19fab52958f0c9_collector_Shared/shared_warmup_50145"
+      ]
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000185,
+      "enabled": true,
+      "warmups": [
+        "ckpt/BattleZone-seed1000185-queue-680c3837c222413a870a926f6f513856_collector_Shared/shared_warmup_51260"
+      ]
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000187,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Breakout-seed1000187-queue-7d9d282e17474f548feb307fe08c1eb1_collector_Shared/shared_warmup_50344"
+      ]
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000188,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Breakout-seed1000188-queue-5f3982c3f0ad4c7e8488baad0066a77e_collector_Shared/shared_warmup_50210"
+      ]
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000189,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Breakout-seed1000189-queue-c015f7334c2247a6b29dbad293d69b54_collector_Shared/shared_warmup_50045"
+      ]
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000190,
+      "enabled": true,
+      "warmups": [
+        "ckpt/CrazyClimber-seed1000190-queue-609ca732ca7647dca01cf4cdbaf1a4e9_collector_Shared/shared_warmup_54075"
+      ]
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000195,
+      "enabled": true,
+      "warmups": [
+        "ckpt/MsPacman-seed1000195-queue-8d71ff30aa1f40ee9e79bb67f90fecf9_collector_Shared/shared_warmup_50687"
+      ]
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000196,
+      "enabled": true,
+      "warmups": [
+        "ckpt/MsPacman-seed1000196-queue-2174d89f61294e338ba553f83b8b42ad_collector_Shared/shared_warmup_50198"
+      ]
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000197,
+      "enabled": true,
+      "warmups": [
+        "ckpt/MsPacman-seed1000197-queue-09e1483ea7ff4b229ba077a652e72ed6_collector_Shared/shared_warmup_50011"
+      ]
+    },
+    {
+      "game": "Krull",
+      "seed": 1000205,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Krull-seed1000205-queue-ec58064892bd469d93a542241c76610b_collector_Shared/shared_warmup_50583"
+      ]
     }
   ]
 }
