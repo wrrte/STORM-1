@@ -169,8 +169,8 @@ def format_values(lines):
     return lines
 
 
-def update_table(lines, results, reset=True):
-    """Render game means, using unrounded per-seed results only for IQM."""
+def update_table(lines, results, reset=True, *, unrounded_means=False):
+    """Use full-precision game means for ablations, preserving legacy defaults."""
     lines = reset_values(lines.copy()) if reset else lines.copy()
     hns_values = {BASE_COLUMN: [], OURS_COLUMN: []}
     seed_hns_values = {BASE_COLUMN: [], OURS_COLUMN: []}
@@ -197,6 +197,10 @@ def update_table(lines, results, reset=True):
                 )
         # Use the updated scores, never the previous table or delta columns.
         for column in (BASE_COLUMN, OURS_COLUMN):
+            if unrounded_means and game in results:
+                mean = np.mean(results[game][column - BASE_COLUMN])
+                hns_values[column].append((mean - random_value) / (human_value - random_value))
+                continue
             score_text = number_text(parts[column])
             if score_text is not None:
                 hns_values[column].append(

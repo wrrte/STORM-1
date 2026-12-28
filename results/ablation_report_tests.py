@@ -1,0 +1,238 @@
+"""In-memory tests only. No live W&B queries, queue access or paper writes."""
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+from threading import Barrier
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+from uuid import uuid5, NAMESPACE_DNS
+
+import update_tex_ablation as report
+import ablation_runs as runs
+from enqueue_flash import EVAL
+from training_branches import RETRIEVAL_EXPERIMENTS
+
+
+WARMUP = 'ckpt/Alien-12_Shared/shared_warmup_50100'
+
+
+def fake_run(name, branch, score, *, seed=12, path=WARMUP, host='remote'):
+    retrieval = {**runs.SETTINGS, **RETRIEVAL_EXPERIMENTS[branch]}
+    training = dict(EVAL, EvalMode='final_only', EvalPrecision='both', Retrieval=retrieval)
+    summary = {'eval/seed': 0, 'eval/checkpoint_step': 100000,
+               'eval/bf16/episode_avg_return': score, 'eval/fp32/episode_avg_return': 999}
+    summary.update({f'eval/bf16/episode_return_{i}': score for i in range(20)})
+    base = f'Alien-seed{seed}-queue-{uuid5(NAMESPACE_DNS, name).hex}'
+    source = f'/{host}/STORM-1/{path}'
+    launch = {'args': ['-n', base, '-seed', str(seed), '-env_name', 'ALE/Alien-v5',
+                       '-config_path', source + '/config.yaml', '--branch_experiment', branch,
+                       '--resume_from', source, '--rebuild_retrieval_on_resume']}
+    meta = dict(game='Alien', seed=seed, local_run_name=f'{base}_{branch}')
+    return SimpleNamespace(id=name, created_at='2026-12-20', state='finished', summary=summary,
+                           config={'RunMetadata': meta, 'JointTrainAgent': training},
+                           rawconfig={'_wandb': {'e': {'writer': launch}}})
+
+
+def fake_paper():
+    header = r'Game & Random & Human & STORM & STORM+ours & $\Delta$ & DRAMA & DRAMA+ours & $\Delta$ \\'
+    lines = [r'\label{tab:main_performance}', header]
+    for label in [*runs.GAMES, r'\#Superhuman', 'Mean', 'Median', 'IQM', 'Optimality Gap']:
+        lines.append(label + r' & 0 & 10 & 123 & 456 & 0 & 789 & 101 & 0 \\')
+    lines.extend([r'\bottomrule', 'Leave this paragraph untouched.'])
+    blocks = [(report.MAIN_BEGIN_MARKER, report.MAIN_END_MARKER, 'tab:ablation_main')]
+    blocks.extend((spec.begin_marker, spec.end_marker, spec.label) for spec in report.ABLATIONS.values())
+    for begin, end, label in blocks:
+        lines.extend([begin, r'\begin{table}', rf'\label{{{label}}}', 'OLD', r'\end{table}', end])
+    return '\r\n'.join(lines) + '\r\n'
+
+
+class ReportTests(unittest.TestCase):
+    def setUp(self):
+        for stream in (redirect_stdout(StringIO()), redirect_stderr(StringIO())):
+            stream.__enter__()
+            self.addCleanup(stream.__exit__, None, None, None)
+
+    def test_project_scope_evaluation_and_config_filtering(self):
+        good = fake_run('ok', 'retrieval', 2)
+        running = fake_run('running', 'value', 3)
+        running.state = 'running'
+        invalid = [fake_run(str(i), 'td_error_only', 4) for i in range(7)]
+        invalid[0].summary['eval/checkpoint_step'] = 50000
+        invalid[1].summary.pop('eval/bf16/episode_return_19')
+        invalid[2].summary['eval/bf16/episode_avg_return'] = 777
+        invalid[3].config['JointTrainAgent']['Retrieval']['td_error_z_score_threshold'] = 3.8
+        invalid[4].config['JointTrainAgent']['Retrieval']['target'] = 16
+        invalid[5].config['JointTrainAgent']['Retrieval']['hash_method'] = 'pca'
+        invalid[6].summary['eval/bf16/episode_return_1'] = float('nan')
+        api = Mock()
+        api.runs.return_value = iter([good, running, *invalid, good])
+        self.assertEqual(list(runs.wandb_scores('team/project', api)),
+                         [runs.Score('Alien', 12, WARMUP, 'retrieval', 2, 'wandb/ok', '2026-12-20')])
+        self.assertEqual(api.runs.call_args.args, ('team/project',))
+        self.assertNotIn('host', str(api.runs.call_args.kwargs['filters']))
+
+    def test_parallel_inspections_overlap_and_match_serial_order(self):
+        api = Mock()
+        batch = [fake_run(str(i), 'retrieval', i, seed=i) for i in range(11)]
+        api.runs.return_value = [*batch, batch[0]]
+        serial = list(runs.wandb_scores(api=api, workers=1))
+        barrier = Barrier(3, timeout=5)
+        original = runs.wandb_warmup
+
+        def overlap(run):
+            if int(run.id) < 3:
+                barrier.wait()  # Fails if metadata is fetched sequentially.
+            return original(run)
+
+        with patch.object(runs, 'wandb_warmup', overlap):
+            parallel = list(runs.wandb_scores(api=api, workers=3))
+        self.assertEqual(parallel, serial)
+        self.assertEqual(len(parallel), len(batch))
+
+    def test_worker_api_error_propagates(self):
+        api = Mock()
+        api.runs.return_value = [fake_run('ok', 'retrieval', 1), fake_run('bad', 'value', 2)]
+        with patch.object(runs, 'wandb_warmup', side_effect=ConnectionError('metadata download failed')):
+            with self.assertRaisesRegex(ConnectionError, 'metadata download failed'):
+                list(runs.wandb_scores(api=api))
+
+    def test_retries_warmups_and_independent_seed_intersections(self):
+        old = fake_run('old', 'retrieval', 500)
+        new = fake_run('new', 'retrieval', 10, host='another')
+        new.created_at = '2026-12-21'
+        other = 'ckpt/other/shared_warmup_50444'
+        api = Mock()
+        api.runs.return_value = [new, old, fake_run('wrong', 'randomneighor', 900, path=other),
+                                 fake_run('wrongseed', 'randomneighor', 1000, seed=13),
+                                 fake_run('right', 'randomneighor', 5),
+                                 fake_run('second', 'retrieval', 7, seed=14, path=other),
+                                 fake_run('value', 'value', 1, seed=14, path=other)]
+        results, seeds = runs.pair_scores([*runs.wandb_scores(api=api),
+                                           runs.Score('Alien', 12, WARMUP, 'retrieval', 50, 'local/copy')])
+        self.assertEqual(results['random'], {'Alien': ([10], [5])})
+        self.assertEqual(seeds['random'], {'Alien': (12,)})
+        self.assertEqual(seeds['value'], {'Alien': (14,)})
+        self.assertFalse(results['td_error_only'])
+
+    def test_resume_and_metadata_fallback(self):
+        run = fake_run('retry', 'value', 1)
+        name = run.config['RunMetadata']['local_run_name']
+        args = run.rawconfig['_wandb']['e']['writer']['args']
+        run.metadata = {'args': args[:-2] + [f'ckpt/{name}/queue_resume_abc']}
+        run.rawconfig = {}
+        self.assertEqual(runs.wandb_warmup(run), WARMUP)
+        run.metadata['args'][-1] = 'ckpt/another/queue_resume_abc'
+        with self.assertRaises(ValueError):
+            runs.wandb_warmup(run)
+
+    def test_only_flash_launches_on_both_sides_of_every_pair(self):
+        api = Mock()
+        for key, branch in runs.BRANCHES.items():
+            with self.subTest(branch=branch):
+                old = fake_run('old', branch, 90)
+                old.created_at = '2026-12-19T05:32:54Z'
+                other = fake_run('other', branch, 80)
+                other.rawconfig['_wandb']['e']['writer']['args'].pop()
+                sweep = fake_run('sweep', 'retrieval', 70, seed=13)
+                meta = sweep.config['RunMetadata']
+                meta['local_run_name'] = meta['local_run_name'].replace('_retrieval', '_h10_t4_retrieval')
+                api.runs.return_value = [
+                    old, other, sweep, fake_run('new-control', 'retrieval', 1),
+                    fake_run('new-no-control', branch, 2, seed=13),
+                    fake_run('new-paired', branch, 3, seed=14),
+                    fake_run('control-paired', 'retrieval', 4, seed=14),
+                ]
+                records = list(runs.wandb_scores(api=api))
+                self.assertEqual(len(records), 4)
+                results, seeds = runs.pair_scores(records)
+                self.assertEqual(seeds[key], {'Alien': (14,)})
+                self.assertEqual(results[key], {'Alien': ([4], [3])})
+
+    def test_local_queue_overrides_lookalike_wandb_run(self):
+        run = fake_run('lookalike', 'add', 999)
+        job_id = uuid5(NAMESPACE_DNS, 'lookalike').hex
+        self.assertIsNone(runs.inspect_wandb_run(run, {job_id: {'experiment_id': 'grid'}}))
+
+    def test_local_supplement_matches_remote_and_requires_completion(self):
+        job = 'a' * 32
+        name = f'Alien-seed12-queue-{job}_target1'
+        spec = dict(game='Alien', seed=12, flash_branch='target1', plan={'target1': []},
+                    resume_warmup='/mock/' + WARMUP, created=runs.FLASH_START.timestamp() + 1)
+        files = {
+            'config.yaml': fake_run('local', 'target1', 3).config,
+            'queue_stage_complete.json': {'stage': job + ':target1'},
+            'shared_warmup.json': {'checkpoint_dir': '/mock/' + WARMUP},
+            'final_evaluation.json': dict(run_name=name, env_name='ALE/Alien-v5', seed=12,
+                                          sample_max_steps=102000, precision='bf16', checkpoint_step=100000,
+                                          episode_avg_return=3, episode_returns=[3] * 20),
+        }
+        with patch.object(Path, 'read_text', lambda self, **kwargs: json.dumps(files[self.name])), \
+             patch.object(Path, 'stat', return_value=SimpleNamespace(st_mtime=1)), \
+             patch.object(Path, 'is_file', lambda self: self.name in files):
+            def local_records(**overrides):
+                return list(runs.local_scores(Path('/mock'), jobs={job: {**spec, **overrides}}))
+            local, = local_records()
+            self.assertEqual(local_records(flash_branch=None), [])
+            self.assertEqual(local_records(created=0), [])
+            self.assertEqual(local_records(resume_warmup='ckpt/other/shared_warmup_50100'), [])
+            files['queue_stage_complete.json']['stage'] = job + ':add'
+            self.assertEqual(local_records(), [])
+            del files['queue_stage_complete.json']
+            self.assertEqual(local_records(), [])
+        full = runs.Score('Alien', 12, WARMUP, 'retrieval', 2, 'wandb/full')
+        results, _ = runs.pair_scores([full, local])
+        self.assertEqual(results['neighbor'], {'Alien': ([2], [3])})
+
+    def test_all_tables_share_unrounded_metrics_and_preserve_layout(self):
+        api = Mock()
+        api.runs.return_value = [fake_run(branch, branch, 10.04 if branch == 'retrieval' else 5)
+                                 for branch in ['retrieval', *runs.BRANCHES.values()]]
+        scores, seeds = runs.pair_scores(runs.wandb_scores(api=api))
+        original = fake_paper()
+        updated = report.update_ablation_tables(original, scores, seeds, ['Alien'])
+        self.assertEqual(updated, report.update_ablation_tables(updated, scores, seeds, ['Alien']))
+        self.assertEqual(updated.split(report.MAIN_BEGIN_MARKER)[0], original.split(report.MAIN_BEGIN_MARKER)[0])
+        self.assertNotIn('OLD', updated)
+        self.assertNotIn('\n', updated.replace('\r\n', ''))
+        self.assertEqual(updated.count(r'\FloatBarrier'), 6)
+        self.assertIn(r'$\tau_{\mathrm{TD}}=3.5$', updated)
+        self.assertIn(r'$n=4$', updated)
+        main = updated.split(report.MAIN_END_MARKER)[0].split(report.MAIN_BEGIN_MARKER)[1]
+        self.assertIn('Mean' + r' & \textbf{1.004} & 0.500' * 4, main)
+        self.assertEqual(updated.count(r'Mean & \textbf{1.004} & 0.500'), 6)
+        self.assertEqual(updated.count(r'Pong & - & -'), 5)
+        self.assertEqual(updated.count(r'\#Superhuman & \textbf{1} & 0'), 6)
+        with self.assertRaises(ValueError):
+            report.update_ablation_tables(original.replace(report.MAIN_END_MARKER, ''), scores, seeds)
+        partial = report.update_ablation_tables(updated, {**scores, 'add': {}, 'td_error_only': {}}, seeds)
+        self.assertEqual(partial.count('No matched training seeds'), 2)
+        self.assertEqual(partial.count('Mean & - & -'), 2)
+        self.assertIn('Mean' + r' & \textbf{1.004} & 0.500' * 3 + ' & - & -', partial)
+        with self.assertRaises(ValueError):
+            report.update_ablation_tables(updated, {key: {} for key in scores}, seeds)
+
+    def test_no_write_on_dry_run_or_partial_api_failure(self):
+        self.assertEqual(report.DEFAULT_TEX, Path(__file__).resolve().parents[2] / 'ICML_paper/FLASH.tex')
+        def interrupted(project, *, workers, jobs):
+            self.assertEqual(workers, 7)
+            yield runs.Score('Alien', 12, WARMUP, 'retrieval', 5, 'wandb/1')
+            raise ConnectionError('lost next page')
+        records = [runs.Score('Alien', 12, WARMUP, branch, 2, 'wandb/' + branch)
+                   for branch in ['retrieval', *runs.BRANCHES.values()]]
+        with patch.object(report, 'queue_jobs', return_value={}), \
+             patch.object(Path, 'read_bytes', return_value=fake_paper().encode()), \
+             patch.object(report, 'atomic_text') as write, patch.object(report, 'local_scores', return_value=[]):
+            with patch.object(report, 'wandb_scores', return_value=records) as collect:
+                report.main(['--dry-run'])
+                collect.assert_called_once_with(runs.DEFAULT_PROJECT, workers=100, jobs={})
+            with patch.object(report, 'wandb_scores', interrupted), self.assertRaises(ConnectionError):
+                report.main(['--workers', '7'])
+            with self.assertRaises(SystemExit):
+                report.main(['--workers', '0'])
+            write.assert_not_called()
+
+
+if __name__ == '__main__':
+    unittest.main()
