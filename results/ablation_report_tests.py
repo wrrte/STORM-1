@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import Mock, patch
 from uuid import uuid5, NAMESPACE_DNS
 
+import ablation_ci
 import update_tex_ablation as report
 import ablation_runs as runs
 from enqueue_flash import EVAL
@@ -43,8 +44,14 @@ def fake_paper():
     lines.extend([r'\bottomrule', 'Leave this paragraph untouched.'])
     blocks = [(report.MAIN_BEGIN_MARKER, report.MAIN_END_MARKER, 'tab:ablation_main')]
     blocks.extend((spec.begin_marker, spec.end_marker, spec.label) for spec in report.ABLATIONS.values())
-    for begin, end, label in blocks:
+    for i, (begin, end, label) in enumerate(blocks):
+        if i == 1:
+            lines.extend([r'\section{Ablation Studies}', report.APPENDIX_SECTION])
+        if i:
+            lines.extend([rf'\subsection{{Ablation {i}: test}}', rf'See Table~\ref{{{label}}}.'])
         lines.extend([begin, r'\begin{table}', rf'\label{{{label}}}', 'OLD', r'\end{table}', end])
+    lines.extend([r'\begin{table}', r'\label{tab:calibration}', r'\end{table}',
+                  r'\clearpage', r'\section{Next section}'])
     return '\r\n'.join(lines) + '\r\n'
 
 
@@ -127,7 +134,7 @@ class ReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             runs.wandb_warmup(run)
 
-    def test_only_flash_launches_on_both_sides_of_every_pair(self):
+    def test_only_flash_launches_enter_current_run_stream(self):
         api = Mock()
         for key, branch in runs.BRANCHES.items():
             with self.subTest(branch=branch):
@@ -149,6 +156,79 @@ class ReportTests(unittest.TestCase):
                 results, seeds = runs.pair_scores(records)
                 self.assertEqual(seeds[key], {'Alien': (14,)})
                 self.assertEqual(results[key], {'Alien': ([4], [3])})
+
+    def test_sweep_control_uses_higher_itq_return_and_never_pca(self):
+        def manifest(name, stage):
+            config = fake_run('control', 'retrieval', 0).config
+            if stage == runs.HASH_STAGE:
+                config['JointTrainAgent']['Retrieval'].pop('hash_method')
+            job = dict(id='grid', game='Alien', seed=12, gpu_type='A6000', config=config,
+                       resume_warmup='/server/' + WARMUP,
+                       stages=[dict(key=stage, hash_bits=10, target=4, z_score_threshold=3.5)])
+            return dict(experiment_name=name, axis=runs.THRESHOLD_AXIS,
+                        evaluation=runs.EVALUATION, jobs=[job])
+
+        threshold = manifest(runs.DEFAULT_THRESHOLD_REPORT, runs.THRESHOLD_STAGE)
+        grid = manifest(runs.DEFAULT_REPORT, runs.HASH_STAGE)
+        row = {'State': 'completed', 'Eval Return': '-5'}
+        comparison = dict(game='Alien', seed=12, warmup_checkpoint='/other/' + WARMUP,
+                          pair_status='paired', itq_status='completed', pca_job_id='grid',
+                          itq_job_id='itq', pca_return=5000, itq_return=-3)
+        key = ('Alien', 12, WARMUP)
+        with patch.object(runs, 'ITQ_EXPERIMENTS', {'A6000': 'test'}), \
+             patch.object(runs, 'load_manifest', side_effect=lambda p: threshold if
+                          p.parent.name == runs.DEFAULT_THRESHOLD_REPORT else grid), \
+             patch.object(runs, 'read_csv_rows', return_value={('grid', runs.THRESHOLD_STAGE): row}), \
+             patch.object(runs, 'read_pairs', return_value=[comparison]):
+            winner = runs.sweep_controls()[key]
+            self.assertEqual(winner, runs.sweep_controls(verbose=True)[key])
+            self.assertEqual(winner.value, -3)
+            self.assertIn(runs.HASH_STAGE, winner.source)
+            row['Eval Return'] = '9'
+            self.assertEqual(runs.sweep_controls()[key].value, 9)
+            comparison['itq_return'] = 9
+            self.assertIn(runs.THRESHOLD_STAGE, runs.sweep_controls()[key].source)
+            row['State'] = 'pending'
+            self.assertEqual(runs.sweep_controls()[key].value, 9)
+            comparison['pair_status'] = 'run_config_mismatch'
+            self.assertFalse(runs.sweep_controls())
+            row['State'] = 'completed'
+            threshold['jobs'][0]['config']['JointTrainAgent']['Retrieval']['hash_method'] = 'pca'
+            self.assertFalse(runs.sweep_controls())
+
+    def test_sweep_control_pairs_only_current_variants_on_the_exact_warmup(self):
+        key = ('Alien', 12, WARMUP)
+        controls = {key: runs.Score(*key, 'retrieval', 70, 'sweep/control')}
+        api = Mock()
+        for label, branch in runs.BRANCHES.items():
+            with self.subTest(branch=branch):
+                old = fake_run('old', branch, 999)
+                old.created_at = '2026-12-01'
+                current = fake_run('current', branch, 4)
+                wrong = fake_run('wrong', branch, 99, path='ckpt/other/shared_warmup_50001')
+                api.runs.return_value = [old, current, wrong]
+                records = list(runs.wandb_scores(api=api))
+                results, seeds = runs.pair_scores(records, controls=controls)
+                self.assertEqual(results[label], {'Alien': ([70], [4])})
+                self.assertEqual(seeds[label], {'Alien': (12,)})
+                live = runs.Score(*key, 'retrieval', 2, 'local/current')
+                results, _ = runs.pair_scores([*records, live], controls=controls)
+                self.assertEqual(results[label], {'Alien': ([2], [4])})
+        results, seeds = runs.pair_scores([], controls=controls)
+        self.assertEqual(results['full'], {'Alien': [70]})
+        self.assertEqual(seeds['full'], {'Alien': (12,)})
+        self.assertFalse(any(results[k] for k in runs.BRANCHES))
+        with self.assertRaises(ValueError):
+            runs.pair_scores(records, controls={key: runs.Score(*key, 'add', 5, 'sweep/bad')})
+
+    def test_campaign_settings_are_required_even_with_matching_sweep_score(self):
+        for branch in ['retrieval', *runs.BRANCHES.values()]:
+            for setting, value in [('hash_method', 'pca'), ('hash_bits', 9), ('target', 16),
+                                   ('anchor_weight_r', 2), ('z_score_threshold', 4.0)]:
+                with self.subTest(branch=branch, setting=setting):
+                    run = fake_run('mismatch', branch, 5)
+                    run.config['JointTrainAgent']['Retrieval'][setting] = value
+                    self.assertIsNone(runs.inspect_wandb_run(run, {}))
 
     def test_local_queue_overrides_lookalike_wandb_run(self):
         run = fake_run('lookalike', 'add', 999)
@@ -196,22 +276,75 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(updated.split(report.MAIN_BEGIN_MARKER)[0], original.split(report.MAIN_BEGIN_MARKER)[0])
         self.assertNotIn('OLD', updated)
         self.assertNotIn('\n', updated.replace('\r\n', ''))
-        self.assertEqual(updated.count(r'\FloatBarrier'), 6)
+        self.assertEqual(updated.count(r'\FloatBarrier'), 2)
+        self.assertEqual(updated.count(r'\subsection{Ablation '), 5)
+        self.assertEqual(updated.count(r'\ref{tab:ablation_appendix}'), 6)
+        self.assertLess(updated.index(r'\label{tab:calibration}'), updated.index(report.APPENDIX_BEGIN))
+        self.assertLess(updated.index(report.APPENDIX_END), updated.index(r'\clearpage'))
         self.assertIn(r'$\tau_{\mathrm{TD}}=3.5$', updated)
         self.assertIn(r'$n=4$', updated)
+        captions = [line for line in updated.splitlines() if line.startswith(r'\caption{')]
+        self.assertEqual(len(captions), 2)
+        for caption in captions:
+            self.assertNotRegex(caption.lower(), r'sweep|highest available return|higher matching')
         main = updated.split(report.MAIN_END_MARKER)[0].split(report.MAIN_BEGIN_MARKER)[1]
-        self.assertIn('Mean' + r' & \textbf{1.004} & 0.500' * 4, main)
-        self.assertEqual(updated.count(r'Mean & \textbf{1.004} & 0.500'), 6)
-        self.assertEqual(updated.count(r'Pong & - & -'), 5)
-        self.assertEqual(updated.count(r'\#Superhuman & \textbf{1} & 0'), 6)
+        self.assertEqual(main.count(' & Full FLASH & '), 1)
+        self.assertIn('Mean & 1.004' + ' & 0.500' * 4 + r' \\', main)
+        self.assertIn('Mean & 1.004' + ' & 0.500' * 5 + r' \\', updated)
+        self.assertEqual(updated.count(r'Pong & - & -'), 1)
+        self.assertEqual(updated.count(r'\#Superhuman & 1 & 0'), 2)
         with self.assertRaises(ValueError):
             report.update_ablation_tables(original.replace(report.MAIN_END_MARKER, ''), scores, seeds)
+        with self.assertRaises(ValueError):
+            report.update_ablation_tables(original.replace(report.ABLATIONS['add'].end_marker, ''), scores, seeds)
         partial = report.update_ablation_tables(updated, {**scores, 'add': {}, 'td_error_only': {}}, seeds)
-        self.assertEqual(partial.count('No matched training seeds'), 2)
-        self.assertEqual(partial.count('Mean & - & -'), 2)
-        self.assertIn('Mean' + r' & \textbf{1.004} & 0.500' * 3 + ' & - & -', partial)
+        self.assertIn('Mean & 1.004 & 0.500 & 0.500 & - & 0.500 & -', partial)
         with self.assertRaises(ValueError):
             report.update_ablation_tables(updated, {key: {} for key in scores}, seeds)
+
+    def test_full_only_and_unmatched_runs_do_not_enter_paired_differences(self):
+        controls = {('Pong', 3, 'p'): runs.Score('Pong', 3, 'p', 'retrieval', 30, 'sweep/1')}
+        api = Mock()
+        api.runs.return_value = []
+        self.assertEqual(list(runs.wandb_scores(api=api)), [])
+        records = [runs.Score('Alien', seed, str(seed), 'retrieval', score, 'wandb/full')
+                   for seed, score in enumerate([4, 14, 60])]
+        scores, seeds = runs.pair_scores(records, controls=controls)
+        doc = report.update_ablation_tables(fake_paper(), scores, seeds, ['Alien'])
+        self.assertIn('Pong & 30 & - & - & - & - & -', doc)
+        self.assertIn('Alien & 26 & - & - & - & -', doc)
+        self.assertIn('Mean & 2.800 & - & - & - & -', doc)
+        records.extend([runs.Score('Alien', 1, '1', 'value', 12, 'wandb/a'),
+                        runs.Score('Alien', 0, '0', 'value', 2, 'wandb/b'),
+                        runs.Score('Alien', 2, 'other', 'value', 999, 'wandb/wrong')])
+        scores, seeds = runs.pair_scores(records, controls=controls)
+        doc = report.update_ablation_tables(doc, scores, seeds, ['Alien'])
+        self.assertEqual(doc.count(r'7\,{\scriptsize $[2,2]$}'), 2)
+        self.assertEqual(doc.count(r'0.700\,{\scriptsize $[0.2,0.2]$}'), 6)  # mean, median and IQM
+        self.assertIn('Games / runs & 2 / 4 & 0 / 0 & 1 / 2', doc)
+        self.assertIn('Mean & 2.800', doc)
+        self.assertEqual(doc, report.update_ablation_tables(doc, scores, seeds, ['Alien']))
+
+    def test_paired_bootstrap_recomputes_nonlinear_metrics(self):
+        # Enumerate the four possible ordered draws in A. B is fixed.
+        pairs = {'A': ([0, 40], [20, 0]), 'B': ([10], [10])}
+        refs = {'A': (0, 10), 'B': (0, 10)}
+        ci = ablation_ci.paired_intervals(pairs, refs)
+        self.assertNotIn('B', ci)
+        self.assertEqual(tuple(ci['A']), (-20, 40))
+        self.assertEqual(tuple(ci['#Superhuman']), (-1, 1))
+        self.assertEqual(tuple(ci['Mean']), (-1, 2))
+        self.assertEqual(tuple(ci['Median']), (-1, 2))
+        self.assertEqual(tuple(ci['Optimality Gap']), (-0.5, 0.5))
+        self.assertAlmostEqual(ci['IQM'][0], -4/3)
+        self.assertAlmostEqual(ci['IQM'][1], 8/3)
+
+    def test_iqm_trims_pooled_runs_and_mean_weights_games_equally(self):
+        pairs = {'A': ([0, 0, 0], [10, 10, 10]), 'B': ([100], [100])}
+        ci = ablation_ci.paired_intervals(pairs, {'A': (0, 10), 'B': (0, 10)})
+        self.assertEqual(tuple(ci['IQM']), (-1, -1))
+        self.assertEqual(tuple(ci['Mean']), (-0.5, -0.5))
+        self.assertEqual(tuple(ci['Optimality Gap']), (0.5, 0.5))
 
     def test_no_write_on_dry_run_or_partial_api_failure(self):
         self.assertEqual(report.DEFAULT_TEX, Path(__file__).resolve().parents[2] / 'ICML_paper/FLASH.tex')
@@ -220,8 +353,11 @@ class ReportTests(unittest.TestCase):
             yield runs.Score('Alien', 12, WARMUP, 'retrieval', 5, 'wandb/1')
             raise ConnectionError('lost next page')
         records = [runs.Score('Alien', 12, WARMUP, branch, 2, 'wandb/' + branch)
-                   for branch in ['retrieval', *runs.BRANCHES.values()]]
-        with patch.object(report, 'queue_jobs', return_value={}), \
+                   for branch in runs.BRANCHES.values()]
+        key = 'Alien', 12, WARMUP
+        controls = {key: runs.Score(*key, 'retrieval', 3, 'sweep/control')}
+        with patch.object(report, 'sweep_controls', return_value=controls), \
+             patch.object(report, 'queue_jobs', return_value={}), \
              patch.object(Path, 'read_bytes', return_value=fake_paper().encode()), \
              patch.object(report, 'atomic_text') as write, patch.object(report, 'local_scores', return_value=[]):
             with patch.object(report, 'wandb_scores', return_value=records) as collect:

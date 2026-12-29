@@ -1,4 +1,4 @@
-"""Read only the December enqueue_flash.py campaign, including its Full FLASH controls."""
+"""Pair December enqueue_flash.py ablations with current or matching sweep controls."""
 from collections import Counter, defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -10,7 +10,11 @@ import sys
 import yaml
 
 from classify_wandb_runs import DEFAULT_WORKERS, wandb_evaluation
-from hash_target_common import ROOT, evaluation_fields, read_jobs
+from compare_hash_methods import EXPERIMENTS as ITQ_EXPERIMENTS, read_pairs
+from hash_target_common import (
+    DEFAULT_REPORT, DEFAULT_THRESHOLD_REPORT, ROOT, THRESHOLD_AXIS, evaluation_fields, load_manifest,
+    read_csv_rows, read_jobs, stage_config,
+)
 
 # The effective settings are necessary but also occur in historical sweeps.
 sys.path.insert(0, str(ROOT))
@@ -25,6 +29,8 @@ MANIFEST = {'evaluation': EVALUATION}
 # First revision containing enqueue_flash.py (dce6c67). GPU servers enqueued
 # independently, so a single host's enqueue timestamp cannot identify the batch.
 FLASH_START = datetime(2026, 12, 19, 5, 32, 55, tzinfo=timezone.utc)
+THRESHOLD_STAGE = 'retrieval_z3p5_t4'
+HASH_STAGE = 'retrieval_h10_t4'
 
 
 def queue_jobs(root=ROOT):
@@ -107,9 +113,88 @@ def branch_for(training):
     retrieval = training.get('Retrieval') or {}
     if (training.get('EvalMode') != 'final_only' or training.get('EvalPrecision') != 'both'
             or retrieval.get('enable') is not True
+            or retrieval.get('z_score_threshold') != SETTINGS['z_score_threshold']
             or retrieval.get('batch_size_reduction', 'retrieved') != 'retrieved'):
         return None
+    # Keep the launcher's intentional changes (target1 and Additive's own threshold).
     return variant(training, retrieval)
+
+
+def threshold_controls(results):
+    """Read only validated Full FLASH rows from the frozen threshold/target sweep."""
+    directory = results / 'experiments' / DEFAULT_THRESHOLD_REPORT
+    manifest = load_manifest(directory / 'manifest.json')
+    if (manifest.get('experiment_name') != DEFAULT_THRESHOLD_REPORT
+            or manifest.get('axis') != THRESHOLD_AXIS or manifest['evaluation'] != EVALUATION):
+        raise ValueError('Unexpected Full FLASH sweep or evaluation protocol')
+    # This validates campaign ID, config digest, warmup, evaluation fields and score.
+    rows = read_csv_rows(directory / 'runs.csv', manifest)
+    for job in manifest['jobs']:
+        for stage in job['stages']:
+            if stage['key'] != THRESHOLD_STAGE:
+                continue
+            row = rows.get((job['id'], THRESHOLD_STAGE))
+            if not row or row['State'] != 'completed':
+                continue
+            training = stage_config(job, stage)['JointTrainAgent']
+            if branch_for(training) != 'retrieval':
+                continue
+            # The launcher resumes imported legacy snapshots via resume_warmup.
+            # Match the actual checkpoint used, including its repository-relative path.
+            key = identity(job['game'], job['seed'], job['resume_warmup'])
+            source = f"sweep/{THRESHOLD_STAGE}/{row.get('Run ID') or job['id']}"
+            yield Score(*key, 'retrieval', float(row['Eval Return']), source)
+
+
+def hash_controls(results):
+    """Read the ITQ arm of the h10/t4 comparison, never the original PCA scores."""
+    manifest = load_manifest(results / 'experiments' / DEFAULT_REPORT / 'manifest.json')
+    if manifest.get('experiment_name') != DEFAULT_REPORT or manifest['evaluation'] != EVALUATION:
+        raise ValueError('Unexpected hash grid or evaluation protocol')
+    grid = {job['id']: job for job in manifest['jobs']}
+    for gpu, experiment in ITQ_EXPERIMENTS.items():
+        path = results / 'hash_method_comparison' / f'{gpu}.csv'
+        for row in read_pairs(path, gpu, experiment):
+            if row['pair_status'] != 'paired' or row['itq_status'] != 'completed':
+                continue
+            # compare_hash_methods.compare_pair marks a pair only after verifying
+            # both actual configs match except for hash_method. Recover the shared
+            # settings from the frozen PCA job and check the exact resume snapshot.
+            job = grid.get(row['pca_job_id'])
+            key = identity(row['game'], row['seed'], row['warmup_checkpoint'])
+            if (not job or job['gpu_type'] != gpu
+                    or identity(job['game'], job['seed'], job['resume_warmup']) != key):
+                raise ValueError(f'{path}: unverified hash comparison for {key}')
+            stage = next((s for s in job['stages'] if s['key'] == HASH_STAGE), None)
+            if stage is None:
+                raise ValueError(f'{path}: missing {HASH_STAGE} for {key}')
+            training = stage_config(job, stage)['JointTrainAgent']
+            retrieval = training['Retrieval']
+            if retrieval.get('hash_method', 'pca') != 'pca':
+                raise ValueError(f'{path}: unexpected reference hash method for {key}')
+            retrieval['hash_method'] = 'pca_itq'
+            if branch_for(training) == 'retrieval':
+                source = f"sweep/{HASH_STAGE}/{row['itq_job_id']}"
+                yield Score(*key, 'retrieval', row['itq_return'], source)
+
+
+def sweep_controls(root=ROOT, *, verbose=False):
+    """Use the higher of two eligible sweep returns once per game/seed/warmup."""
+    controls = {}
+    for loader in (threshold_controls, hash_controls):
+        seen = set()
+        for score in loader(root / 'results'):
+            key = score.game, score.seed, score.warmup
+            if key in seen or score.branch != 'retrieval':
+                raise ValueError(f'Unexpected or duplicate sweep control for {key}')
+            seen.add(key)
+            previous = controls.get(key)
+            if previous is None or score.value > previous.value:
+                controls[key] = score
+            if verbose and previous is not None:
+                print(f'Full FLASH {key}: {previous.source}={previous.value}, '
+                      f'{score.source}={score.value}. Keeping {controls[key].source}.')
+    return controls
 
 
 def inspect_wandb_run(run, jobs):
@@ -183,7 +268,9 @@ def wandb_scores(project=DEFAULT_PROJECT, api=None, *, workers=DEFAULT_WORKERS, 
             if checked % 100 == 0:
                 print(f'W&B: checked {checked} runs, validated {valid} so far.', flush=True)
     if not valid:
-        raise ValueError(f'No valid W&B results in {project}. Use --offline for a local-only report.')
+        # A successful empty query can still leave usable local or sweep
+        # controls. Transport and metadata failures must still propagate.
+        print(f'No valid W&B results in {project}.', file=sys.stderr)
 
 
 def local_scores(root=ROOT, *, jobs=None):
@@ -230,7 +317,7 @@ def priority(record):
     return record.source.startswith('wandb/'), record.created, record.source
 
 
-def pair_scores(records, verbose=False):
+def pair_scores(records, verbose=False, *, controls=None):
     """Use one completed attempt per branch, never rank seeds by their scores."""
     by_warmup = defaultdict(dict)
     counts = Counter()
@@ -244,10 +331,30 @@ def pair_scores(records, verbose=False):
         if verbose and previous is not None:
             print(f'Duplicate {record.game}/{record.seed} {record.branch}: '
                   f'{previous.source}, {record.source}. Keeping {bucket[record.branch].source}.')
+    # Full FLASH is reported even before a variant finishes. A sweep can
+    # supply a control, never a variant or a match across different warmups.
+    reused = 0
+    for key, control in (controls or {}).items():
+        if control.branch != 'retrieval' or (control.game, control.seed, control.warmup) != key:
+            raise ValueError(f'Invalid Full FLASH sweep control for {key}')
+        if 'retrieval' not in by_warmup[key]:
+            by_warmup[key]['retrieval'] = control
+            reused += 1
+    baseline = defaultdict(dict)
+    for (game, seed, warmup), branches in sorted(by_warmup.items()):
+        if 'retrieval' not in branches:
+            continue
+        if seed in baseline[game]:
+            raise ValueError(f'Multiple Full FLASH warmups for {game}/{seed}')
+        baseline[game][seed] = branches['retrieval'].value
+        if verbose:
+            print(f"Full FLASH {game}/{seed}: {branches['retrieval'].source} ({warmup})")
     completed = Counter(branch for branches in by_warmup.values() for branch in branches)
     print(f"Validated {counts['wandb']} W&B and {counts['local']} local records, "
-          f"{completed['retrieval']} distinct Full FLASH controls from enqueue_flash.py.")
-    results, seeds = {}, {}
+          f"{completed['retrieval'] - reused} current Full FLASH controls, "
+          f"{reused} additional controls from the two PCA-ITQ sweeps.")
+    results = {'full': {game: list(rows.values()) for game, rows in baseline.items()}}
+    seeds = {'full': {game: tuple(rows) for game, rows in baseline.items()}}
     for key, variant_name in BRANCHES.items():
         pairs = defaultdict(dict)
         for (game, seed, warmup), branches in sorted(by_warmup.items()):
@@ -255,7 +362,7 @@ def pair_scores(records, verbose=False):
                 continue
             if 'retrieval' not in branches:
                 if verbose:
-                    print(f'No new Full FLASH for {game}/{seed} {variant_name}: '
+                    print(f'No matching Full FLASH for {game}/{seed} {variant_name}: '
                           f'{branches[variant_name].source} ({warmup})', file=sys.stderr)
                 continue
             if seed in pairs[game]:
@@ -272,7 +379,7 @@ def pair_scores(records, verbose=False):
         missing = sorted(set(GAMES) - pairs.keys())
         matched = sum(map(len, pairs.values()))
         print(f'{key}: {completed[variant_name]} completed, {matched} pairs, '
-              f'{completed[variant_name] - matched} without a new Full FLASH control, '
+              f'{completed[variant_name] - matched} without a matching Full FLASH control, '
               f'{len(pairs)}/{len(GAMES)} games.'
               + (f' Missing: {", ".join(missing)}' if missing else ''))
     return results, seeds
