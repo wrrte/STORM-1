@@ -302,7 +302,7 @@ class ReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             report.update_ablation_tables(updated, {key: {} for key in scores}, seeds)
 
-    def test_full_only_and_unmatched_runs_do_not_enter_paired_differences(self):
+    def test_variant_columns_show_only_matched_point_estimates(self):
         controls = {('Pong', 3, 'p'): runs.Score('Pong', 3, 'p', 'retrieval', 30, 'sweep/1')}
         api = Mock()
         api.runs.return_value = []
@@ -319,8 +319,10 @@ class ReportTests(unittest.TestCase):
                         runs.Score('Alien', 2, 'other', 'value', 999, 'wandb/wrong')])
         scores, seeds = runs.pair_scores(records, controls=controls)
         doc = report.update_ablation_tables(doc, scores, seeds, ['Alien'])
-        self.assertEqual(doc.count(r'7\,{\scriptsize $[2,2]$}'), 2)
-        self.assertEqual(doc.count(r'0.700\,{\scriptsize $[0.2,0.2]$}'), 6)  # mean, median and IQM
+        self.assertEqual(doc.count(' & 7 & '), 2)
+        self.assertEqual(doc.count(' & 0.700 & '), 6)  # mean, median and IQM
+        self.assertNotIn(r'\scriptsize', doc)
+        self.assertNotRegex(doc, r'bootstrap|percentile intervals|\bCIs?\b')
         self.assertIn('Games / runs & 2 / 4 & 0 / 0 & 1 / 2', doc)
         self.assertIn('Mean & 2.800', doc)
         self.assertEqual(doc, report.update_ablation_tables(doc, scores, seeds, ['Alien']))

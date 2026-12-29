@@ -3,7 +3,7 @@
 Run with the storm environment. By default, read W&B across all machines and
 supplement with local completed runs from the December enqueue_flash.py campaign.
 Full FLASH includes all eligible runs. Only pairs sharing game, training seed
-and warmup enter each variant column and its paired bootstrap intervals.
+and warmup enter each variant column. Both tables show point estimates only.
 The first update merges legacy appendix tables and updates their references.
 Use --dry-run to check coverage without writing, --verbose for selected run IDs.
 Only Full FLASH may fall back to the threshold/target and hash-method sweeps
@@ -30,7 +30,7 @@ from update_tex import (
     update_table,
 )
 
-from ablation_ci import METRICS, REPLICATES, paired_intervals
+from ablation_ci import METRICS
 from ablation_runs import (DEFAULT_PROJECT, DEFAULT_WORKERS, SETTINGS, local_scores,
                            pair_scores, queue_jobs, sweep_controls, wandb_scores)
 from hash_target_common import atomic_text
@@ -87,22 +87,9 @@ ABLATIONS = {
 }
 
 
-def interval_text(bounds, metric):
-    digits = 3 if metric and metric != '#Superhuman' else 1
-
-    def endpoint(value):
-        if abs(value) < 0.5 * 10**-digits:
-            value = 0
-        return f'{value:.{digits}f}'.rstrip('0').rstrip('.')
-
-    lo, hi = map(endpoint, bounds)
-    return rf'\,{{\scriptsize $[{lo},{hi}]$}}'
-
-
 def score_columns(lines, results, seeds, source_rows):
     """Compute all rows once. Main-text selection affects only the display."""
-    references = {parts[0].strip(): (extract_float(parts[1]), extract_float(parts[2]))
-                  for _, parts, _ in source_rows if not metric_name(parts[0])}
+    references = {parts[0].strip() for _, parts, _ in source_rows if not metric_name(parts[0])}
     if not results['full']:
         raise ValueError('No eligible Full FLASH scores. Leaving the manuscript unchanged.')
     columns = {}
@@ -117,17 +104,8 @@ def score_columns(lines, results, seeds, source_rows):
                     or len(ids) != len(full) or len(set(ids)) != len(ids)
                     or not all(math.isfinite(v) for v in chain(full, variant))):
                 raise ValueError(f'Invalid scores or seed IDs for {key}/{game}.')
-        intervals = {} if key == 'full' else paired_intervals(pairs, references)
         rows = main_table_rows(update_table(lines, pairs, unrounded_means=True))
-        column = {}
-        for _, parts, _ in rows:
-            label = parts[0].strip()
-            metric = metric_name(label)
-            bounds = intervals.get(metric or label)
-            cell = parts[OURS_COLUMN].strip()
-            if bounds is not None:
-                cell += interval_text(bounds, metric)
-            column[label] = cell
+        column = {parts[0].strip(): parts[OURS_COLUMN].strip() for _, parts, _ in rows}
         column['Games / runs'] = f'{len(pairs)} / {sum(len(v[0]) for v in pairs.values())}'
         columns[key] = column
     return columns
@@ -152,14 +130,11 @@ def render_table(columns, source_rows, main_games=None):
     )
     caption += (
         r'Full FLASH includes all eligible runs. Each variant uses runs matched by game, '
-        r'training seed and warmup checkpoint. Brackets give paired 95\% bootstrap CIs '
-        r'for Full FLASH minus the variant on those pairs. '
+        r'training seed and warmup checkpoint. '
     )
     if not main:
         caption += (
-            rf'We resample pairs within each game and recompute the differences for each of '
-            rf'{REPLICATES:,} replicates. We report percentile intervals when at least one '
-            r'contributing game has two or more pairs. Game rows show mean returns. '
+            r'Game rows show mean returns. '
             r'Aggregate metrics use unrounded game means in HNS. IQM pools individual run HNS values.'
         )
     table = [
