@@ -289,10 +289,16 @@ class ReportTests(unittest.TestCase):
             self.assertNotRegex(caption.lower(), r'sweep|highest available return|higher matching')
         main = updated.split(report.MAIN_END_MARKER)[0].split(report.MAIN_BEGIN_MARKER)[1]
         self.assertEqual(main.count(' & Full FLASH & '), 1)
-        self.assertIn('Mean & 1.004' + ' & 0.500' * 4 + r' \\', main)
-        self.assertIn('Mean & 1.004' + ' & 0.500' * 5 + r' \\', updated)
+        self.assertNotIn(r'\textcolor', updated)
+        self.assertNotIn('Green and red', updated)
+        self.assertIn(r'Mean & \textbf{1.004}' + ' & 0.500' * 4 + r' \\', main)
+        self.assertIn(r'Mean & \textbf{1.004}' + ' & 0.500' * 5 + r' \\', updated)
+        self.assertEqual(main.count(r'\makebox[8.5em][r]'), 4)
+        self.assertEqual(updated.count(r'\makebox[6.6em][r]'), 5)
+        self.assertIn(r'\shortstack[r]{Absolute\\value}', updated)
+        self.assertIn(r'\shortstack[r]{Random\\neighbors}', updated)
         self.assertEqual(updated.count(r'Pong & - & -'), 1)
-        self.assertEqual(updated.count(r'\#Superhuman & 1 & 0'), 2)
+        self.assertEqual(updated.count(r'\#Superhuman & \textbf{1} & 0'), 2)
         with self.assertRaises(ValueError):
             report.update_ablation_tables(original.replace(report.MAIN_END_MARKER, ''), scores, seeds)
         with self.assertRaises(ValueError):
@@ -320,12 +326,40 @@ class ReportTests(unittest.TestCase):
         scores, seeds = runs.pair_scores(records, controls=controls)
         doc = report.update_ablation_tables(doc, scores, seeds, ['Alien'])
         self.assertEqual(doc.count(' & 7 & '), 2)
-        self.assertEqual(doc.count(' & 0.700 & '), 6)  # mean, median and IQM
+        self.assertEqual(doc.count(' & 0.700 & '), 6)
         self.assertNotIn(r'\scriptsize', doc)
         self.assertNotRegex(doc, r'bootstrap|percentile intervals|\bCIs?\b')
         self.assertIn('Games / runs & 2 / 4 & 0 / 0 & 1 / 2', doc)
         self.assertIn('Mean & 2.800', doc)
         self.assertEqual(doc, report.update_ablation_tables(doc, scores, seeds, ['Alien']))
+
+    def test_bold_marks_every_improvement_including_non_maximum_scores(self):
+        records = [runs.Score('Alien', 1, 'a', 'retrieval', 5, 'wandb/full')]
+        for key, value in [('neighbor', 8), ('value', 6), ('add', 5), ('random', 3)]:
+            records.append(runs.Score('Alien', 1, 'a', runs.BRANCHES[key], value, 'wandb/' + key))
+        scores, seeds = runs.pair_scores(records)
+        doc = report.update_ablation_tables(fake_paper(), scores, seeds, ['Alien'])
+        self.assertIn(r'Alien & 5 & \textbf{8} & 3 & \textbf{6} & 5 \\', doc)
+        self.assertIn(r'Alien & 5 & \textbf{8} & \textbf{6} & 5 & 3 & - \\', doc)
+        self.assertIn(r'Optimality Gap & 0.500 & \textbf{0.200} & \textbf{0.400} & 0.500 & 0.700 & -', doc)
+        self.assertNotIn(r'\textcolor', doc)
+
+    def test_bold_depends_on_matched_controls_and_visible_variants(self):
+        # The displayed Full score is 52, but only the run scoring 4 is paired.
+        records = [runs.Score('Alien', 1, 'a', 'retrieval', 4, 'wandb/full'),
+                   runs.Score('Alien', 2, 'b', 'retrieval', 100, 'wandb/extra')]
+        for key, branch in runs.BRANCHES.items():
+            value = 6 if key == 'td_error_only' else 2
+            records.append(runs.Score('Alien', 1, 'a', branch, value, 'wandb/' + branch))
+        scores, seeds = runs.pair_scores(records)
+        doc = report.update_ablation_tables(fake_paper(), scores, seeds, ['Alien'])
+        main = doc.split(report.MAIN_BEGIN_MARKER)[1].split(report.MAIN_END_MARKER)[0]
+        appendix = doc.split(report.APPENDIX_BEGIN)[1].split(report.APPENDIX_END)[0]
+        self.assertIn(r'Alien & \textbf{52}' + ' & 2' * 4, main)
+        self.assertIn(r'Alien & 52 & 2 & 2 & 2 & 2 & \textbf{6}', appendix)
+        self.assertIn(r'Mean & 5.200' + ' & 0.200' * 4 + r' & \textbf{0.600}', appendix)
+        self.assertIn(r'Optimality Gap & 0.000' + ' & 0.800' * 4 + r' & \textbf{0.400}', appendix)
+        self.assertIn(r'\#Superhuman & 1 & 0 & 0 & 0 & 0 & 0', appendix)
 
     def test_paired_bootstrap_recomputes_nonlinear_metrics(self):
         # Enumerate the four possible ordered draws in A. B is fixed.

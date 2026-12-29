@@ -23,6 +23,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
 from update_tex import (
+    BASE_COLUMN,
     OURS_COLUMN,
     extract_float,
     main_table_rows,
@@ -94,8 +95,8 @@ def score_columns(lines, results, seeds, source_rows):
         raise ValueError('No eligible Full FLASH scores. Leaving the manuscript unchanged.')
     columns = {}
     for key in ('full', *ABLATIONS):
-        # update_table computes the paper's original two-method point estimates
-        # in a scratch copy. Only the second column is needed for display.
+        # Retain each matched baseline for comparison. The visible Full FLASH
+        # column can include additional runs that did not enter these pairs.
         pairs = ({game: (values, values) for game, values in results[key].items()}
                  if key == 'full' else results[key])
         for game, (full, variant) in pairs.items():
@@ -105,10 +106,40 @@ def score_columns(lines, results, seeds, source_rows):
                     or not all(math.isfinite(v) for v in chain(full, variant))):
                 raise ValueError(f'Invalid scores or seed IDs for {key}/{game}.')
         rows = main_table_rows(update_table(lines, pairs, unrounded_means=True))
-        column = {parts[0].strip(): parts[OURS_COLUMN].strip() for _, parts, _ in rows}
-        column['Games / runs'] = f'{len(pairs)} / {sum(len(v[0]) for v in pairs.values())}'
+        column = {parts[0].strip(): (parts[BASE_COLUMN].strip(), parts[OURS_COLUMN].strip())
+                  for _, parts, _ in rows}
+        column['Games / runs'] = (None, f'{len(pairs)} / {sum(len(v[0]) for v in pairs.values())}')
         columns[key] = column
     return columns
+
+
+def row_cells(columns, keys, label):
+    """Compare each variant to its paired control at the table's precision."""
+    full = columns['full'][label][1]
+    variants = []
+    beats_all = True
+    direction = -1 if metric_name(label) == 'Optimality Gap' else 1
+    for key in keys:
+        baseline, score = columns[key][label]
+        change = 0
+        if baseline not in (None, '-') and score != '-':
+            change = direction * (float(score) - float(baseline))
+        # Ties and missing comparisons prevent a clean sweep by Full FLASH.
+        beats_all = beats_all and change < 0
+        variants.append(rf'\textbf{{{score}}}' if change > 0 else score)
+    if beats_all:
+        full = rf'\textbf{{{full}}}'
+    return [label, full, *variants]
+
+
+def variant_header(key, main):
+    # Equal-width boxes set the minimum width of each numeric column without
+    # requiring extra LaTeX packages. The appendix has one more column.
+    title = ABLATIONS[key].variant_name
+    if not main and key in ('value', 'random'):
+        title = r'\shortstack[r]{' + title.replace(' ', r'\\') + '}'
+    width = '8.5em' if main else '6.6em'
+    return rf'\makebox[{width}][r]{{{title}}}'
 
 
 def render_table(columns, source_rows, main_games=None):
@@ -130,7 +161,8 @@ def render_table(columns, source_rows, main_games=None):
     )
     caption += (
         r'Full FLASH includes all eligible runs. Each variant uses runs matched by game, '
-        r'training seed and warmup checkpoint. '
+        r'training seed and warmup checkpoint. Bold marks every variant that beats its '
+        r'matched Full FLASH score, or Full FLASH when it wins all comparisons in the row. '
     )
     if not main:
         caption += (
@@ -143,13 +175,13 @@ def render_table(columns, source_rows, main_games=None):
         r'\caption{' + caption.rstrip() + '}', rf'\label{{{label}}}',
         r'\resizebox{\linewidth}{!}{%',
         r'\begin{tabular}{@{}lr' + 'r' * len(keys) + r'@{}}', r'\toprule',
-        ' & '.join(['Game / Metric', 'Full FLASH', *(ABLATIONS[k].variant_name for k in keys)]) + r' \\',
+        ' & '.join(['Game / Metric', 'Full FLASH', *(variant_header(k, main) for k in keys)]) + r' \\',
         r'\midrule',
     ]
     for name in ['Games / runs', *games, *metrics]:
         if name == metrics[0] or (games and name == games[0]):
             table.append(r'\midrule')
-        table.append(' & '.join([name, *(columns[k][name] for k in ('full', *keys))]) + r' \\')
+        table.append(' & '.join(row_cells(columns, keys, name)) + r' \\')
     table.extend([r'\bottomrule', r'\end{tabular}', '}', rf'\end{{{environment}}}', r'\FloatBarrier'])
     return '\n'.join(table) + '\n'
 
