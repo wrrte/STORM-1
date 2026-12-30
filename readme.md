@@ -204,6 +204,13 @@ baseline artifacts, allocates one fresh seed and checks the combination again.
 Only accepted groups enter the seed registry. Queue history and remote W&B
 records are retained.
 
+The RTX 3090 registry marks the replacement baselines Kangaroo 2000217
+and RoadRunner 2000269 with `screening_override`. This field names the
+exact registered replacement warmup. FLASH and the warmup report allow
+that path despite the earlier rejection. The original attempt stays rejected
+and active screening still blocks the seed. The score workbook labels these
+rows `예외 등록`.
+
 Run `python check_shared_warmup_results.py` in the STORM environment on each
 server to refresh its local report. It detects TITAN RTX, RTX 3090 and A6000
 and writes `results/shared_warmup_selection_<model>_check.xlsx` per detected
@@ -271,6 +278,14 @@ Run from `STORM-1` in the `storm` environment. A reads W&B and writes
 `../ICML_paper/experiment/flash_scores.xlsx`. B runs offline. Neither script
 starts training or writes to the queue.
 
+The only Python files this workflow needs in `results/` are
+`export_flash_scores.py` and `apply_flash_scores.py`. Keep the frozen
+`manifest.json` and `runs.csv` files under `experiments/hash-grid-anchor-rehash-combined/`
+and `experiments/threshold-target-combined/`, plus `hash_method_comparison/3090.csv`
+and `hash_method_comparison/A6000.csv`. A uses these data for verification
+and historical scores. B uses A's workbook reader and the paper's
+`ICML_paper/experiment/plot_main_performance.py`.
+
 ```bash
 python results/export_flash_scores.py
 python results/apply_flash_scores.py --check
@@ -280,6 +295,12 @@ python results/apply_flash_scores.py
 ```
 
 The three visible tabs contain raw evaluation returns, with five rows per game.
+Random and Human give the per-game reference returns for HNS 0 and 1.
+Within a seed, A bolds a sole Full FLASH winner or every higher score, including
+Baseline. It underlines the highest scores above Full FLASH and appends
+`(score − Full FLASH) / (Human − Random)` in parentheses as a display format.
+The stored scores stay numeric. Run A again after editing to refresh the
+emphasis and displayed HNS differences.
 STORM uses the registered shared warmups and 20-episode BF16 evaluations.
 DRAMA uses 10 episodes after the 100k freeze, TWISTER uses 100 at 100k.
 STORM ablations follow the same configuration checks as `update_tex_ablation.py`.

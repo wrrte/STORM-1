@@ -18,11 +18,12 @@ from openpyxl.styles import Alignment, PatternFill
 from openpyxl.utils import get_column_letter
 import yaml
 
-from collect_warmup_scores import TARGET_STEP, inventory, read_json
+from collect_warmup_scores import TARGET_STEP, inventory, path_key, read_json
 from enqueue_train import build_specs
 from prune_3090_warmups import ALLOCATION
 from queue_status import detect_models
 from queue_train import PAIR_PREFIX, ROOT, SEED_DIR, canonical_game, game_seed_owners, gpu_type, pair_key, read_seed_files
+from queue_train import screening_overrides
 from results.hash_target_common import effective_config, local_result, read_jobs, resolved_warmup, stage_config, stage_specs
 from select_shared_warmups import (
     FINAL_EVAL_STEP, SEED_COUNTS, Reference, Snapshot, WarmupAllocation, build_workbook, candidate_pools,
@@ -367,7 +368,7 @@ def screening_status(members, accepted, needed):
     return " · ".join(f"{stage} {n}건" for stage, n in stages.items())
 
 
-def add_screening(workbook, model, required, selections, jobs):
+def add_screening(workbook, model, required, selections, jobs, baselines=(), references=DEFAULT_REFERENCES):
     """Report the queue's frozen scores, including backfills and removed candidates."""
     summary = make_sheet(workbook, "5시드 선별", (
         "게임", "GPU", "등록/목표", "진행 상황", "신규 평가/필요", "채택", "탈락", "기존 평균 HNS",
@@ -384,6 +385,12 @@ def add_screening(workbook, model, required, selections, jobs):
     groups = defaultdict(dict)
     for job in jobs:
         groups[job["game"]].setdefault(job["seed_fill"]["group"], []).append(job)
+    overrides = screening_overrides(selections)
+    replacements = defaultdict(dict)
+    for run in baselines:
+        key = (model, run["game"], run["seed"], run["warmup_source"])
+        if key in overrides:
+            replacements[run["game"]][run["seed"]] = run
 
     for game in required:
         paths = registered[game]
@@ -413,6 +420,8 @@ def add_screening(workbook, model, required, selections, jobs):
             new_mean = fmean(scores) if scores and len(scores) == needed else None
             final_mean = fmean(old + scores) if mean is not None and accepted == needed and new_mean is not None else None
             state = screening_status(members, accepted, needed)
+            if replacements[game]:
+                state += f" · 예외 등록 {len(replacements[game])}건"
             summary.append((game, model, count, state, f"{len(scores)}/{needed}", accepted, rejected,
                             mean, floor, new_mean, final_mean, seeds, identity))
             number_format(summary, summary.max_row, "H", "I", "J", "K")
@@ -427,6 +436,13 @@ def add_screening(workbook, model, required, selections, jobs):
                 detail.append((game, model, seed, role, stage, SWEEP_STATES.get(job.get("status")), hns, raw,
                                delta, registration, source, job.get("id"), identity))
                 number_format(detail, detail.max_row, "G", "H", "I")
+        # Keep independent reruns separate from the original screening decisions.
+        for seed, run in replacements[game].items():
+            raw = run["final_score"]
+            hns = references[game].normalize(raw)
+            detail.append((game, model, seed, "재평가", "예외 등록", "완료", hns, raw, None, "등록",
+                           run["warmup_source"], run["run_id"], None))
+            number_format(detail, detail.max_row, "G", "H", "I")
 
     sources = workbook["기준"]
     sources.append(("5시드 선별", "등록 수는 활성 JSON 경로가 있는 시드 수입니다. 신규 평가 수와 평균에서 탈락 후보는 제외하며, 5시드 평균은 채택 완료 후 표시합니다."))
@@ -524,6 +540,15 @@ def merge_gpu_results(workbook, model):
     workbook.active = summary
 
 
+def screening_blocks(job, key, overrides):
+    """Check a screening job for the same GPU/game/seed against an exact snapshot."""
+    if job.get("fill_reference") or job.get("fill_result") == "accepted":
+        return False
+    rejected = path_key(job.get("warmup_source"), "ckpt")
+    return not (job.get("fill_result") == "rejected" and rejected and rejected != key[3]
+                and key in overrides)
+
+
 def export(args):
     model = args.gpu_type
     required = required_seeds(args.allocation, model)
@@ -544,10 +569,14 @@ def export(args):
     jobs = local_jobs(model, required)
     screening = [job for job in jobs if job.get("seed_fill")]
     # The queue reserves provisional collectors until the whole group is accepted.
-    private = {(job["game"], job["seed"]) for job in screening
-               if not job.get("fill_reference") and job.get("fill_result") != "accepted"}
+    overrides = screening_overrides(selections)
+    by_seed = defaultdict(list)
+    for job in screening:
+        by_seed[job["game"], job["seed"]].append(job)
     snapshots = local_warmups(model, required, selections, archived_warmups=archived_warmups)
-    snapshots = {path: row for path, row in snapshots.items() if (row["game"], row["seed"]) not in private}
+    snapshots = {path: row for path, row in snapshots.items()
+                 if not any(screening_blocks(job, (model, row["game"], row["seed"], path), overrides)
+                            for job in by_seed[row["game"], row["seed"]])}
     available_seeds = defaultdict(set)
     for row in snapshots.values():
         available_seeds[row["game"]].add(row["seed"])
@@ -568,7 +597,7 @@ def export(args):
     workbook = build_workbook(references, pools, reports, args, progress=progress, allocation=allocation)
     allowed, combinations = read_warmup_combinations(workbook, gpu_type=model)
     add_seed_coverage(workbook, combinations, allowed, model, selections, snapshots, sweep_jobs, pools)
-    summary = add_screening(workbook, model, required, selections, screening)
+    summary = add_screening(workbook, model, required, selections, screening, baselines, references)
     sources = workbook["기준"]
     if model == TITAN:
         sources.append(("Titan 로컬 출처", "같은 호스트의 평가 아카이브와 경로·게임·시드·저장 스텝이 일치하는 로컬 체크포인트를 포함합니다."))

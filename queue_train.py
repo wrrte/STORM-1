@@ -186,6 +186,13 @@ def read_seed_files(directory=SEED_DIR):
     return selections
 
 
+def screening_overrides(selections):
+    """Only an explicitly registered replacement snapshot can override an old rejection."""
+    return {(e["gpu_type"], e["game"], e["seed"], path)
+            for e in selections.values() if e.get("enabled", True)
+            for path in e.get("warmups", []) if path == e.get("screening_override")}
+
+
 def save_seed_files(selections, directory=SEED_DIR):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)

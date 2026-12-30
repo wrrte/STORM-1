@@ -3,12 +3,13 @@ import contextlib
 import io
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 import apply_flash_scores as paper
 import export_flash_scores as sync
-from ablation_runs import Score
+from export_flash_scores import Score
 
 
 class WorkflowTests(unittest.TestCase):
@@ -36,6 +37,57 @@ class WorkflowTests(unittest.TestCase):
         wb['STORM'][coord] = value
         wb.save(self.path)
         wb.close()
+
+    def test_full_flash_requires_matching_warmup_and_complete_evaluation(self):
+        base = 'Alien-seed42-queue-' + 'a' * 32
+        warm = 'ckpt/Alien-42_Shared/shared_warmup_50100'
+        train = dict(sync.EVAL, EvalMode='final_only', EvalPrecision='both',
+                     Retrieval={**sync.SETTINGS, **sync.RETRIEVAL_EXPERIMENTS['retrieval']})
+        meta = dict(game='Alien', seed=42, local_run_name=base+'_retrieval')
+        summary = {'eval/seed': 0, 'eval/checkpoint_step': 100000, 'eval/bf16/episode_avg_return': 42}
+        summary.update({f'eval/bf16/episode_return_{i}': 42 for i in range(20)})
+        run = SimpleNamespace(id='full', state='finished', created_at='2026-12-20',
+                              config={'RunMetadata': meta, 'JointTrainAgent': train}, summary=summary)
+        args = ['-n', base, '-env_name', 'ALE/Alien-v5', '-seed', '42', '--branch_experiment', 'retrieval',
+                '--resume_from', warm, '-config_path', warm+'/config.yaml', '--rebuild_retrieval_on_resume']
+        record = sync.storm_score(run, [args], {})
+        self.assertEqual(record, Score('Alien', 42, warm, 'retrieval', 42, 'wandb/full', run.created_at))
+        other = Score('Alien', 42, 'different', 'value', 999, 'xlsx/auto')
+        self.assertEqual(paper.pair_scores([record, other])[0]['value'], {})
+        del summary['eval/bf16/episode_return_19']
+        with self.assertRaisesRegex(ValueError, 'episode returns'):
+            sync.storm_score(run, [args], {})
+
+    def test_score_emphasis_and_reference_columns(self):
+        rows = [
+            (0, -3, -1, 0),       # Two winners and a smaller improvement.
+            (-2, 0, -1, None),    # Full FLASH wins.
+            (0, 0, -1, None),     # Tied with Full FLASH.
+            (1, None, 2, None),   # Missing Full FLASH.
+            (None, 1, None, None),
+        ]
+        chosen = {('Alien', n): ('warm', '등록') for n in range(42, 42+len(rows))}
+        self.data['STORM'] = [
+            Score('Alien', n, 'warm', branch, v, 'wandb/test')
+            for n, row in enumerate(rows, 42)
+            for branch, v in zip(sync.BRANCHES['STORM'], row) if v is not None]
+        with patch.object(sync, 'cohort', return_value=chosen):
+            self.refresh()
+        wb = sync.load_workbook(self.path)
+        self.addCleanup(wb.close)
+        ws = wb['STORM']
+        self.assertEqual((ws['J5'].value, ws['K5'].value), (227.8, 7127.7))
+        self.assertEqual(str(ws.data_validations.dataValidation[0].sqref), 'C5:I134')
+        self.assertTrue(ws['D5'].fill.fgColor.rgb.endswith('E2F6F0'))
+        for row in ws['C5:I9']:
+            for c in row:
+                best = c.coordinate in ('C5', 'F5')
+                self.assertEqual(c.font.bold, best or c.coordinate in ('E5', 'D6'))
+                self.assertEqual(c.font.underline, 'single' if best else None)
+                self.assertEqual(c.number_format, sync.SCORE_FORMAT + ('" (+0.0004)"' if best else ''))
+        self.assertEqual(ws['C5'].value, 0)
+        self.assertTrue(wb['DRAMA']['C5'].font.bold)
+        self.assertEqual(wb['TWISTER']['E5'].value, 227.8)
 
     def test_manual_edit_clear_pin_and_reset(self):
         self.refresh()
@@ -84,9 +136,9 @@ class WorkflowTests(unittest.TestCase):
     def test_three_backbones_and_bootstrap_inputs(self):
         pairs = {(m, g): {n: (i*100+n, i*100+n+2) for n in range(5)}
                  for i,m in enumerate(sync.PROJECTS) for g in sync.GAMES}
-        text, refs = paper.update_main(paper.ablation.DEFAULT_TEX.read_text(), pairs)
+        text, refs = paper.update_main(paper.DEFAULT_TEX.read_text(), pairs)
         self.assertEqual(paper.update_main(text, pairs)[0], text)
-        row = next(parts for _,parts,_ in paper.main_table.main_table_rows(text.splitlines(True))
+        row = next(parts for _,parts,_ in paper.main_table_rows(text.splitlines(True))
                    if parts[0].strip() == 'Alien')
         self.assertEqual([int(row[i]) for i in (3,4,6,7,9,10)], [2,4,102,104,202,204])
         summarize = paper.chart.summarize

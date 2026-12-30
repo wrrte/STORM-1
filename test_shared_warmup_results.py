@@ -11,8 +11,9 @@ from unittest.mock import patch
 from openpyxl import Workbook, load_workbook
 
 import check_shared_warmup_results as report
+from enqueue_flash import queue_history
 from enqueue_five_seeds import enqueue_groups
-from queue_train import TrainingQueue
+from queue_train import TrainingQueue, screening_overrides
 
 
 def group(model, game, scores):
@@ -22,6 +23,30 @@ def group(model, game, scores):
 
 
 class ScreeningReportTests(unittest.TestCase):
+    def test_override_only_releases_registered_replacement_after_rejection(self):
+        entry = dict(gpu_type="3090", game="Kangaroo", seed=2000217, enabled=True,
+                     warmups=["ckpt/new"], screening_override="ckpt/new")
+        key = ("3090", "Kangaroo", 2000217, "ckpt/new")
+        other = (*key[:3], "ckpt/other")
+        job = dict(entry, seed_fill=group("3090", "Kangaroo", [1]*4), id="old",
+                   warmup_source="ckpt/old", fill_result="rejected", status="completed", fill_hns=0.5)
+        registry = {"seed": entry}
+        allowed = screening_overrides(registry)
+        self.assertEqual(queue_history([job], {key, other}, allowed)[-1], {other})
+        self.assertEqual(queue_history([job], {key})[-1], {key})
+        for blocked in (dict(job, fill_result=None), dict(job, warmup_source="ckpt/new")):
+            self.assertEqual(queue_history([blocked], {key}, allowed)[-1], {key})
+        self.assertFalse(screening_overrides({"seed": dict(entry, enabled=False)}))
+        self.assertFalse(screening_overrides({"seed": dict(entry, warmups=["ckpt/other"])}))
+        workbook = Workbook()
+        workbook.active.title = "기준"
+        run = dict(game="Kangaroo", seed=2000217, warmup_source="ckpt/new",
+                   run_id="new", final_score=4260)
+        report.add_screening(workbook, "3090", ["Kangaroo"], registry, [job], [run])
+        old, new = list(workbook["5시드 상세"].values)[-2:]
+        self.assertEqual((old[4], old[9], old[10]), ("탈락", "미등록", "ckpt/old"))
+        self.assertEqual((new[4], new[7], new[10]), ("예외 등록", 4260, "ckpt/new"))
+
     def test_backfill_rejection_and_replacement(self):
         info = group("3090", "Alien", [0.4, None])
         jobs = [dict(id=str(seed), seed=seed, seed_fill=info, game="Alien", status="completed",

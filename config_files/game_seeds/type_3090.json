@@ -1989,6 +1989,7 @@
       "game": "RoadRunner",
       "seed": 2000269,
       "enabled": true,
+      "screening_override": "ckpt/RoadRunner-seed2000269-queue-5bba11343c76421bbc78ca8de7843568_collector_Shared/shared_warmup_50597",
       "warmups": [
         "ckpt/RoadRunner-seed2000269-queue-5bba11343c76421bbc78ca8de7843568_collector_Shared/shared_warmup_50597"
       ]
@@ -1997,6 +1998,7 @@
       "game": "Kangaroo",
       "seed": 2000217,
       "enabled": true,
+      "screening_override": "ckpt/Kangaroo-seed2000217-queue-f85efc03debf405b8b831a8c829f2d99_collector_Shared/shared_warmup_50201",
       "warmups": [
         "ckpt/Kangaroo-seed2000217-queue-f85efc03debf405b8b831a8c829f2d99_collector_Shared/shared_warmup_50201"
       ]

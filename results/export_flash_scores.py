@@ -2,32 +2,54 @@
 import argparse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
+from copy import deepcopy
+import csv
+from dataclasses import dataclass, replace
+from datetime import datetime, timezone
+import hashlib
 import json
 import math
 import os
 from pathlib import Path
 import re
 import sqlite3
-from statistics import median
+from statistics import fmean, median, stdev
 import sys
 import tempfile
 from types import SimpleNamespace
 
+import yaml
 from openpyxl import Workbook, load_workbook
 from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
-import ablation_runs as ar
-from classify_wandb_runs import warmup_reference_scores
-from convert_csv_to_excel import REFERENCE_SCORES
-from hash_target_common import ROOT, DEFAULT_REPORT, DEFAULT_THRESHOLD_REPORT, load_manifest
-from queue_train import read_seed_files
-from collect_warmup_scores import path_key, arguments
-
+ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT.parent
+sys.path[:0] = [str(ROOT), str(HOME)]
+from queue_train import canonical_game, pair_key, read_seed_files, screening_overrides
+from collect_warmup_scores import TARGET_STEP, arguments, path_key, read_json
+from training_branches import RETRIEVAL_EXPERIMENTS
+
+
+REFERENCE_SCORES = {
+    'Alien': (227.8, 7127.7, 984), 'Amidar': (5.8, 1719.5, 205),
+    'Assault': (222.4, 742.0, 801), 'Asterix': (210.0, 8503.3, 1028),
+    'BankHeist': (14.2, 753.1, 641), 'BattleZone': (2360.0, 37187.5, 13540),
+    'Boxing': (0.1, 12.1, 80), 'Breakout': (1.7, 30.5, 16),
+    'ChopperCommand': (811.0, 7387.8, 1888), 'CrazyClimber': (10780.5, 35829.4, 66776),
+    'DemonAttack': (152.1, 1971.0, 165), 'Freeway': (0.0, 29.6, 34),
+    'Frostbite': (65.2, 4334.7, 1316), 'Gopher': (257.6, 2412.5, 8240),
+    'Hero': (1027.0, 30826.4, 11044), 'Jamesbond': (29.0, 302.8, 509),
+    'Kangaroo': (52.0, 3035.0, 4208), 'Krull': (1598.0, 2665.5, 8413),
+    'KungFuMaster': (258.5, 22736.3, 26182), 'MsPacman': (307.3, 6951.6, 2673),
+    'Pong': (-20.7, 14.6, 11), 'PrivateEye': (24.9, 69571.3, 7781),
+    'Qbert': (163.9, 13455.0, 4522), 'RoadRunner': (11.5, 7845.0, 17564),
+    'Seaquest': (68.4, 42054.7, 525), 'UpNDown': (533.4, 11693.2, 7985),
+}
+
+
 BOOK = HOME / 'ICML_paper/experiment/flash_scores.xlsx'
 PROJECTS = {'STORM': 'STORM', 'DRAMA': 'Mamba_dreamer', 'TWISTER': 'nnet'}
 METHODS = {'baseline': 'Baseline', 'retrieval': 'Full FLASH', 'target1': 'No neighbor',
@@ -35,11 +57,22 @@ METHODS = {'baseline': 'Baseline', 'retrieval': 'Full FLASH', 'target1': 'No nei
            'td_error_only': 'TD-error only'}
 GAMES = tuple(REFERENCE_SCORES)
 BRANCHES = {m: tuple(METHODS) if m == 'STORM' else ('baseline', 'retrieval') for m in PROJECTS}
+
+
+EVALUATION = dict(checkpoint_step=100000, episodes=20, seed=0, precision='bf16', sample_max_steps=102000)
+MANIFEST = {'evaluation': EVALUATION}
+# First revision containing enqueue_flash.py (dce6c67). GPU servers enqueued
+# independently, so a single host's enqueue timestamp cannot identify the batch.
+FLASH_START = datetime(2026, 12, 19, 5, 32, 55, tzinfo=timezone.utc)
+THRESHOLD_STAGE = 'retrieval_z3p5_t4'
+HASH_STAGE = 'retrieval_h10_t4'
+
+
 FILTERS = {
     'STORM': {'$or': [
         {'config.JointTrainAgent.Retrieval.enable': False,
          'createdAt': {'$gte': '2026-11-20T00:00:00Z'}},
-        {'createdAt': {'$gte': ar.FLASH_START.isoformat()},
+        {'createdAt': {'$gte': FLASH_START.isoformat()},
          'config.JointTrainAgent.Retrieval.hash_method': 'pca_itq',
          'config.JointTrainAgent.Retrieval.hash_bits': 10,
          'config.JointTrainAgent.Retrieval.target': {'$in': [1, 4]}}]},
@@ -49,6 +82,581 @@ FILTERS = {
 CACHE = Path.home() / '.cache/flash-paper/launches'
 FLAGS = {'--resume_from', '--branch_experiment', '-config_path', '-n', '-seed', '-env_name',
          '--checkpoint', '--seed'}
+
+
+# STORM evaluation protocol and active retrieval settings.
+SETTINGS = dict(hash_method="pca_itq", use_pca=True, hash_bits=10, target=4, trigger_mode="z_score",
+                z_score_threshold=3.5, additive_z_score_threshold=4.0, td_error_z_score_threshold=3.5,
+                score_combination="multiply", value_signal="value_diff", neighbor_source="retrieval",
+                anchor_offset=-2, anchor_weight_r=1, warmup_steps=TARGET_STEP)
+EVAL = dict(SampleMaxSteps=EVALUATION["sample_max_steps"], FinalEvalStep=EVALUATION["checkpoint_step"],
+            EvalEpisodes=EVALUATION["episodes"], EvalSeed=EVALUATION["seed"])
+
+
+def retrieval_signature(ret):
+    """Compare the active scoring rule, ignoring thresholds unused by this branch."""
+    mode = ret.get("score_combination", "multiply")
+    threshold = {"multiply": "z_score_threshold", "add": "additive_z_score_threshold",
+                 "td_error_only": "td_error_z_score_threshold"}.get(mode)
+    return (ret.get("hash_method", "pca"), ret.get("use_pca"), ret.get("hash_bits"), ret.get("target"),
+            ret.get("trigger_mode"), mode, ret.get(threshold), ret.get("neighbor_source", "retrieval"),
+            None if mode == "td_error_only" else ret.get("value_signal", "value_diff"),
+            ret.get("anchor_offset"), ret.get("anchor_weight_r"), ret.get("warmup_steps"))
+
+
+VARIANTS = {retrieval_signature({**SETTINGS, **RETRIEVAL_EXPERIMENTS[name]}): name for name in BRANCHES['STORM'] if name != 'baseline'}
+
+
+def variant(training, ret):
+    if (not ret.get("enable") or training.get("EvalMode") not in ("active", "final_only")
+            or training.get("EvalPrecision") not in ("both", "bf16")
+            or any(training.get(k) != v for k, v in EVAL.items())):
+        return None
+    return VARIANTS.get(retrieval_signature(ret))
+
+
+# Read-only validation of frozen campaign manifests and result CSVs.
+DEFAULT_REPORT = 'hash-grid-anchor-rehash-combined'
+DEFAULT_THRESHOLD_REPORT = 'threshold-target-combined'
+
+
+SCHEMA_VERSION = 1
+THRESHOLD_AXIS = 'z_score_threshold'
+THRESHOLD_COLUMN = 'Z-score Threshold'
+STATIC_FIELDS = ['Schema Version', 'Campaign ID', 'Job ID', 'Stage', 'Game', 'GPU Type', 'Seed',
+                 'Setting', 'Hash Bits', 'Retrieval Target', 'Warmup ID', 'Warmup Directory',
+                 'Resume Warmup', 'Actual Warmup Step', 'Local Run Name', 'Config SHA256']
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+def number(value):
+    if isinstance(value, bool) or value in (None, ''):
+        return None
+    try:
+        result = float(value)
+        return result if math.isfinite(result) else None
+    except (ValueError, TypeError):
+        return None
+
+
+def get(config, key, default=None):
+    if key in config:
+        return config[key]
+    node = config
+    for part in key.split('.'):
+        if not isinstance(node, dict) or part not in node:
+            return default
+        node = node[part]
+    return node
+
+
+def stage_config(job, stage):
+    conf = deepcopy(job['config'])
+    ret = conf['JointTrainAgent']['Retrieval']
+    ret.update(enable=stage['key'] != 'baseline', save_warmup=False,
+               warmup_offset_pairs=[], hash_target_pairs=[])
+    if stage['key'] != 'baseline':
+        ret.update(hash_bits=stage['hash_bits'], target=stage['target'])
+        if THRESHOLD_AXIS in stage:
+            ret[THRESHOLD_AXIS] = stage[THRESHOLD_AXIS]
+    return conf
+
+
+def read_jobs(database):
+    """Do not instantiate TrainingQueue: reporting must never recover/claim/mutate jobs."""
+    database = Path(database).resolve()
+    with sqlite3.connect(database.as_uri() + '?mode=ro', uri=True, timeout=10) as db:
+        rows = db.execute('SELECT id,status,payload,created,worker FROM jobs ORDER BY seq').fetchall()
+    return {identity: dict(json.loads(payload), status=status, created=created, worker=worker)
+            for identity, status, payload, created, worker in rows}
+
+
+def evaluation_fields(score, returns, precision, step, episodes, seed, manifest):
+    required = manifest['evaluation']
+    value = number(score)
+    if value is None or number(step) != required['checkpoint_step'] or precision != required['precision']:
+        raise ValueError('Missing final score or incompatible evaluation checkpoint/precision')
+    if number(episodes) != required['episodes'] or number(seed) != required['seed']:
+        raise ValueError('Incompatible evaluation episodes/seed')
+    if len(returns) != required['episodes'] or any(number(v) is None for v in returns):
+        raise ValueError('Final evaluation does not contain all episode returns')
+    returns = [float(v) for v in returns]
+    if not math.isclose(value, fmean(returns), rel_tol=1e-6, abs_tol=1e-5):
+        raise ValueError('Final score disagrees with its episode returns')
+    return {'State': 'completed', 'Eval Return': value, 'Eval Checkpoint Step': int(step),
+            'Eval Precision': precision, 'Eval Episodes': len(returns), 'Eval Seed': int(seed),
+            'Episode SD': stdev(returns) if len(returns) > 1 else None}
+
+
+def load_manifest(path):
+    manifest = json.loads(Path(path).read_text(encoding='utf-8'))
+    if manifest.get('schema_version') != SCHEMA_VERSION or not manifest.get('jobs'):
+        raise ValueError('Unsupported/empty hash-target campaign manifest')
+    body = {key: manifest[key] for key in ('schema_version', 'root', 'pairs', 'evaluation', 'jobs')}
+    if 'axis' in manifest:
+        if manifest['axis'] != THRESHOLD_AXIS:
+            raise ValueError(f'Unsupported campaign axis: {manifest["axis"]}')
+        body['axis'] = manifest['axis']
+    if manifest.get('campaign_id') != 'hash-grid-' + digest(body)[:16]:
+        raise ValueError('Campaign manifest was modified; create a new manifest for a new experiment')
+    return manifest
+
+
+def expected_rows(manifest):
+    for job in manifest['jobs']:
+        for stage in job['stages']:
+            row = dict(zip(STATIC_FIELDS, [SCHEMA_VERSION, manifest['campaign_id'], job['id'], stage['key'],
+                       job['game'], job['gpu_type'], job['seed'], stage['setting'], stage['hash_bits'],
+                       stage['target'], job['warmup_id'], job['warmup_source'], job['resume_warmup'],
+                       job['warmup_step'], stage['local_name'], digest(stage_config(job, stage))]))
+            if manifest.get('axis') == THRESHOLD_AXIS:
+                row[THRESHOLD_COLUMN] = stage.get(THRESHOLD_AXIS)
+            yield job, stage, row
+
+
+def validate_row(row, expected, manifest):
+    for key in expected:
+        if str(row.get(key) if row.get(key) is not None else '') != str(expected.get(key) if expected.get(key) is not None else ''):
+            raise ValueError(f'CSV row outside the frozen experiment: {key}')
+    if row.get('State') == 'completed':
+        evaluation = manifest['evaluation']
+        if number(row.get('Eval Return')) is None:
+            raise ValueError('Completed row has no finite score')
+        for column, key in [('Eval Checkpoint Step', 'checkpoint_step'), ('Eval Episodes', 'episodes'), ('Eval Seed', 'seed')]:
+            if number(row.get(column)) != evaluation[key]:
+                raise ValueError(f'Completed row has incompatible {column}')
+        if row.get('Eval Precision') != evaluation['precision']:
+            raise ValueError('Completed row has incompatible precision')
+
+
+def read_csv_rows(path, manifest, *, allow_missing=False):
+    path = Path(path)
+    if not path.exists() and allow_missing:
+        return {}
+    expected = {(row['Job ID'], row['Stage']): row for _, _, row in expected_rows(manifest)}
+    result = {}
+    with path.open(newline='', encoding='utf-8-sig') as source:
+        reader = csv.DictReader(source)
+        columns = {*STATIC_FIELDS, THRESHOLD_COLUMN} if manifest.get('axis') == THRESHOLD_AXIS else set(STATIC_FIELDS)
+        if not columns <= set(reader.fieldnames or []):
+            raise ValueError('Unsupported campaign CSV header. Check the frozen sweep data.')
+        for row in reader:
+            key = (row.get('Job ID'), row.get('Stage'))
+            if key not in expected or row.get('Campaign ID') != manifest['campaign_id']:
+                raise ValueError('CSV contains results from another campaign')
+            if key in result:
+                raise ValueError(f'Duplicate CSV observation: {key}')
+            validate_row(row, expected[key], manifest)
+            result[key] = row
+    return result
+
+
+ITQ_EXPERIMENTS = {
+    'A6000': 'a6000-h10-t4-pca-itq',
+    '3090': 'h10-t4-pca-itq-3090-20261208',
+}
+
+
+PAIR_FIELDS = (
+    'gpu_type', 'game', 'seed', 'warmup_checkpoint', 'pair_status',
+    'pca_experiment', 'pca_job_id', 'pca_status', 'pca_return', 'pca_hns',
+    'itq_experiment', 'itq_job_id', 'itq_status', 'itq_return', 'itq_hns',
+    'delta_return', 'delta_hns', 'notes',
+)
+SCORE_FIELDS = ('pca_return', 'pca_hns', 'itq_return', 'itq_hns', 'delta_return', 'delta_hns')
+
+
+def read_pairs(path, gpu, experiment):
+    rows = {}
+    with path.open(newline='', encoding='utf-8') as source:
+        reader = csv.DictReader(source, strict=True)
+        if reader.fieldnames != list(PAIR_FIELDS):
+            raise ValueError(f'{path}: unexpected comparison CSV columns')
+        for row in reader:
+            location = f'{path}:{reader.line_num}'
+            if None in row or None in row.values():
+                raise ValueError(f'{location}: malformed comparison row')
+            if row['gpu_type'] != gpu or row['itq_experiment'] != experiment:
+                raise ValueError(f'{location}: expected {gpu} GPU and {experiment} experiment')
+            try:
+                row['seed'] = int(row['seed'])
+            except ValueError as error:
+                raise ValueError(f'{location}: invalid seed') from error
+            key = row['game'], row['seed']
+            if key in rows:
+                raise ValueError(f'{location}: duplicate game and seed {key}')
+            for field in SCORE_FIELDS:
+                raw_score = row[field]
+                row[field] = number(raw_score)
+                if row[field] is None and (raw_score or row['pair_status'] == 'paired'):
+                    raise ValueError(f'{location}: missing or invalid {field}')
+            rows[key] = row
+    return list(rows.values())
+
+
+# Validate W&B and local runs against their exact queue and warmup identity.
+def wandb_evaluation(run, manifest):
+    precision = manifest['evaluation']['precision']
+    summary = run.summary
+    score = summary.get(f'eval/{precision}/episode_avg_return', summary.get('eval/episode_avg_return'))
+    if number(score) is None or summary.get('eval/checkpoint_step') is None:
+        # The queue's SIGTERM handler calls wandb.finish() before exiting 143.
+        # W&B may therefore say finished even though no final evaluation occurred.
+        return dict(State='interrupted', Notes='Run ended before final evaluation; awaiting queue continuation')
+    returns = [summary.get(f'eval/{precision}/episode_return_{i}', summary.get(f'eval/episode_return_{i}'))
+               for i in range(manifest['evaluation']['episodes'])]
+    return evaluation_fields(score, returns, precision, summary.get('eval/checkpoint_step'),
+                             get(run.config, 'JointTrainAgent.EvalEpisodes'), summary.get('eval/seed'), manifest)
+
+
+def queue_jobs(root=ROOT):
+    database = root / 'training_queue/queue.sqlite3'
+    return read_jobs(database) if database.is_file() else {}
+
+
+def flash_job(job, branch):
+    return (job.get('flash_branch') == branch
+            and job['created'] >= FLASH_START.timestamp()
+            and list(job.get('plan') or {}) == [branch])
+
+
+def matches_job(job, game, seed, warmup, branch):
+    return (job['flash_branch'] == branch and job['game'] == game and job['seed'] == seed
+            and path_key(job['resume_warmup'], 'ckpt', 'training_queue') == warmup)
+
+
+@dataclass(frozen=True)
+class Score:
+    game: str
+    seed: int
+    warmup: str
+    branch: str
+    value: float
+    source: str
+    created: str = ''
+
+
+def identity(game, seed, checkpoint):
+    game = canonical_game(game)
+    pair_key(game, seed)  # Validate training seed, including bool vs int.
+    if game not in GAMES:
+        raise ValueError(f'Unknown game {game}')
+    warmup = path_key(checkpoint, 'ckpt', 'training_queue')
+    if not warmup or not re.fullmatch(
+            r'ckpt/[^/]+/shared_warmup_\d+|training_queue/imported_warmups/[^/]+/snapshot',
+            warmup):
+        raise ValueError('Missing shared warmup identity')
+    return game, seed, warmup
+
+
+def wandb_warmup(run):
+    # Recent SDKs include command arguments in the paginated run data. Only
+    # fetch the separate metadata file when the embedded copy is unavailable.
+    writers = getattr(run, 'rawconfig', {}).get('_wandb', {}).get('e', {})
+    launches = [w['args'] for w in writers.values() if w.get('args')]
+    if not launches:
+        metadata = run.metadata
+        if not metadata or not metadata.get('args'):
+            raise RuntimeError(f'Cannot retrieve W&B launch metadata for {run.id}')
+        launches = [metadata['args']]
+    meta = run.config['RunMetadata']
+    paths = set()
+    for args in launches:
+        flags = arguments(args, {'--resume_from', '--branch_experiment', '-config_path',
+                                 '-n', '-seed', '-env_name'})
+        if (f"{flags.get('-n')}_{flags.get('--branch_experiment')}" != meta['local_run_name']
+                or flags.get('-seed') != str(meta['seed'])
+                or flags.get('-env_name') != f"ALE/{meta['game']}-v5"):
+            raise ValueError('Launch arguments do not match the queue branch')
+        checkpoint = flags.get('--resume_from')
+        if checkpoint and Path(checkpoint).name.startswith('queue_resume_'):
+            # queue_job.resume_command replaces --resume_from on retry, but
+            # keeps the snapshot config and removes the rebuild flag.
+            if Path(checkpoint).parent.name != meta['local_run_name']:
+                raise ValueError('Retry belongs to another queue branch')
+            checkpoint = str(Path(flags['-config_path']).parent)
+        elif '--rebuild_retrieval_on_resume' not in args:
+            raise ValueError('Not an enqueue_flash.py continuation')
+        if not checkpoint or Path(flags['-config_path']) != Path(checkpoint) / 'config.yaml':
+            raise ValueError('Missing or inconsistent pinned warmup')
+        paths.add(path_key(checkpoint, 'ckpt', 'training_queue'))
+    if len(paths) != 1:
+        raise ValueError('Conflicting W&B warmup paths')
+    return paths.pop()
+
+
+def branch_for(training):
+    retrieval = training.get('Retrieval') or {}
+    if (training.get('EvalMode') != 'final_only' or training.get('EvalPrecision') != 'both'
+            or retrieval.get('enable') is not True
+            or retrieval.get('z_score_threshold') != SETTINGS['z_score_threshold']
+            or retrieval.get('batch_size_reduction', 'retrieved') != 'retrieved'):
+        return None
+    # Keep the launcher's intentional changes (target1 and Additive's own threshold).
+    return variant(training, retrieval)
+
+
+def threshold_controls(results):
+    """Read only validated Full FLASH rows from the frozen threshold/target sweep."""
+    directory = results / 'experiments' / DEFAULT_THRESHOLD_REPORT
+    manifest = load_manifest(directory / 'manifest.json')
+    if (manifest.get('experiment_name') != DEFAULT_THRESHOLD_REPORT
+            or manifest.get('axis') != THRESHOLD_AXIS or manifest['evaluation'] != EVALUATION):
+        raise ValueError('Unexpected Full FLASH sweep or evaluation protocol')
+    # This validates campaign ID, config digest, warmup, evaluation fields and score.
+    rows = read_csv_rows(directory / 'runs.csv', manifest)
+    for job in manifest['jobs']:
+        for stage in job['stages']:
+            if stage['key'] != THRESHOLD_STAGE:
+                continue
+            row = rows.get((job['id'], THRESHOLD_STAGE))
+            if not row or row['State'] != 'completed':
+                continue
+            training = stage_config(job, stage)['JointTrainAgent']
+            if branch_for(training) != 'retrieval':
+                continue
+            # The launcher resumes imported legacy snapshots via resume_warmup.
+            # Match the actual checkpoint used, including its repository-relative path.
+            key = identity(job['game'], job['seed'], job['resume_warmup'])
+            source = f"sweep/{THRESHOLD_STAGE}/{row.get('Run ID') or job['id']}"
+            yield Score(*key, 'retrieval', float(row['Eval Return']), source)
+
+
+def hash_controls(results):
+    """Read the ITQ arm of the h10/t4 comparison, never the original PCA scores."""
+    manifest = load_manifest(results / 'experiments' / DEFAULT_REPORT / 'manifest.json')
+    if manifest.get('experiment_name') != DEFAULT_REPORT or manifest['evaluation'] != EVALUATION:
+        raise ValueError('Unexpected hash grid or evaluation protocol')
+    grid = {job['id']: job for job in manifest['jobs']}
+    for gpu, experiment in ITQ_EXPERIMENTS.items():
+        path = results / 'hash_method_comparison' / f'{gpu}.csv'
+        for row in read_pairs(path, gpu, experiment):
+            if row['pair_status'] != 'paired' or row['itq_status'] != 'completed':
+                continue
+            # compare_hash_methods.compare_pair marks a pair only after verifying
+            # both actual configs match except for hash_method. Recover the shared
+            # settings from the frozen PCA job and check the exact resume snapshot.
+            job = grid.get(row['pca_job_id'])
+            key = identity(row['game'], row['seed'], row['warmup_checkpoint'])
+            if (not job or job['gpu_type'] != gpu
+                    or identity(job['game'], job['seed'], job['resume_warmup']) != key):
+                raise ValueError(f'{path}: unverified hash comparison for {key}')
+            stage = next((s for s in job['stages'] if s['key'] == HASH_STAGE), None)
+            if stage is None:
+                raise ValueError(f'{path}: missing {HASH_STAGE} for {key}')
+            training = stage_config(job, stage)['JointTrainAgent']
+            retrieval = training['Retrieval']
+            if retrieval.get('hash_method', 'pca') != 'pca':
+                raise ValueError(f'{path}: unexpected reference hash method for {key}')
+            retrieval['hash_method'] = 'pca_itq'
+            if branch_for(training) == 'retrieval':
+                source = f"sweep/{HASH_STAGE}/{row['itq_job_id']}"
+                yield Score(*key, 'retrieval', row['itq_return'], source)
+
+
+def sweep_controls(root=ROOT, *, verbose=False):
+    """Use the higher of two eligible sweep returns once per game/seed/warmup."""
+    controls = {}
+    for loader in (threshold_controls, hash_controls):
+        seen = set()
+        for score in loader(root / 'results'):
+            key = score.game, score.seed, score.warmup
+            if key in seen or score.branch != 'retrieval':
+                raise ValueError(f'Unexpected or duplicate sweep control for {key}')
+            seen.add(key)
+            previous = controls.get(key)
+            if previous is None or score.value > previous.value:
+                controls[key] = score
+            if verbose and previous is not None:
+                print(f'Full FLASH {key}: {previous.source}={previous.value}, '
+                      f'{score.source}={score.value}. Keeping {controls[key].source}.')
+    return controls
+
+
+def inspect_wandb_run(run, jobs):
+    branch = branch_for(run.config.get('JointTrainAgent', {}))
+    if not branch:
+        return None
+    meta = run.config.get('RunMetadata', {})
+    created = datetime.fromisoformat(str(run.created_at).replace('Z', '+00:00'))
+    if created.tzinfo is None:
+        created = created.replace(tzinfo=timezone.utc)
+    # enqueue_flash.make_spec emits exactly one branch per UUID. Sweep names
+    # have an extra _h10_t4 or _z3p5_t4 segment, even for identical settings.
+    prefix = re.escape(f"{meta['game']}-seed{meta['seed']}-queue-")
+    match = re.fullmatch(prefix + r'([0-9a-f]{32})_' + branch, meta.get('local_run_name', ''))
+    if created < FLASH_START or not match:
+        return None
+    job = jobs.get(match[1])
+    if job is not None and (not flash_job(job, branch) or created.timestamp() + 1 < job['created']):
+        return None
+    fields = wandb_evaluation(run, MANIFEST)
+    if fields['State'] != 'completed':
+        raise ValueError('No final evaluation')
+    key = identity(meta['game'], meta['seed'], wandb_warmup(run))
+    if job is not None and not matches_job(job, *key, branch):
+        raise ValueError('Run disagrees with its pinned FLASH job')
+    return Score(*key, branch, fields['Eval Return'], f'wandb/{run.id}', str(run.created_at))
+
+
+def local_scores(root=ROOT, *, jobs=None):
+    """Only supplement W&B with the UUIDs explicitly pinned by enqueue_flash.py."""
+    if jobs is None:
+        jobs = queue_jobs(root)
+    for job_id, job in jobs.items():
+        branch = job.get('flash_branch')
+        if branch not in VARIANTS.values() or not flash_job(job, branch):
+            continue
+        name = f"{job['game']}-seed{job['seed']}-queue-{job_id}_{branch}"
+        directory = root / 'runs' / name
+        path = directory / 'final_evaluation.json'
+        shared = directory / 'shared_warmup.json'
+        if not path.is_file() or not shared.is_file():
+            continue
+        try:
+            config = yaml.load((directory / 'config.yaml').read_text(),
+                               Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
+            training = config['JointTrainAgent']
+            if branch_for(training) != branch:
+                raise ValueError('Configuration does not match the queued FLASH branch')
+            marker = root / 'ckpt' / name / 'queue_stage_complete.json'
+            if not marker.is_file() or read_json(marker)['stage'] != f'{job_id}:{branch}':
+                raise ValueError('Queue branch is not complete')
+            result = read_json(path)
+            if (result['run_name'] != directory.name
+                    or result['sample_max_steps'] != EVALUATION['sample_max_steps']):
+                raise ValueError('Wrong local run name or training budget')
+            key = identity(result['env_name'], result['seed'], read_json(shared)['checkpoint_dir'])
+            if not matches_job(job, *key, branch):
+                raise ValueError('Run disagrees with its pinned FLASH job')
+            returns = result['episode_returns']
+            fields = evaluation_fields(result['episode_avg_return'], returns, result['precision'],
+                                       result['checkpoint_step'], len(returns), training['EvalSeed'], MANIFEST)
+        except (OSError, KeyError, ValueError, TypeError, yaml.YAMLError) as error:
+            print(f'Skipping local {directory.name}: {error}', file=sys.stderr)
+            continue
+        modified = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat()
+        yield Score(*key, branch, fields['Eval Return'], f'local/{directory.name}', modified)
+
+
+# Historical baseline records.
+@dataclass(frozen=True, order=True)
+class Snapshot:
+    game: str
+    seed: int
+    gpu: str
+    machine: str
+    path: str
+
+    @classmethod
+    def from_row(cls, row):
+        return cls(canonical_game(row["game"]), row["seed"], row["gpu_type"],
+                   row["machine"], row["warmup_source"])
+
+
+def read_reports(directory, *, pattern="*/*/report.json", allow_empty=False):
+    reports, snapshots, runs = [], set(), {}
+    for path in sorted(directory.glob(pattern)):
+        report = json.loads(path.read_text(encoding="utf-8"))
+        reports.append((path, report))
+        included = {Snapshot.from_row(row) for row in report["warmups"] if row["warmup_target_step"] == TARGET_STEP}
+        snapshots.update(included)
+        for row in report["runs"]:
+            if row["warmup_target_step"] != TARGET_STEP:
+                continue
+            if Snapshot.from_row(row) not in included:
+                raise ValueError(f"Run {row['run_id']} has no matching warmup in {path}")
+            key = row["wandb_project"], row["run_id"]
+            if key in runs and runs[key] != row:
+                raise ValueError(f"Conflicting records for W&B run {key}")
+            runs[key] = row
+    if not reports and not allow_empty:
+        raise ValueError(f"No per-machine reports under {directory}")
+    if len({report["project"] for _, report in reports}) > 1:
+        raise ValueError("Score reports must use the same W&B project")
+    return reports, snapshots, runs.values()
+
+
+def eligible_run(row, strict):
+    score = row.get("final_score")
+    if type(score) not in (int, float) or not math.isfinite(score):
+        return False
+    if row.get("sample_max_steps") != 102_000 or row.get("eval_episodes") != 20 or row.get("eval_seed") not in (None, 0):
+        return False
+    if row.get("eval_precision") not in (None, "auto", "bf16", "both"):
+        return False
+    step = row.get("eval_checkpoint_step")
+    if step is not None or strict:
+        return step == EVALUATION['checkpoint_step']
+    configured = row["wandb_config"]["JointTrainAgent"].get("FinalEvalStep")
+    return configured in (None, EVALUATION['checkpoint_step']) and row.get("score_status") == "final_only_finished"
+
+
+def historical_baselines():
+    """Match frozen hash-grid baselines and pre-RunMetadata archive runs to registered snapshots."""
+    def key(game, gpu, seed, source, step):
+        return game, gpu, seed, path_key(source, 'ckpt'), step
+
+    targets = {}
+    for entry in read_seed_files().values():
+        if entry['enabled']:
+            for warm in entry['warmups']:
+                k = key(entry['game'], entry['gpu_type'], entry['seed'], warm, int(warm.split('_')[-1]))
+                targets[k] = warm
+
+    chosen = {}
+
+    def consider(k, score, evidence, priority):
+        # Frozen hash baselines precede archive medians. Resolve ties deterministically.
+        rank = (priority, -score, evidence)
+        if k not in chosen or rank < chosen[k][0]:
+            chosen[k] = rank, Score(k[0], k[2], targets[k], 'baseline', score, 'archive/' + evidence)
+
+    folder = ROOT / 'results/experiments' / DEFAULT_REPORT
+    if (folder / 'manifest.json').is_file():
+        manifest = load_manifest(folder / 'manifest.json')
+        if manifest['evaluation'] == EVALUATION:
+            try:
+                rows = read_csv_rows(folder / 'runs.csv', manifest, allow_missing=True)
+            except ValueError as exc:
+                print(f'Ignoring {folder}/runs.csv: {exc}', file=sys.stderr)
+                rows = {}
+            for row in rows.values():
+                if row['Stage'] == 'baseline' and row['State'] == 'completed':
+                    k = key(row['Game'], row['GPU Type'], int(row['Seed']), row['Warmup Directory'],
+                            number(row['Actual Warmup Step']))
+                    if k in targets:
+                        run_id = row.get('Run ID') or row['Job ID']
+                        consider(k, number(row['Eval Return']), f'해시 스윕 보고서 · {run_id}', 1)
+
+    archived = {}
+    for gpu in sorted({k[1] for k in targets}):
+        for name in ('warmup_scores', 'warmup_scores_post_prune_v2'):
+            directory = ROOT / 'training_queue' / name
+            _, _, rows = read_reports(directory, pattern=f'{gpu}/*/report.json', allow_empty=True)
+            for row in rows:
+                if row['state'] != 'finished' or row['retrieval_enable'] is not False:
+                    continue
+                k = key(row['game'], row['gpu_type'], row['seed'], row['warmup_source'], row['warmup_saved_step'])
+                if k in targets and eligible_run(row, False):
+                    archived[row['wandb_project'], row['run_id']] = k, row
+
+    # Repeated evaluations share the same machine, snapshot, checkpoint and training config.
+    repeats = defaultdict(list)
+    for k, row in archived.values():
+        config = {name: value for name, value in row['wandb_config'].items() if name != 'RunMetadata'}
+        group = (k, Snapshot.from_row(row), row.get('eval_checkpoint_step'), row.get('eval_precision'),
+                 json.dumps(config, sort_keys=True))
+        repeats[group].append(row)
+    for (k, *_), rows in repeats.items():
+        ids = ', '.join(sorted(row['run_id'] for row in rows))
+        consider(k, median(row['final_score'] for row in rows), f'기존 warmup 평가 · {ids}', 2)
+    for k in targets:
+        if k in chosen:
+            yield chosen[k][1]
 
 
 def api_client():
@@ -87,11 +695,15 @@ def launches(run, project):
 
 def registry():
     selected = {}
-    for entry in read_seed_files().values():
+    entries = read_seed_files()
+    overrides = screening_overrides(entries)
+    for entry in entries.values():
         if entry['enabled'] and entry['warmups']:
             if len(entry['warmups']) != 1:
                 raise ValueError(f"Ambiguous STORM warmup: {entry['game']}/{entry['seed']}")
-            selected[entry['game'], entry['seed']] = entry['warmups'][0]
+            game, seed, warm = entry['game'], entry['seed'], entry['warmups'][0]
+            override = (entry['gpu_type'], game, seed, warm) in overrides
+            selected[game, seed] = (warm, '예외 등록' if override else '등록')
     return selected
 
 
@@ -106,7 +718,7 @@ def relevant(model, run, selected):
         if t.get('Retrieval', {}).get('enable') is False:
             return ((m.get('game'), m.get('seed')) in selected
                     or sum(g == m.get('game') for g, _ in selected) < 5)
-        return bool(ar.branch_for(t))
+        return bool(branch_for(t))
     if model == 'TWISTER':
         return run.summary.get('Evaluation-final/model_step') == 100000
     return run.summary.get('_step') == 105000
@@ -143,25 +755,6 @@ def storm_sources():
     return aliases
 
 
-def historical_baselines():
-    # Some original warmups predate RunMetadata. Use only verified Baseline records.
-    jobs = []
-    for e in read_seed_files().values():
-        if not e['enabled']:
-            continue
-        for w in e['warmups']:
-            jobs.append(dict(game=e['game'], gpu_type=e['gpu_type'], seed=e['seed'],
-                             warmup_source=w, warmup_step=int(w.split('_')[-1]),
-                             warmup_id=w, id=w, stages=[]))
-    values = warmup_reference_scores(dict(jobs=jobs, evaluation=ar.EVALUATION), [], ROOT,
-                                     REFERENCE_SCORES, live_jobs={}, include_hash_baselines=True)
-    for j in jobs:
-        row = values.get(j['id'])
-        if row and row['method'] == 'Baseline':
-            yield ar.Score(j['game'], j['seed'], j['id'], 'baseline', row['score'],
-                           'archive/' + row['source'])
-
-
 def legacy_wandb(api, project, archived):
     """Recheck pre-RunMetadata W&B IDs already tied to exact snapshots by the archive."""
     indexed = {}
@@ -195,11 +788,11 @@ def storm_score(run, commands, jobs):
         proxy = SimpleNamespace(id=run.id, state=run.state, config=run.config,
                                 created_at=run.created_at, summary=run.summary,
                                 rawconfig={'_wandb': {'e': {i: {'args': a} for i, a in enumerate(commands)}}})
-        return ar.inspect_wandb_run(proxy, jobs)
+        return inspect_wandb_run(proxy, jobs)
     if (train.get('EvalPrecision') not in ('both', 'bf16') or train['SampleMaxSteps'] != 102000
             or train['Retrieval'].get('warmup_steps') != 50000):
         return None
-    fields = ar.wandb_evaluation(run, ar.MANIFEST)
+    fields = wandb_evaluation(run, MANIFEST)
     if fields['State'] != 'completed':
         return None
     paths = set()
@@ -215,10 +808,10 @@ def storm_score(run, commands, jobs):
             resume = Path(flags['-config_path']).parent
         if resume / 'config.yaml' != Path(flags['-config_path']):
             return None
-        paths.add(ar.identity(meta['game'], meta['seed'], str(resume)))
+        paths.add(identity(meta['game'], meta['seed'], str(resume)))
     if len(paths) != 1:
         raise ValueError('Inconsistent baseline source')
-    return ar.Score(*paths.pop(), 'baseline', fields['Eval Return'], 'wandb/' + run.id, run.created_at)
+    return Score(*paths.pop(), 'baseline', fields['Eval Return'], 'wandb/' + run.id, run.created_at)
 
 
 def canonical(value):
@@ -244,7 +837,7 @@ def drama_score(run):
             or ret.get('warmup_steps') != 50000 or ret['enable'] is not (branch == 'retrieval')
             or (branch == 'retrieval' and not full_flash(ret))):
         return None
-    return ar.Score(game, seed, warm, branch, run.summary['evaluate/score'], 'wandb/' + run.id,
+    return Score(game, seed, warm, branch, run.summary['evaluate/score'], 'wandb/' + run.id,
                     run.created_at)
 
 
@@ -268,7 +861,7 @@ def twister_score(run, commands):
         warmups.add(path.parent.parent.name)
     if len(warmups) != 1:
         raise ValueError('Conflicting TWISTER checkpoints')
-    return ar.Score(game, seed, warmups.pop(), 'retrieval' if on else 'baseline',
+    return Score(game, seed, warmups.pop(), 'retrieval' if on else 'baseline',
                     s['Evaluation-final/score'], 'wandb/' + run.id, run.created_at)
 
 
@@ -312,7 +905,7 @@ def decisions(model, paths):
 
 def cohort(model, records, extra_dbs):
     if model == 'STORM':
-        return {(g, n): (w, '등록') for (g, n), w in registry().items()}
+        return registry()
     known = decisions(model, extra_dbs)
     groups = defaultdict(lambda: defaultdict(set))
     for r in records:
@@ -349,10 +942,13 @@ AUTO, MANUAL = 'auto', 'manual'
 SYNC = ('Model', 'Game', 'Seed', 'Warmup', 'Branch', 'Exported', 'Mode', 'Source')
 SOURCES = ('Model', 'Game', 'Seed', 'Warmup', 'Branch', 'Return', 'Source', 'Created')
 FIRST_COL = 3
+REFERENCE_HEADERS = ('Random (HNS 0)', 'Human (HNS 1)')
+SCORE_FORMAT = '#,##0.0###'
 
 
-def headers(model):
-    return ['Game', 'Seed', *(METHODS[k] for k in BRANCHES[model]), 'Selection', 'Warmup']
+def headers(model, *, references=True):
+    refs = REFERENCE_HEADERS if references else ()
+    return ['Game', 'Seed', *(METHODS[k] for k in BRANCHES[model]), *refs, 'Selection', 'Warmup']
 
 
 def signature(value):
@@ -374,7 +970,10 @@ def read_book(path):
         cells, selection = {}, {}
         for model in PROJECTS:
             ws = wb[model]
-            if [c.value for c in ws[4]] != headers(model):
+            columns = [c.value for c in ws[4]]
+            # Books exported before the reference columns were added are still editable.
+            has_refs = columns == headers(model)
+            if not has_refs and columns != headers(model, references=False):
                 raise ValueError(f'{model}: unexpected columns')
             if ws.max_row != START + 5 * len(GAMES) - 1:
                 raise ValueError(f'{model}: expected five rows per game')
@@ -383,6 +982,11 @@ def read_book(path):
                 for offset in range(5):
                     row = START + 5*i + offset
                     label, seed, *values, state, warm = [c.value for c in ws[row]]
+                    if has_refs:
+                        refs = tuple(values[len(BRANCHES[model]):])
+                        if refs != (REFERENCE_SCORES[game][:2] if not offset else (None, None)):
+                            raise ValueError(f'{model}!{row}: unexpected Random/Human references')
+                        values = values[:len(BRANCHES[model])]
                     if label != (game if not offset else None):
                         raise ValueError(f'{model}!A{row}: unexpected game or row order')
                     if seed is None and not any(v is not None for v in [warm, state, *values]):
@@ -409,9 +1013,10 @@ def read_book(path):
         wb.close()
 
 
-def style(cell, bg, fg='16314B', bold=False, size=10, align='center'):
+def style(cell, bg, fg='16314B', bold=False, size=10, align='center', underline=False):
     cell.fill = PatternFill('solid', fgColor=bg)
-    cell.font = Font(name='Calibri', color=fg, size=size, bold=bold)
+    cell.font = Font(name='Calibri', color=fg, size=size, bold=bold,
+                     underline='single' if underline else None)
     cell.alignment = Alignment(horizontal=align, vertical='center', indent=int(align == 'left'))
 
 
@@ -426,14 +1031,15 @@ def make_sheet(wb, model, chosen, cells):
     ws.sheet_properties.tabColor = {'STORM': '135B91', 'DRAMA': '008573', 'TWISTER': '7048A4'}[model]
     columns = headers(model)
     last = len(columns)
-    for i, width in enumerate([23, 14] + [max(16, len(name)+4) for name in columns[2:-2]] + [18, 36], 1):
+    widths = [23, 14] + [17 if k == 'retrieval' else 24 for k in BRANCHES[model]] + [17, 17, 18, 36]
+    for i, width in enumerate(widths, 1):
         ws.column_dimensions[get_column_letter(i)].width = width
     ws.column_dimensions[get_column_letter(last)].hidden = True
     visible = last - 1
     ws.print_area = f'A1:{get_column_letter(visible)}{START + 5*len(GAMES)-1}'
-    for i, text in enumerate([f'{model}    /    Atari 100k     •     Evaluation return',
-                              '숫자 수정 또는 삭제 → 다음 수집에도 유지     |     노란색은 수동 입력, 보라색은 지정한 run',
-                              '26 games  ×  5 seeds    •    빈칸은 미수집 또는 제외    •    셀 메모에서 출처 확인'], 1):
+    for i, text in enumerate([f'{model}    /    Atari 100k     •     Evaluation return     •     26 games × 5 seeds',
+                              '점수 수정·삭제는 다음 수집에도 유지    |    노란색은 수동 입력, 보라색은 지정한 run    |    출처는 셀 메모 참조',
+                              '굵게 표시한 점수는 Full FLASH 단독 1위 또는 Full FLASH 초과    |    밑줄은 초과한 점수 중 최고점 (ΔHNS)'], 1):
         ws.merge_cells(start_row=i, end_row=i, start_column=1, end_column=visible)
         style(ws.cell(i, 1, text), '122F4B' if i==1 else 'EAF2F8',
               'FFFFFF' if i==1 else '315470', i==1, 15 if i==1 else 10, 'left')
@@ -445,19 +1051,27 @@ def make_sheet(wb, model, chosen, cells):
                            allow_blank=True, showErrorMessage=True)
     check.error = '숫자를 입력하거나 비워 두세요.'
     ws.add_data_validation(check)
-    check.add(f'C5:{get_column_letter(last-2)}{4+len(GAMES)*5}')
+    first_ref = FIRST_COL + len(BRANCHES[model])
+    check.add(f'C5:{get_column_letter(first_ref-1)}{4+len(GAMES)*5}')
     for i, game in enumerate(GAMES):
         rows = sorted((seed, warm, state) for (g, seed), (warm, state) in chosen.items() if g == game)
         if len(rows) > 5:
             raise ValueError(f'{model}/{game}: too many selected seeds')
         top = START + 5*i
         ws.merge_cells(start_row=top, end_row=top+4, start_column=1, end_column=1)
-        style(ws.cell(top, 1, game), 'DCEAF5' if not i%2 else 'E8F1F7', bold=True, align='left')
+        game_bg = 'DCEAF5' if not i%2 else 'E8F1F7'
+        style(ws.cell(top, 1, game), game_bg, bold=True, align='left')
+        random, human = REFERENCE_SCORES[game][:2]
+        for col, reference in enumerate((random, human), first_ref):
+            ws.merge_cells(start_row=top, end_row=top+4, start_column=col, end_column=col)
+            ref = ws.cell(top, col, reference)
+            style(ref, game_bg, '315470')
+            ref.number_format = '#,##0.0'
         for j in range(5):
             row = top+j
             ws.row_dimensions[row].height = 18
             bg = ('FFFFFF', 'F2F6FA')[i%2]
-            for c in range(2, last):
+            for c in (*range(2, first_ref), last-1):
                 cell = ws.cell(row, c)
                 style(cell, bg)
                 if not j:
@@ -468,14 +1082,27 @@ def make_sheet(wb, model, chosen, cells):
             ws.cell(row, 2, seed)
             ws.cell(row, last, warm)
             style(ws.cell(row, last-1, state), bg, '137266' if state in ('채택','등록','FLASH 확인') else '965316')
+            scores = {branch: cells[model, game, seed, warm, branch] for branch in BRANCHES[model]}
+            full = scores['retrieval'][0]
+            best_other = max((v for k, (v, _, _) in scores.items()
+                              if k != 'retrieval' and v is not None), default=None)
+            full_wins = full is not None and best_other is not None and full > best_other
             for col, branch in enumerate(BRANCHES[model], FIRST_COL):
-                key = model, game, seed, warm, branch
-                value, mode, source = cells[key]
+                value, mode, source = scores[branch]
+                is_full = branch == 'retrieval'
+                beats_full = full is not None and value is not None and value > full
                 c = ws.cell(row, col, value)
-                c.number_format = '#,##0.0###'
+                best = beats_full and value == best_other
+                # A literal suffix keeps the return numeric for manual edits and B.
+                c.number_format = SCORE_FORMAT
+                if best:
+                    delta = (value - full) / (human - random)
+                    c.number_format += f'" ({delta:+.4f})"'
                 color = ('FFF0B8' if mode == MANUAL else 'E9DDFF' if mode != AUTO
-                         else 'E2F6F0' if branch == 'retrieval' and value is not None else bg)
-                style(c, color, '07574D' if col == 4 else '16314B', col==4)
+                         else 'E2F6F0' if is_full and value is not None else bg)
+                style(c, color, '07574D' if is_full else '16314B',
+                      bold=full_wins if is_full else beats_full,
+                      underline=best)
                 if source:
                     origin = source
                     if source.startswith('wandb/'):
@@ -579,7 +1206,7 @@ def publish(path, original, data, entity, pins, resets, extra, allow_removed=Fal
 
 
 def collect(api, args):
-    jobs = ar.queue_jobs()
+    jobs = queue_jobs()
     inspect = validator(jobs)
     records = {m: list(online(api, m, args.entity, args.workers, inspect)) for m in PROJECTS}
     storm = records['STORM']
@@ -587,9 +1214,9 @@ def collect(api, args):
         archive = list(historical_baselines())
         storm.extend(legacy_wandb(api, args.entity + '/STORM', archive))
         if not args.wandb_only:
-            storm.extend(ar.local_scores(jobs=jobs))
+            storm.extend(local_scores(jobs=jobs))
             storm.extend(archive)
-            storm.extend(ar.sweep_controls().values())
+            storm.extend(sweep_controls().values())
     aliases = storm_sources()
     records['STORM'] = [replace(r, warmup=aliases.get(r.warmup, r.warmup)) for r in storm]
     return records

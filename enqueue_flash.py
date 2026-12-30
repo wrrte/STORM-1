@@ -9,11 +9,11 @@ import uuid
 
 import yaml
 
-from check_shared_warmup_results import ALLOCATION, EVALUATION, FIVE_SEED_TARGET, required_seeds
+from check_shared_warmup_results import ALLOCATION, EVALUATION, FIVE_SEED_TARGET, required_seeds, screening_blocks
 from collect_warmup_scores import TARGET_STEP, path_key, read_json
 from enqueue_train import build_specs
 from queue_status import detect_models
-from queue_train import ROOT, PAIR_PREFIX, TrainingQueue, canonical_game, gpu_type, locked, read_seed_files
+from queue_train import ROOT, PAIR_PREFIX, TrainingQueue, canonical_game, gpu_type, locked, read_seed_files, screening_overrides
 from results.hash_target_common import (
     command_arg, effective_config, evaluation_fields, load_manifest, read_csv_rows, read_jobs, stage_config,
 )
@@ -111,7 +111,7 @@ def stage_settings(ret, name, command):
     return {**settings, **RETRIEVAL_EXPERIMENTS[name]}
 
 
-def queue_history(jobs, targets):
+def queue_history(jobs, targets, overrides=()):
     by_pair = defaultdict(list)
     for key in targets:
         by_pair[key[:3]].append(key)
@@ -122,8 +122,7 @@ def queue_history(jobs, targets):
         if not matches or job.get("context_coverage"):
             continue
         if job.get("seed_fill"):
-            if not job.get("fill_reference") and job.get("fill_result") != "accepted":
-                private.update(matches)
+            private.update(k for k in matches if screening_blocks(job, k, overrides))
             continue
         active = job["status"] in ACTIVE
         if not job.get("warmup_source") and active and len(matches) == 1:
@@ -170,12 +169,14 @@ def local_results(root, records):
             print(f"Unverified local run {directory.name}: {error}", file=sys.stderr)
 
 
-def selected_warmups(root, models, games):
+def selected_warmups(root, models, games, selections=None):
     assigned = {game: model for model in models for game in required_seeds(ALLOCATION, model)}
     if games and (unknown := set(games) - assigned.keys()):
         raise ValueError(f"Games outside selected GPU allocation: {sorted(unknown)}")
     targets = set()
-    for entry in read_seed_files(root / "config_files/game_seeds").values():
+    if selections is None:
+        selections = read_seed_files(root / "config_files/game_seeds")
+    for entry in selections.values():
         game = entry["game"]
         if (assigned.get(game) != entry["gpu_type"] or not entry.get("enabled", True)
                 or (games and game not in games)):
@@ -238,9 +239,10 @@ def make_spec(root, record, name, priority):
 def prepare(root, models, games, branches, priority):
     database = root / "training_queue/queue.sqlite3"
     jobs = read_jobs(database).values() if database.exists() else ()
-    targets = selected_warmups(root, models, games)
+    selections = read_seed_files(root / "config_files/game_seeds")
+    targets = selected_warmups(root, models, games, selections)
     swept, done = sweep_history(root, targets)
-    previous, completed, queued, private = queue_history(jobs, targets)
+    previous, completed, queued, private = queue_history(jobs, targets, screening_overrides(selections))
     swept.update(previous)
     done.update(completed)
     targets -= private
