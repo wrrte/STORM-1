@@ -282,7 +282,9 @@ so the comparison also includes the effect of delaying some contexts.
 neighbor occurrences scheduled apart from their own anchor. Other groups
 and random replay can still include the same frame. The score exporter adds
 a Separate replay column on the next refresh and can read older workbooks.
-The manuscript table layout is unchanged.
+Run `python results/apply_flash_scores.py --ablation-only` to update the main
+and appendix ablation tables. Both tables match Separate replay to Full FLASH
+by game, training seed and warmup checkpoint. Missing scores appear as `-`.
 
 Repeat `python enqueue_flash.py` as new groups are accepted. The script
 checks completed sweep CSVs against their manifests, local final evaluations

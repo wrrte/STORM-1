@@ -22,9 +22,9 @@ sys.path.insert(0, str(source.BOOK.parent))
 import plot_main_performance as chart
 
 
-# Match ablations to Full FLASH within a single warmup.
-ABLATION_BRANCHES = dict(neighbor='target1', random='randomneighor', value='value',
-                         add='add', td_error_only='td_error_only')
+# Appendix order follows the numbered subsections. Use the exporter's column names.
+ABLATION_BRANCHES = dict(neighbor='target1', value='value', add='add',
+                         random='randomneighor', td_error_only='td_error_only', separate='separate')
 
 
 def priority(record):
@@ -316,7 +316,7 @@ MAIN_GAMES = [
 ATARI_GAME_COUNT = 26
 MAIN_BEGIN_MARKER = '% BEGIN AUTO MAIN ABLATION'
 MAIN_END_MARKER = '% END AUTO MAIN ABLATION'
-MAIN_ABLATION_KEYS = ('neighbor', 'random', 'value', 'add')
+MAIN_ABLATION_KEYS = ('neighbor', 'random', 'separate', 'value', 'add')
 
 
 APPENDIX_BEGIN = '% BEGIN AUTO APPENDIX ABLATION'
@@ -326,8 +326,7 @@ APPENDIX_SECTION = r'\label{sec:appendix_ablation_studies}'
 
 
 @dataclass(frozen=True)
-class Ablation:
-    variant_name: str
+class LegacyAblation:
     marker_name: str
     label: str
 
@@ -340,15 +339,14 @@ class Ablation:
         return f'% END AUTO {self.marker_name} ABLATION'
 
 
-# Appendix column order follows the five numbered subsections. The old markers
-# and labels are needed only when migrating a manuscript for the first time.
-ABLATIONS = {
-    'neighbor': Ablation('No neighbor', 'NEIGHBOR RETRIEVAL', 'tab:neighbor_retrieval_ablation'),
-    'value': Ablation('Absolute value', 'VALUE SIGNAL', 'tab:value_signal_ablation'),
-    'add': Ablation('Additive', 'SCORE COMBINATION', 'tab:score_combination_ablation'),
-    'random': Ablation('Random neighbors', 'RANDOM NEIGHBOR', 'tab:random_neighbor_ablation'),
-    'td_error_only': Ablation('TD-error only', 'TD ERROR ONLY', 'tab:td_error_only_ablation'),
-}
+# Only the five original ablations ever had individual table markers.
+LEGACY_ABLATIONS = (
+    LegacyAblation('NEIGHBOR RETRIEVAL', 'tab:neighbor_retrieval_ablation'),
+    LegacyAblation('VALUE SIGNAL', 'tab:value_signal_ablation'),
+    LegacyAblation('SCORE COMBINATION', 'tab:score_combination_ablation'),
+    LegacyAblation('RANDOM NEIGHBOR', 'tab:random_neighbor_ablation'),
+    LegacyAblation('TD ERROR ONLY', 'tab:td_error_only_ablation'),
+)
 
 
 def score_columns(lines, results, seeds, source_rows):
@@ -357,7 +355,7 @@ def score_columns(lines, results, seeds, source_rows):
     if not results['full']:
         raise ValueError('No eligible Full FLASH scores. Leaving the manuscript unchanged.')
     columns = {}
-    for key in ('full', *ABLATIONS):
+    for key in ('full', *ABLATION_BRANCHES):
         # Retain each matched baseline for comparison. The visible Full FLASH
         # column can include additional runs that did not enter these pairs.
         pairs = ({game: (values, values) for game, values in results[key].items()}
@@ -398,16 +396,16 @@ def row_cells(columns, keys, label):
 def variant_header(key, main):
     # Equal-width boxes set the minimum width of each numeric column without
     # requiring extra LaTeX packages. The appendix has one more column.
-    title = ABLATIONS[key].variant_name
-    if not main and key in ('value', 'random'):
+    title = source.METHODS[ABLATION_BRANCHES[key]]
+    if key in ('value', 'random', 'separate'):
         title = r'\shortstack[r]{' + title.replace(' ', r'\\') + '}'
-    width = '8.5em' if main else '6.6em'
+    width = '6.6em' if main else '5.8em'
     return rf'\makebox[{width}][r]{{{title}}}'
 
 
 def render_table(columns, source_rows, main_games=None):
     main = main_games is not None
-    keys = MAIN_ABLATION_KEYS if main else tuple(ABLATIONS)
+    keys = MAIN_ABLATION_KEYS if main else tuple(ABLATION_BRANCHES)
     labels = [parts[0].strip() for _, parts, _ in source_rows]
     games = main_games if main else [label for label in labels if not metric_name(label)]
     metrics = [label for label in labels if metric_name(label)]
@@ -516,7 +514,7 @@ def validate_template(document, games):
     main = marked_table_bounds(lines, MAIN_BEGIN_MARKER, MAIN_END_MARKER, 'tab:ablation_main')
     combined = marked_table_bounds(lines, APPENDIX_BEGIN, APPENDIX_END, APPENDIX_LABEL)
     legacy = [marked_table_bounds(lines, spec.begin_marker, spec.end_marker, spec.label)
-              for spec in ABLATIONS.values()]
+              for spec in LEGACY_ABLATIONS]
     if not main or (combined and any(legacy)) or (not combined and not all(legacy)):
         raise ValueError('Expected the main table and either five original or one combined appendix table.')
     sections = [i for i, line in enumerate(lines) if APPENDIX_SECTION in tex_code(line)]
@@ -575,7 +573,7 @@ def migrate_appendix(lines, legacy, start, end, table):
     appendix += f'\n\n{APPENDIX_BEGIN}\n{table}{APPENDIX_END}\n'
     lines[start:end] = [appendix.replace('\n', newline)]
     document = ''.join(lines)
-    for spec in ABLATIONS.values():
+    for spec in LEGACY_ABLATIONS:
         document = document.replace(rf'\ref{{{spec.label}}}', rf'\ref{{{APPENDIX_LABEL}}}')
     return document
 

@@ -38,25 +38,58 @@ class WorkflowTests(unittest.TestCase):
         wb.save(self.path)
         wb.close()
 
-    def test_full_flash_requires_matching_warmup_and_complete_evaluation(self):
+    def storm_run(self, branch, score):
         base = 'Alien-seed42-queue-' + 'a' * 32
         warm = 'ckpt/Alien-42_Shared/shared_warmup_50100'
         train = dict(sync.EVAL, EvalMode='final_only', EvalPrecision='both',
-                     Retrieval={**sync.SETTINGS, **sync.RETRIEVAL_EXPERIMENTS['retrieval']})
-        meta = dict(game='Alien', seed=42, local_run_name=base+'_retrieval')
-        summary = {'eval/seed': 0, 'eval/checkpoint_step': 100000, 'eval/bf16/episode_avg_return': 42}
-        summary.update({f'eval/bf16/episode_return_{i}': 42 for i in range(20)})
-        run = SimpleNamespace(id='full', state='finished', created_at='2026-12-20',
+                     Retrieval={**sync.SETTINGS, **sync.RETRIEVAL_EXPERIMENTS[branch]})
+        meta = dict(game='Alien', seed=42, local_run_name=base+'_'+branch)
+        summary = {'eval/seed': 0, 'eval/checkpoint_step': 100000, 'eval/bf16/episode_avg_return': score}
+        summary.update({f'eval/bf16/episode_return_{i}': score for i in range(20)})
+        run = SimpleNamespace(id=branch, state='finished', created_at='2026-12-20',
                               config={'RunMetadata': meta, 'JointTrainAgent': train}, summary=summary)
-        args = ['-n', base, '-env_name', 'ALE/Alien-v5', '-seed', '42', '--branch_experiment', 'retrieval',
+        args = ['-n', base, '-env_name', 'ALE/Alien-v5', '-seed', '42', '--branch_experiment', branch,
                 '--resume_from', warm, '-config_path', warm+'/config.yaml', '--rebuild_retrieval_on_resume']
+        return run, args, warm
+
+    def test_full_flash_requires_matching_warmup_and_complete_evaluation(self):
+        run, args, warm = self.storm_run('retrieval', 42)
         record = sync.storm_score(run, [args], {})
-        self.assertEqual(record, Score('Alien', 42, warm, 'retrieval', 42, 'wandb/full', run.created_at))
+        self.assertEqual(record, Score('Alien', 42, warm, 'retrieval', 42, 'wandb/retrieval', run.created_at))
         other = Score('Alien', 42, 'different', 'value', 999, 'xlsx/auto')
         self.assertEqual(paper.pair_scores([record, other])[0]['value'], {})
-        del summary['eval/bf16/episode_return_19']
+        del run.summary['eval/bf16/episode_return_19']
         with self.assertRaisesRegex(ValueError, 'episode returns'):
             sync.storm_score(run, [args], {})
+
+    def test_separate_from_wandb_to_both_ablation_tables(self):
+        run, args, warm = self.storm_run('separate', 7127.7)
+        record = sync.storm_score(run, [args], {})
+        self.assertEqual(record.branch, 'separate')
+        self.data['STORM'] = [
+            record, Score('Alien', 42, warm, 'retrieval', 227.8, 'wandb/control'),
+            Score('Alien', 43, warm, 'separate', 9999, 'wandb/unpaired'),
+            Score('Alien', 42, 'other', 'separate', 9876, 'wandb/wrong'),
+        ]
+        chosen = {('Alien', seed): (warm, '등록') for seed in (42, 43)}
+        with patch.object(sync, 'cohort', return_value=chosen):
+            self.refresh()
+        dest = self.path.parent / 'preview'
+        paper.main(['--input', str(self.path), '--preview-dir', str(dest),
+                    '--ablation-only', '--main-games', 'Alien'])
+        tex = (dest / 'FLASH.tex').read_text()
+        for marker, index in [(paper.MAIN_BEGIN_MARKER, 4), (paper.APPENDIX_BEGIN, 7)]:
+            table = tex.split(marker)[1].split('% END AUTO')[0]
+            cells = {line.split(' & ')[0].split(' (')[0]: line[:-2].strip().split(' & ')[index]
+                     for line in table.splitlines() if ' & ' in line and line.endswith(r'\\')}
+            self.assertIn(r'Separate\\replay', cells['Game / Metric'])
+            self.assertEqual(cells['Games / runs'], '1 / 1')
+            self.assertEqual(cells['Alien'], r'\textbf{7127.7}')
+            self.assertEqual(cells['Mean'], r'\textbf{1.000}')
+            self.assertEqual(cells['IQM'], r'\textbf{1.000}')
+            self.assertEqual(cells['Optimality Gap'], r'\textbf{0.000}')
+        scores = paper.panel(sync.read_book(self.path)[0])[1]
+        self.assertEqual(paper.ablation_text(tex, scores, ['Alien']), tex)
 
     def test_score_emphasis_and_reference_columns(self):
         rows = [
@@ -135,7 +168,9 @@ class WorkflowTests(unittest.TestCase):
                 sync.read_book(self.path)
 
     def test_partial_ablation_and_strict_main(self):
-        self.refresh()
+        old = tuple(b for b in sync.BRANCHES['STORM'] if b != 'separate')
+        with patch.dict(sync.BRANCHES, STORM=old):
+            self.refresh()
         dest = self.path.parent / 'preview'
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             paper.main(['--input', str(self.path), '--preview-dir', str(dest)])
@@ -143,6 +178,7 @@ class WorkflowTests(unittest.TestCase):
         paper.main(['--input', str(self.path), '--preview-dir', str(dest), '--ablation-only'])
         tex = (dest / 'FLASH.tex').read_text()
         self.assertEqual(tex.count('Games / runs & 1 / 1'), 2)
+        self.assertEqual(tex.count(r'\shortstack[r]{Separate\\replay}'), 2)
         self.assertNotIn('777 &', tex.split('% BEGIN AUTO APPENDIX ABLATION')[1].split('% END AUTO')[0])
         self.assertFalse((dest / 'experiment').exists())
 
