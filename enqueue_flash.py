@@ -22,7 +22,7 @@ from warmup_catalog import branch_commands, compatibility, inspect_warmup, resol
 from training_branches import RETRIEVAL_EXPERIMENTS, parse_retrieval_mode
 
 
-BRANCHES = ("retrieval", "add", "value", "target1", "randomneighor", "td_error_only")
+BRANCHES = ("retrieval", "add", "value", "target1", "randomneighor", "td_error_only", "separate")
 ACTIVE = {"pending", "running", "held", "paused"}
 SETTINGS = dict(hash_method="pca_itq", use_pca=True, hash_bits=10, target=4, trigger_mode="z_score",
                 z_score_threshold=3.5, additive_z_score_threshold=4.0, td_error_z_score_threshold=3.5,
@@ -40,7 +40,8 @@ def signature(ret):
     return (ret.get("hash_method", "pca"), ret.get("use_pca"), ret.get("hash_bits"), ret.get("target"),
             ret.get("trigger_mode"), mode, ret.get(threshold), ret.get("neighbor_source", "retrieval"),
             None if mode == "td_error_only" else ret.get("value_signal", "value_diff"),
-            ret.get("anchor_offset"), ret.get("anchor_weight_r"), ret.get("warmup_steps"))
+            ret.get("anchor_offset"), ret.get("anchor_weight_r"), ret.get("warmup_steps"),
+            ret.get("replay_schedule", "immediate"))
 
 
 VARIANTS = {signature({**SETTINGS, **RETRIEVAL_EXPERIMENTS[name]}): name for name in BRANCHES}

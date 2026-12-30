@@ -98,7 +98,8 @@ def world_model_imagine_data(replay_buffer: ReplayBuffer,
                              retrieval_manager,
                              imagine_batch_size, imagine_demonstration_batch_size,
                              imagine_context_length, imagine_batch_length,
-                             log_video, logger, is_warmup=False, coverage_recorder=None):
+                             log_video, logger, is_warmup=False, coverage_recorder=None,
+                             flush_separate=False):
     '''
     Sample context from replay buffer, then imagine data with world model and agent
     '''
@@ -109,13 +110,21 @@ def world_model_imagine_data(replay_buffer: ReplayBuffer,
     lazy_hit_rate = 0.0
     if retrieval_manager is not None and retrieval_manager.enabled and not is_warmup:
         cfg = retrieval_manager.config
+        schedule = getattr(retrieval_manager, "separate_replay", None)
+        capacity = cfg.get("max_contexts", 256) if hasattr(cfg, "get") else getattr(cfg, "max_contexts", 256)
+        if schedule is not None:
+            capacity = min(capacity, imagine_batch_size)
         ret_obs, ret_action, candidates_before_max, avg_hit_rate, retrieved_weights, num_valid_anchors = retrieval_manager.retrieve_contexts(
             replay_buffer, world_model, 
             max_anchors=cfg.get("max_anchors", 10) if hasattr(cfg, "get") else getattr(cfg, "max_anchors", 10),
             multiplier=cfg.get("multiplier", 5) if hasattr(cfg, "get") else getattr(cfg, "multiplier", 5),
             target=cfg.get("target", 5) if hasattr(cfg, "get") else getattr(cfg, "target", 5),
-            max_contexts=cfg.get("max_contexts", 256) if hasattr(cfg, "get") else getattr(cfg, "max_contexts", 256)
+            max_contexts=capacity,
+            **({"flush_separate": flush_separate} if schedule is not None else {})
         )
+        if schedule is not None:
+            for name, value in schedule.metrics.items():
+                logger.log("SeparateReplay/" + name, value)
         if ret_obs is not None:
             retrieved_count = ret_obs.shape[0]
             logger.log("Retrieval/candidates_before_max", candidates_before_max)
@@ -553,6 +562,10 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
 
             # (is_retrieval_warmup is already evaluated before the train block)
 
+            # Finish any one-update delay before the evaluated checkpoint and
+            # the training cutoff, without adding an extra optimizer step.
+            last_update = total_steps + train_agent_every_steps // num_envs >= max_steps // num_envs
+            eval_checkpoint = getattr(conf.JointTrainAgent, "FinalEvalStep", None)
             imagine_latent, agent_action, agent_logprob, agent_value, imagine_reward, imagine_termination, lazy_hit_rate, batch_weights = world_model_imagine_data(
                 replay_buffer=replay_buffer,
                 world_model=world_model,
@@ -566,6 +579,7 @@ def joint_train_world_model_agent(env_name, max_steps, num_envs, image_size,
                 logger=logger,
                 is_warmup=is_retrieval_warmup or pending_resume_rebuild,
                 coverage_recorder=coverage_recorder,
+                flush_separate=last_update or total_steps == eval_checkpoint,
             )
             
             # Global Rebuild Check

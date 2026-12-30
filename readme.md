@@ -264,6 +264,25 @@ reported and skipped. No new warmups are collected.
 | `target1` | Target 1, anchor only |
 | `randomneighor` | Random neighbors, using the existing preset spelling |
 | `td_error_only` | TD-error-only scoring, threshold 3.5 |
+| `separate` | Full FLASH retrieval with neighbor exchange across consecutive Actor-Critic updates |
+
+To run only this ablation, use `python enqueue_flash.py --branches separate`.
+The default batch also includes it. Deploy the shared parent-directory files
+`training_branches.py`, `retrieval.py` and `separate_replay.py` with STORM-1.
+
+Separate replay pairs disjoint groups of the same realized size with different
+refreshed hash keys. For groups A and B it uses A with B's neighbors now and
+B with A's neighbors on the next Actor-Critic update. Unpaired groups run
+immediately. Checkpoints preserve the delayed observations, actions, weights
+and pairing RNG. The evaluated checkpoint and last update drain pending
+contexts without starting new pairs. Full FLASH keeps its original timing,
+so the comparison also includes the effect of delaying some contexts.
+
+`SeparateReplay/cumulative_separation_rate` tracks the fraction of retrieved
+neighbor occurrences scheduled apart from their own anchor. Other groups
+and random replay can still include the same frame. The score exporter adds
+a Separate replay column on the next refresh and can read older workbooks.
+The manuscript table layout is unchanged.
 
 Repeat `python enqueue_flash.py` as new groups are accepted. The script
 checks completed sweep CSVs against their manifests, local final evaluations

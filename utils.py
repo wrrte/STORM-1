@@ -285,6 +285,10 @@ def load_config(config_path):
     with open(config_path, "r") as config_file:
         incoming = CN.load_cfg(config_file)
     incoming_retrieval = incoming.get("JointTrainAgent", {}).get("Retrieval", {})
+    # A separate-replay continuation adds this field after the shared warmup.
+    # Keep legacy configs (and their queue identities) unchanged.
+    if "replay_schedule" in incoming_retrieval:
+        conf.JointTrainAgent.Retrieval.replay_schedule = "immediate"
     if "enable" in incoming_retrieval:
         conf.JointTrainAgent.Retrieval.enable = CN._decode_cfg_value(incoming_retrieval["enable"])
     conf.merge_from_other_cfg(incoming)

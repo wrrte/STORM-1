@@ -54,7 +54,7 @@ BOOK = HOME / 'ICML_paper/experiment/flash_scores.xlsx'
 PROJECTS = {'STORM': 'STORM', 'DRAMA': 'Mamba_dreamer', 'TWISTER': 'nnet'}
 METHODS = {'baseline': 'Baseline', 'retrieval': 'Full FLASH', 'target1': 'No neighbor',
            'value': 'Absolute value', 'add': 'Additive', 'randomneighor': 'Random neighbors',
-           'td_error_only': 'TD-error only'}
+           'td_error_only': 'TD-error only', 'separate': 'Separate replay'}
 GAMES = tuple(REFERENCE_SCORES)
 BRANCHES = {m: tuple(METHODS) if m == 'STORM' else ('baseline', 'retrieval') for m in PROJECTS}
 
@@ -101,7 +101,8 @@ def retrieval_signature(ret):
     return (ret.get("hash_method", "pca"), ret.get("use_pca"), ret.get("hash_bits"), ret.get("target"),
             ret.get("trigger_mode"), mode, ret.get(threshold), ret.get("neighbor_source", "retrieval"),
             None if mode == "td_error_only" else ret.get("value_signal", "value_diff"),
-            ret.get("anchor_offset"), ret.get("anchor_weight_r"), ret.get("warmup_steps"))
+            ret.get("anchor_offset"), ret.get("anchor_weight_r"), ret.get("warmup_steps"),
+            ret.get("replay_schedule", "immediate"))
 
 
 VARIANTS = {retrieval_signature({**SETTINGS, **RETRIEVAL_EXPERIMENTS[name]}): name for name in BRANCHES['STORM'] if name != 'baseline'}
@@ -946,9 +947,9 @@ REFERENCE_HEADERS = ('Random (HNS 0)', 'Human (HNS 1)')
 SCORE_FORMAT = '#,##0.0###'
 
 
-def headers(model, *, references=True):
+def headers(model, *, references=True, branches=None):
     refs = REFERENCE_HEADERS if references else ()
-    return ['Game', 'Seed', *(METHODS[k] for k in BRANCHES[model]), *refs, 'Selection', 'Warmup']
+    return ['Game', 'Seed', *(METHODS[k] for k in (branches or BRANCHES[model])), *refs, 'Selection', 'Warmup']
 
 
 def signature(value):
@@ -971,9 +972,13 @@ def read_book(path):
         for model in PROJECTS:
             ws = wb[model]
             columns = [c.value for c in ws[4]]
-            # Books exported before the reference columns were added are still editable.
-            has_refs = columns == headers(model)
-            if not has_refs and columns != headers(model, references=False):
+            # Older STORM workbooks lack Separate replay. Read their original
+            # cell identities so an export can add the column without losing edits.
+            branches = BRANCHES[model]
+            if model == 'STORM' and METHODS['separate'] not in columns:
+                branches = tuple(k for k in branches if k != 'separate')
+            has_refs = columns == headers(model, branches=branches)
+            if not has_refs and columns != headers(model, references=False, branches=branches):
                 raise ValueError(f'{model}: unexpected columns')
             if ws.max_row != START + 5 * len(GAMES) - 1:
                 raise ValueError(f'{model}: expected five rows per game')
@@ -983,10 +988,10 @@ def read_book(path):
                     row = START + 5*i + offset
                     label, seed, *values, state, warm = [c.value for c in ws[row]]
                     if has_refs:
-                        refs = tuple(values[len(BRANCHES[model]):])
+                        refs = tuple(values[len(branches):])
                         if refs != (REFERENCE_SCORES[game][:2] if not offset else (None, None)):
                             raise ValueError(f'{model}!{row}: unexpected Random/Human references')
-                        values = values[:len(BRANCHES[model])]
+                        values = values[:len(branches)]
                     if label != (game if not offset else None):
                         raise ValueError(f'{model}!A{row}: unexpected game or row order')
                     if seed is None and not any(v is not None for v in [warm, state, *values]):
@@ -996,7 +1001,7 @@ def read_book(path):
                         raise ValueError(f'{model}!B{row}: invalid or duplicate seed, or missing warmup')
                     seen.add(seed)
                     selection[model, game, seed] = (warm, state)
-                    for j, (branch, value) in enumerate(zip(BRANCHES[model], values), FIRST_COL):
+                    for j, (branch, value) in enumerate(zip(branches, values), FIRST_COL):
                         key = model, game, seed, warm, branch
                         if key not in saved:
                             raise ValueError(f'{model}!B{row}: seed or warmup identity changed')

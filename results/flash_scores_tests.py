@@ -76,10 +76,11 @@ class WorkflowTests(unittest.TestCase):
         wb = sync.load_workbook(self.path)
         self.addCleanup(wb.close)
         ws = wb['STORM']
-        self.assertEqual((ws['J5'].value, ws['K5'].value), (227.8, 7127.7))
-        self.assertEqual(str(ws.data_validations.dataValidation[0].sqref), 'C5:I134')
+        self.assertEqual(ws['J4'].value, 'Separate replay')
+        self.assertEqual((ws['K5'].value, ws['L5'].value), (227.8, 7127.7))
+        self.assertEqual(str(ws.data_validations.dataValidation[0].sqref), 'C5:J134')
         self.assertTrue(ws['D5'].fill.fgColor.rgb.endswith('E2F6F0'))
-        for row in ws['C5:I9']:
+        for row in ws['C5:J9']:
             for c in row:
                 best = c.coordinate in ('C5', 'F5')
                 self.assertEqual(c.font.bold, best or c.coordinate in ('E5', 'D6'))
@@ -88,6 +89,18 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(ws['C5'].value, 0)
         self.assertTrue(wb['DRAMA']['C5'].font.bold)
         self.assertEqual(wb['TWISTER']['E5'].value, 227.8)
+
+    def test_separate_replay_upgrade_preserves_edits(self):
+        old = tuple(b for b in sync.BRANCHES['STORM'] if b != 'separate')
+        with patch.dict(sync.BRANCHES, STORM=old):
+            self.refresh()
+        self.edit('D5', 42)
+        self.data['STORM'].append(Score('Alien', 42, 'warm', 'separate', 37, 'wandb/separate'))
+        self.refresh()
+        cells, _ = sync.read_book(self.path)
+        key = ('STORM', 'Alien', 42, 'warm')
+        self.assertEqual(cells[key+('retrieval',)][:2], (42, 'manual'))
+        self.assertEqual(cells[key+('separate',)][:2], (37, 'auto'))
 
     def test_manual_edit_clear_pin_and_reset(self):
         self.refresh()
