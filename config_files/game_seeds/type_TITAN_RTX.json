@@ -104,6 +104,22 @@
       "warmups": [
         "ckpt/ChopperCommand-seed3000010-queue-5fe9fe1b8e724b35b79293bd90a132d3_collector_Shared/shared_warmup_50067"
       ]
+    },
+    {
+      "game": "Gopher",
+      "seed": 3000013,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Gopher-seed3000013-queue-8ccd05bcd736495ca3d4373dcf78e039_collector_Shared/shared_warmup_50003"
+      ]
+    },
+    {
+      "game": "KungFuMaster",
+      "seed": 3000015,
+      "enabled": true,
+      "warmups": [
+        "ckpt/KungFuMaster-seed3000015-queue-f16672830b4544e28bc886a1f26fe29f_collector_Shared/shared_warmup_50051"
+      ]
     }
   ]
 }
