@@ -350,9 +350,13 @@ def pair_scores(records, verbose=False, *, controls=None):
         if verbose:
             print(f"Full FLASH {game}/{seed}: {branches['retrieval'].source} ({warmup})")
     completed = Counter(branch for branches in by_warmup.values() for branch in branches)
-    print(f"Validated {counts['wandb']} W&B and {counts['local']} local records, "
-          f"{completed['retrieval'] - reused} current Full FLASH controls, "
-          f"{reused} additional controls from the two PCA-ITQ sweeps.")
+    if counts['xlsx']:
+        print(f"Read {counts['xlsx']} STORM scores from Excel, "
+              f"including {completed['retrieval']} Full FLASH controls.")
+    else:
+        print(f"Validated {counts['wandb']} W&B and {counts['local']} local records, "
+              f"{completed['retrieval'] - reused} current Full FLASH controls, "
+              f"{reused} additional controls from the two PCA-ITQ sweeps.")
     results = {'full': {game: list(rows.values()) for game, rows in baseline.items()}}
     seeds = {'full': {game: tuple(rows) for game, rows in baseline.items()}}
     for key, variant_name in BRANCHES.items():

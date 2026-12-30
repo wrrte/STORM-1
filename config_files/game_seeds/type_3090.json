@@ -1976,6 +1976,30 @@
       "warmups": [
         "ckpt/Seaquest-seed2000082-queue-f6602a19c00945fa8c9e8db3e93c7e7e_collector_Shared/shared_warmup_50767"
       ]
+    },
+    {
+      "game": "Frostbite",
+      "seed": 2000258,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Frostbite-seed2000258-queue-dea13bd6fb524df6b4f37128d8996af9_collector_Shared/shared_warmup_50026"
+      ]
+    },
+    {
+      "game": "RoadRunner",
+      "seed": 2000269,
+      "enabled": true,
+      "warmups": [
+        "ckpt/RoadRunner-seed2000269-queue-5bba11343c76421bbc78ca8de7843568_collector_Shared/shared_warmup_50597"
+      ]
+    },
+    {
+      "game": "Kangaroo",
+      "seed": 2000217,
+      "enabled": true,
+      "warmups": [
+        "ckpt/Kangaroo-seed2000217-queue-f85efc03debf405b8b831a8c829f2d99_collector_Shared/shared_warmup_50201"
+      ]
     }
   ]
 }

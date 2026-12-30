@@ -265,6 +265,68 @@ and paused or held work. Failed and cancelled branches without a result are
 eligible again. Use `--games Gopher`, `--gpu-type titan`, `--branches retrieval add`
 or `--priority 5` to narrow or prioritize a batch.
 
+### ICML score workbook and manuscript
+
+Run from `STORM-1` in the `storm` environment. A reads W&B and writes
+`../ICML_paper/experiment/flash_scores.xlsx`. B runs offline. Neither script
+starts training or writes to the queue.
+
+```bash
+python results/export_flash_scores.py
+python results/apply_flash_scores.py --check
+python results/apply_flash_scores.py --ablation-only --preview-dir /tmp/flash-preview
+python results/apply_flash_scores.py --ablation-only
+python results/apply_flash_scores.py
+```
+
+The three visible tabs contain raw evaluation returns, with five rows per game.
+STORM uses the registered shared warmups and 20-episode BF16 evaluations.
+DRAMA uses 10 episodes after the 100k freeze, TWISTER uses 100 at 100k.
+STORM ablations follow the same configuration checks as `update_tex_ablation.py`.
+The newest valid W&B attempt for the same game, seed, method and warmup takes
+precedence. Original STORM baselines use archived run IDs to recheck W&B
+and retain the original median across repeat evaluations. By default A also
+uses local verified STORM results, archived baselines and the existing
+Full FLASH sweep fallback (the higher of two matching sweep results).
+Use `--wandb-only` for a separate export without those fallback scores.
+
+Inspect cell notes for sources. The hidden `_runs` sheet lists validated records,
+including alternative attempts. `_sync` tracks prior values and overrides.
+Preserve the sheet names, row identities, hidden metadata and column headers.
+Edit only score cells, using numbers, including zero, or clear a score to
+exclude it. A preserves these changes and saves the previous file as
+`flash_scores.previous.xlsx`. B also reads edits directly. A rebuilds the
+layout on refresh, so keep other notes and formatting in a separate file.
+
+To keep one verified W&B run across refreshes, use `--pin`. To resume automatic
+selection after a manual edit, exclusion or pin, use `--reset`. The method
+names are `baseline` and the six branch keys above. A pin must belong to
+the same warmup. GPU number and host can differ.
+
+```bash
+python results/export_flash_scores.py --pin STORM:RoadRunner:2000269:baseline=9xvlxxll
+python results/export_flash_scores.py --reset STORM:RoadRunner:2000269:baseline
+```
+
+DRAMA and TWISTER use local screening decisions and remote FLASH warmup IDs.
+Unconfirmed candidates carry a separate status. If more than five candidates
+remain ambiguous, A keeps them in `_runs` and leaves the disputed slots blank.
+Use `--drama-db PATH` or `--twister-db PATH` for additional read-only SQLite
+snapshots from other servers. If a selection changes, inspect a separate
+`--output` first. Use `--allow-removals` after verifying lost automatic scores.
+Manual overrides never transfer between different warmups.
+
+B requires five baseline–FLASH pairs per game and backbone for the full
+update. It updates the main table and both STORM ablation tables in
+`FLASH.tex`, the seed and evaluation protocol text, the Frostbite game mean,
+the derived `experiment/main_performance.xlsx` and both
+`main_performance_ci{,_mean}.pdf` plots (50,000 paired bootstrap draws).
+Use `--ablation-only` while experiments are pending. Each variant uses its own
+matched Full FLASH subset. Use `--dry-run` to render without writing or
+`--preview-dir DIR` for a separate copy of generated files. Review narrative
+claims and compile the manuscript after updating. Training curves, individual
+episode distributions and diagnostic figures require their original data.
+
 ### Frostbite context coverage
 
 `--context-coverage` queues one standalone pure STORM run per Frostbite seed.

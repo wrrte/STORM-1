@@ -1,0 +1,215 @@
+"""B. Apply a reviewed flash_scores.xlsx to the manuscript and paired CI figures offline."""
+import argparse
+from collections import defaultdict
+from pathlib import Path
+import os
+import re
+import sys
+import tempfile
+
+from openpyxl import Workbook
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import update_tex as main_table
+import update_tex_ablation as ablation
+import export_flash_scores as source
+from ablation_runs import Score, pair_scores
+
+sys.path.insert(0, str(source.BOOK.parent))
+import plot_main_performance as chart
+
+
+def panel(cells):
+    paired = defaultdict(dict)
+    storm = []
+    for (model, game, seed, warm, branch), (value, mode, _) in cells.items():
+        if value is None:
+            continue
+        if model == 'STORM':
+            storm.append(Score(game, seed, warm, branch, value, 'xlsx/' + mode))
+        if branch == 'baseline':
+            other = cells[model, game, seed, warm, 'retrieval'][0]
+            if other is not None:
+                paired[model, game][seed] = (value, other)
+    return paired, storm
+
+
+def coverage(paired):
+    complete = True
+    for m in source.PROJECTS:
+        counts = {g: len(paired.get((m, g), {})) for g in source.GAMES}
+        incomplete = [f'{g}={n}' for g, n in counts.items() if n != 5]
+        print(f'{m}: {sum(counts.values())}/130 baseline–FLASH pairs')
+        if incomplete:
+            complete = False
+            if sum(counts.values()):
+                print('  ' + ', '.join(incomplete))
+    return complete
+
+
+def ablation_text(text, scores, games):
+    # Same join and per-variant control subsets as update_tex_ablation.py.
+    results, seeds = pair_scores(scores)
+    return ablation.update_ablation_tables(text, results, seeds, games)
+
+
+def update_main(text, paired):
+    lines = text.splitlines(keepends=True)
+    rows = main_table.main_table_rows(lines)
+    if any(len(parts) != 12 for _, parts, _ in rows):
+        raise ValueError('Expected the three-backbone main table')
+    refs = {}
+    for _, parts, _ in rows:
+        if not main_table.metric_name(parts[0]):
+            game = parts[0].strip()
+            refs[game] = tuple(float(v.strip()) for v in parts[1:3])
+    if len(refs) != 26 or any(refs.get(g) != source.REFERENCE_SCORES[g][:2] for g in source.GAMES):
+        raise ValueError('Check Random/Human references in main table')
+    for i, model in enumerate(source.PROJECTS):
+        values = {g: tuple(zip(*[pair for _, pair in sorted(paired[model, g].items())])) for g in refs}
+        # The legacy renderer targets columns 3:6. Copy only its rendered cells
+        # into the requested backbone, keeping headers, references and markup.
+        rendered = main_table.update_table(lines, values, unrounded_means=True)
+        for j, parts, ending in main_table.main_table_rows(rendered):
+            idx = 3 + 3*i
+            original = lines[j].partition(r'\\')[0].split('&')
+            original[idx:idx+3] = parts[3:6]
+            lines[j] = '&'.join(original) + ending
+    text = ''.join(lines)
+    text = text.replace('five training seeds per game for STORM and DRAMA and three for TWISTER',
+                        'five training seeds per game for each backbone')
+    text = text.replace('20 episodes for STORM and 10 for DRAMA, averaging',
+                        '20 episodes for STORM, 10 for DRAMA, and 100 for TWISTER, averaging')
+    text = text.replace('20 episodes in STORM and 10 episodes in DRAMA.',
+                        '20 episodes in STORM, 10 in DRAMA, and 100 in TWISTER.')
+    frost = [parts for _, parts, _ in main_table.main_table_rows(lines) if parts[0].strip() == 'Frostbite'][0]
+    base, flash = [v.strip() for v in frost[3:5]]
+    statement = (f"Across five training seeds, STORM's mean Frostbite evaluation return is "
+                 f"${base}$ without FLASH and ${flash}$ with FLASH")
+    text = re.sub(r"Across five training seeds, (?:FLASH increases STORM's mean Frostbite evaluation "
+                  r"return from \$[\d.-]+\$ to \$[\d.-]+\$|STORM's mean Frostbite evaluation return "
+                  r"is \$[\d.-]+\$ without FLASH and \$[\d.-]+\$ with FLASH)", lambda _: statement, text)
+    return text, refs
+
+
+def figures(directory, paired, refs):
+    # Retain the input format used by plot_main_performance.py so a standalone
+    # invocation of that script also draws the newly published pairs.
+    book = Workbook()
+    scores = book.active
+    scores.title = 'Scores'
+    scores.append(['Agent', 'Game', 'Pair_ID', 'Baseline', 'FLASH'])
+    for model in source.PROJECTS:
+        for game in refs:
+            for seed, values in sorted(paired[model, game].items()):
+                scores.append([model, game, seed, *values])
+    references = book.create_sheet('References')
+    references.append(['Game', 'Random', 'Human'])
+    for game, values in refs.items():
+        references.append([game, *values])
+    guide = book.create_sheet('Guide')
+    guide.append(['Source', 'Generated by apply_flash_scores.py from the reviewed seed workbook.'])
+    guide.append(['Pair_ID', 'Training seed shared by baseline and FLASH within each game and model.'])
+    for sheet in book:
+        sheet.freeze_panes = 'A2'
+        for i, cell in enumerate(sheet[1]):
+            source.style(cell, '254B6A', 'FFFFFF', True)
+            sheet.column_dimensions[cell.column_letter].width = 90 if sheet == guide and i else 21
+    path = directory / 'main_performance.xlsx'
+    book.save(path)
+    agents = chart.load_scores(path)
+    results = {m: chart.summarize(samples, 50000, 2027) for m, samples in agents.items()}
+    for m, stats in results.items():
+        for k, (b, f, lo, hi) in stats.items():
+            print(f'{m:8} {k:7} Δ {f-b:+.5f}  95% CI [{lo:+.5f}, {hi:+.5f}]')
+    chart.plot(results, list(chart.TITLES), directory / 'main_performance_ci.pdf')
+    chart.plot(results, ['mean'], directory / 'main_performance_ci_mean.pdf')
+    return results
+
+
+def publish(outputs, old):
+    """Stage every artifact on its destination filesystem and roll back failed replacements."""
+    temps, backups = {}, {}
+    done = []
+    try:
+        for path, content in outputs.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            for mapping, data in [(temps, content), (backups, old[path])]:
+                if data is None:
+                    continue
+                with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+                    mapping[path] = Path(f.name)
+                    f.write(data)
+                mapping[path].chmod(path.stat().st_mode & 0o777 if path.exists() else 0o644)
+        for path in outputs:
+            if (path.read_bytes() if path.exists() else None) != old[path]:
+                raise RuntimeError(f'{path} changed during generation')
+        for path in outputs:
+            os.replace(temps[path], path)
+            done.append(path)
+    except BaseException:
+        for path in reversed(done):
+            if path in backups:
+                os.replace(backups[path], path)
+            else:
+                path.unlink()
+        raise
+    finally:
+        for p in (*temps.values(), *backups.values()):
+            p.unlink(missing_ok=True)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--input', type=Path, default=source.BOOK)
+    p.add_argument('--tex', type=Path, default=ablation.DEFAULT_TEX)
+    p.add_argument('--main-games', nargs='*', default=ablation.MAIN_GAMES)
+    p.add_argument('--ablation-only', action='store_true', help='Refresh only the two STORM ablation tables')
+    p.add_argument('--check', action='store_true', help='Report coverage without writing or plotting')
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument('--dry-run', action='store_true', help='Render in a temporary directory')
+    mode.add_argument('--preview-dir', type=Path, help='Write a separate copy of the generated files')
+    args = p.parse_args(argv)
+    original = args.input.read_bytes()
+    cells, _ = source.read_book(args.input)
+    paired, scores = panel(cells)
+    ready = coverage(paired)
+    tex = args.tex.resolve()
+    root = args.preview_dir.resolve() if args.preview_dir else tex.parent
+    if args.preview_dir and root == tex.parent:
+        p.error('Choose a separate directory for preview')
+    output = root / tex.name
+    files = [] if args.ablation_only else ['main_performance.xlsx', 'main_performance_ci.pdf',
+                                           'main_performance_ci_mean.pdf']
+    paths = [root/'experiment'/f for f in files] + [output]
+    if any(p.resolve() == args.input.resolve() for p in paths):
+        p.error('Output would overwrite the editable workbook')
+    before = {p: p.read_bytes() if p.exists() else None for p in paths}
+    manuscript = tex.read_bytes()
+    text = manuscript.decode('utf-8')
+    ablation.validate_template(text, args.main_games)
+    if args.check:
+        print('Full update:', 'ready' if ready else 'incomplete')
+        return
+    if not args.ablation_only and not ready:
+        p.error('Main table needs five complete pairs per game and model. Use --ablation-only for interim results.')
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        if not args.ablation_only:
+            text, refs = update_main(text, paired)
+            figures(folder, paired, refs)
+        text = ablation_text(text, scores, args.main_games)
+        outputs = {root/'experiment'/name: (folder/name).read_bytes() for name in files}
+        outputs[output] = text.encode('utf-8')
+        if original != args.input.read_bytes() or manuscript != tex.read_bytes():
+            raise RuntimeError('Inputs changed while generating the report')
+        if not args.dry_run:
+            publish(outputs, before)
+            print('Updated', *outputs, sep='\n')
+        else:
+            print('Dry run complete. No paper files changed.')
+    print('Review interpretation and significance claims against the new results.')
+
+
+if __name__ == '__main__':
+    main()
