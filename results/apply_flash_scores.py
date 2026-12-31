@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 import numpy as np
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import export_flash_scores as source
@@ -611,15 +611,18 @@ def panel(cells):
 
 
 def coverage(paired):
-    complete = True
+    complete = []
     for m in source.PROJECTS:
         counts = {g: len(paired.get((m, g), {})) for g in source.GAMES}
         incomplete = [f'{g}={n}' for g, n in counts.items() if n != 5]
         print(f'{m}: {sum(counts.values())}/130 baseline–FLASH pairs')
-        if incomplete:
-            complete = False
-            if sum(counts.values()):
-                print('  ' + ', '.join(incomplete))
+        if not incomplete:
+            complete.append(m)
+        elif sum(counts.values()):
+            print('  ' + ', '.join(incomplete))
+    print('Ready for main table:', ', '.join(complete) or 'none')
+    if len(complete) < len(source.PROJECTS):
+        print('Keeping existing results:', ', '.join(m for m in source.PROJECTS if m not in complete))
     return complete
 
 
@@ -628,7 +631,7 @@ def ablation_text(text, scores, games):
     return update_ablation_tables(text, results, seeds, games)
 
 
-def update_main(text, paired):
+def update_main(text, paired, models=source.PROJECTS):
     lines = text.splitlines(keepends=True)
     rows = main_table_rows(lines)
     if any(len(parts) != 12 for _, parts, _ in rows):
@@ -641,6 +644,8 @@ def update_main(text, paired):
     if len(refs) != 26 or any(refs.get(g) != source.REFERENCE_SCORES[g][:2] for g in source.GAMES):
         raise ValueError('Check Random/Human references in main table')
     for i, model in enumerate(source.PROJECTS):
+        if model not in models:
+            continue
         values = {g: tuple(zip(*[pair for _, pair in sorted(paired[model, g].items())])) for g in refs}
         # The legacy renderer targets columns 3:6. Copy only its rendered cells
         # into the requested backbone, keeping headers, references and markup.
@@ -651,12 +656,15 @@ def update_main(text, paired):
             original[idx:idx+3] = parts[3:6]
             lines[j] = '&'.join(original) + ending
     text = ''.join(lines)
-    text = text.replace('five training seeds per game for STORM and DRAMA and three for TWISTER',
-                        'five training seeds per game for each backbone')
-    text = text.replace('20 episodes for STORM and 10 for DRAMA, averaging',
-                        '20 episodes for STORM, 10 for DRAMA, and 100 for TWISTER, averaging')
-    text = text.replace('20 episodes in STORM and 10 episodes in DRAMA.',
-                        '20 episodes in STORM, 10 in DRAMA, and 100 in TWISTER.')
+    if 'TWISTER' in models:
+        text = text.replace('five training seeds per game for STORM and DRAMA and three for TWISTER',
+                            'five training seeds per game for each backbone')
+        text = text.replace('20 episodes for STORM and 10 for DRAMA, averaging',
+                            '20 episodes for STORM, 10 for DRAMA, and 100 for TWISTER, averaging')
+        text = text.replace('20 episodes in STORM and 10 episodes in DRAMA.',
+                            '20 episodes in STORM, 10 in DRAMA, and 100 in TWISTER.')
+    if 'STORM' not in models:
+        return text, refs
     frost = [parts for _, parts, _ in main_table_rows(lines) if parts[0].strip() == 'Frostbite'][0]
     base, flash = [v.strip() for v in frost[3:5]]
     statement = (f"Across five training seeds, STORM's mean Frostbite evaluation return is "
@@ -667,29 +675,66 @@ def update_main(text, paired):
     return text, refs
 
 
-def figures(directory, paired, refs):
+def figures(directory, paired, refs, models=source.PROJECTS, previous=None):
     # Retain the input format used by plot_main_performance.py so a standalone
     # invocation of that script also draws the newly published pairs.
-    book = Workbook()
-    scores = book.active
-    scores.title = 'Scores'
-    scores.append(['Agent', 'Game', 'Pair_ID', 'Baseline', 'FLASH'])
+    header = ['Agent', 'Game', 'Pair_ID', 'Baseline', 'FLASH']
+    keep = source.PROJECTS.keys() - set(models)
+    preserved = defaultdict(list)
+    if keep:
+        if previous is None or not previous.is_file():
+            raise ValueError(f'Partial update needs the existing graph workbook: {previous}')
+        book = load_workbook(previous)
+        scores = book['Scores']
+        rows = scores.values
+        if list(next(rows)) != header:
+            raise ValueError('Unexpected Scores columns in the existing graph workbook')
+        reference_rows = list(chart.records(book, 'References', ['Game', 'Random', 'Human']))
+        if len(reference_rows) != len(refs) or {g: tuple(v) for (g,), v in reference_rows} != refs:
+            raise ValueError('Graph workbook Random/Human references differ from the main table')
+        for row in rows:
+            if row[0] not in source.PROJECTS:
+                raise ValueError(f'Unexpected agent in graph workbook: {row[0]}')
+            if row[0] in keep:
+                preserved[row[0]].append(row)
+        if preserved.keys() != keep:
+            raise ValueError(f'Missing previous graph data for {sorted(keep - preserved.keys())}')
+        guide = book['Guide']
+        for model in models:
+            label = f'{model} source'
+            if not any(row[0] == label for row in guide.values):
+                guide.append([label, 'Replaced with reviewed flash_scores.xlsx pairs. Pair_ID is the training seed.'])
+    else:
+        book = Workbook()
+        scores = book.active
+        scores.title = 'Scores'
+        scores.append(header)
+        references = book.create_sheet('References')
+        references.append(['Game', 'Random', 'Human'])
+        for game, values in refs.items():
+            references.append([game, *values])
+        guide = book.create_sheet('Guide')
+        guide.append(['Source', 'Generated by apply_flash_scores.py from the reviewed seed workbook.'])
+        guide.append(['Pair_ID', 'Training seed shared by baseline and FLASH within each game and model.'])
+        for sheet in book:
+            sheet.freeze_panes = 'A2'
+            for i, cell in enumerate(sheet[1]):
+                source.style(cell, '254B6A', 'FFFFFF', True)
+                sheet.column_dimensions[cell.column_letter].width = 90 if sheet == guide and i else 21
+    output_rows = []
     for model in source.PROJECTS:
+        if model in keep:
+            output_rows.extend(preserved[model])
+            continue
         for game in refs:
             for seed, values in sorted(paired[model, game].items()):
-                scores.append([model, game, seed, *values])
-    references = book.create_sheet('References')
-    references.append(['Game', 'Random', 'Human'])
-    for game, values in refs.items():
-        references.append([game, *values])
-    guide = book.create_sheet('Guide')
-    guide.append(['Source', 'Generated by apply_flash_scores.py from the reviewed seed workbook.'])
-    guide.append(['Pair_ID', 'Training seed shared by baseline and FLASH within each game and model.'])
-    for sheet in book:
-        sheet.freeze_panes = 'A2'
-        for i, cell in enumerate(sheet[1]):
-            source.style(cell, '254B6A', 'FFFFFF', True)
-            sheet.column_dimensions[cell.column_letter].width = 90 if sheet == guide and i else 21
+                output_rows.append((model, game, seed, *values))
+    for i, row in enumerate(output_rows, 2):
+        for j, value in enumerate(row, 1):
+            scores.cell(i, j).value = value
+    if scores.max_row > len(output_rows)+1:
+        scores.delete_rows(len(output_rows)+2, scores.max_row-len(output_rows)-1)
+    scores.auto_filter.ref = scores.dimensions
     path = directory / 'main_performance.xlsx'
     book.save(path)
     agents = chart.load_scores(path)
@@ -764,16 +809,16 @@ def main(argv=None):
     text = manuscript.decode('utf-8')
     validate_template(text, args.main_games)
     if args.check:
-        print('Full update:', 'ready' if ready else 'incomplete')
         return
     if not args.ablation_only and not ready:
-        p.error('Main table needs five complete pairs per game and model. Use --ablation-only for interim results.')
+        p.error('No model has five complete pairs for every game. Use --ablation-only for interim results.')
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         if not args.ablation_only:
-            text, refs = update_main(text, paired)
-            figures(folder, paired, refs)
-        text = ablation_text(text, scores, args.main_games)
+            text, refs = update_main(text, paired, ready)
+            figures(folder, paired, refs, ready, tex.parent/'experiment/main_performance.xlsx')
+        if args.ablation_only or 'STORM' in ready:
+            text = ablation_text(text, scores, args.main_games)
         outputs = {root/'experiment'/name: (folder/name).read_bytes() for name in files}
         outputs[output] = text.encode('utf-8')
         if original != args.input.read_bytes() or manuscript != tex.read_bytes():

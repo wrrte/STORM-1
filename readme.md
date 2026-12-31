@@ -350,20 +350,48 @@ python results/export_flash_scores.py --pin STORM:RoadRunner:2000269:baseline=9x
 python results/export_flash_scores.py --reset STORM:RoadRunner:2000269:baseline
 ```
 
-DRAMA and TWISTER use local screening decisions and remote FLASH warmup IDs.
-Unconfirmed candidates carry a separate status. If more than five candidates
-remain ambiguous, A keeps them in `_runs` and leaves the disputed slots blank.
-Use `--drama-db PATH` or `--twister-db PATH` for additional read-only SQLite
-snapshots from other servers. If a selection changes, inspect a separate
-`--output` first. Use `--allow-removals` after verifying lost automatic scores.
-Manual overrides never transfer between different warmups.
+W&B covers all hosts. DRAMA and TWISTER screening decisions and STORM
+evaluations missing from W&B can be local to one server. A exchanges these
+records as one JSON file per host under `STORM-1/results/flash_scores_sources/`.
+The script writes only its own host's file, reads all snapshots in the directory,
+and leaves unchanged files untouched. It does not run Git or copy queue
+databases, login credentials, or workbooks.
 
-B requires five baseline–FLASH pairs per game and backbone for the full
-update. It updates the main table and both STORM ablation tables in
-`FLASH.tex`, the seed and evaluation protocol text, the Frostbite game mean,
-the derived `experiment/main_performance.xlsx` and both
-`main_performance_ci{,_mean}.pdf` plots (50,000 paired bootstrap draws).
-Use `--ablation-only` while experiments are pending. Each variant uses its own
+Use the same code, STORM seed registry, frozen inputs, and latest reviewed
+workbook on each host. Run the first command on each server after its local
+decisions or evaluations change. Commit that host's JSON in STORM-1 and
+pull the changes on the other hosts. Run the second command on the host
+editing the workbook. It also refreshes that host's JSON before collecting W&B.
+
+```bash
+python results/export_flash_scores.py --sync-only
+python results/export_flash_scores.py
+```
+
+Check the reported snapshot hosts and timestamps. The timestamp records the
+last content change. `--shared-dir DIR` overrides the local directory.
+`--no-share` disables the exchange. Additional
+read-only SQLite snapshots can be provided with `--drama-db PATH` and
+`--twister-db PATH`. Manual edits are in `ICML_paper/experiment/flash_scores.xlsx`,
+which belongs to a separate Git repository. Keep that file current when
+switching hosts and avoid simultaneous edits.
+
+If more than five candidates remain ambiguous, A keeps them in `_runs`
+and leaves the disputed slots blank. An explicit rejection removes only
+an automatic provisional baseline for the same game, seed and warmup.
+Unexpected losses still stop the export. Inspect a separate `--output`
+before using `--allow-removals`. Manual overrides never transfer between
+different warmups.
+
+B updates each backbone once all 26 games have five baseline–FLASH pairs.
+For incomplete backbones it keeps the existing main table columns and the
+original pairs in `experiment/main_performance.xlsx`. Keep this file beside
+the manuscript in its experiment directory for partial updates and previews.
+B regenerates both `main_performance_ci{,_mean}.pdf` plots with 50,000 paired
+bootstrap draws. A complete STORM panel also updates the Frostbite mean
+and both ablation tables in `FLASH.tex`. TWISTER's protocol text changes
+only when TWISTER is complete. Use `--ablation-only` to update just the
+STORM ablation tables before all STORM pairs arrive. Each variant uses its own
 matched Full FLASH subset. Use `--dry-run` to render without writing or
 `--preview-dir DIR` for a separate copy of generated files. Review narrative
 claims and compile the manuscript after updating. Training curves, individual

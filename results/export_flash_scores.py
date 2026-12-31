@@ -12,6 +12,7 @@ import math
 import os
 from pathlib import Path
 import re
+import socket
 import sqlite3
 from statistics import fmean, median, stdev
 import sys
@@ -51,6 +52,7 @@ REFERENCE_SCORES = {
 
 
 BOOK = HOME / 'ICML_paper/experiment/flash_scores.xlsx'
+SOURCE_DIR = Path(__file__).resolve().parent / 'flash_scores_sources'
 PROJECTS = {'STORM': 'STORM', 'DRAMA': 'Mamba_dreamer', 'TWISTER': 'nnet'}
 METHODS = {'baseline': 'Baseline', 'retrieval': 'Full FLASH', 'target1': 'No neighbor',
            'value': 'Absolute value', 'add': 'Additive', 'randomneighor': 'Random neighbors',
@@ -885,13 +887,13 @@ def validator(jobs):
     return inspect
 
 
-def decisions(model, paths):
+def decisions(model, paths, *, include_local=True):
     """Read queue decisions, including optional copies from another GPU server."""
     local = HOME / ('Drama' if model == 'DRAMA' else 'TWISTER') / 'training_queue/queue.sqlite3'
     sql = ("SELECT game,seed,decision,source FROM screening_seeds" if model == 'DRAMA' else
            "SELECT game,seed,decision,source FROM jobs WHERE branch='baseline' AND decision IS NOT NULL")
     by_game = defaultdict(dict)
-    for path in ([local] if local.is_file() else []) + paths:
+    for path in ([local] if include_local and local.is_file() else []) + paths:
         db = sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)
         try:
             for game, seed, decision, source in db.execute(sql):
@@ -904,10 +906,83 @@ def decisions(model, paths):
     return by_game
 
 
-def cohort(model, records, extra_dbs):
+def local_snapshot(jobs):
+    """Export only queue decisions and verified local evaluations, never the live DB."""
+    return dict(version=1, host=socket.gethostname().split('.')[0].lower(),
+                updated=datetime.now(timezone.utc).isoformat(),
+                screening={m: sorted([game, seed, status, warm]
+                                    for game, entries in decisions(m, []).items()
+                                    for seed, (status, warm) in entries.items())
+                           for m in ('DRAMA', 'TWISTER')},
+                storm=[vars(r) for r in sorted(local_scores(jobs=jobs), key=lambda r: r.source)])
+
+
+def exchange_snapshots(directory, current):
+    """Write only this host's Git-tracked JSON. Leave unchanged snapshots byte-identical."""
+    if directory is None:
+        print('No shared source directory. Using local queues and explicit DB snapshots only.')
+        return [current]
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / (current['host'] + '.json')
+    if any(current['screening'].values()) or current['storm']:
+        old = json.loads(target.read_text(encoding='utf-8')) if target.exists() else {}
+        changed = {**old, 'updated': current['updated']} != current
+        if changed:
+            with tempfile.TemporaryDirectory(dir=directory) as tmp:
+                staged = Path(tmp)/target.name
+                staged.write_text(json.dumps(current, ensure_ascii=False, allow_nan=False, indent=2) + '\n',
+                                  encoding='utf-8')
+                os.replace(staged, target)
+        print(f'{"Saved" if changed else "Unchanged"} {target}: {len(current["storm"])} local STORM scores, '
+              + ', '.join(f'{m} {len(rows)} decisions' for m, rows in current['screening'].items()))
+    snapshots = []
+    for path in sorted(directory.glob('*.json')):
+        snap = json.loads(path.read_text(encoding='utf-8'))
+        if snap.get('version') != 1 or snap.get('host') != path.stem:
+            raise ValueError(f'Invalid FLASH source snapshot: {path}')
+        print(f'Using {path.name} ({snap["updated"]})')
+        snapshots.append(snap)
+    missing = {'a6000', 'gpuserver3090'} - {s['host'] for s in snapshots}
+    if missing:
+        print('Run export_flash_scores.py --sync-only on ' + ', '.join(sorted(missing))
+              + ' and bring its JSON here via Git.', file=sys.stderr)
+    return snapshots
+
+
+def merge_snapshots(snapshots, extra):
+    """Conflicting final decisions must be resolved at the source, not by file order."""
+    known = {m: defaultdict(dict) for m in ('DRAMA', 'TWISTER')}
+    scores = {}
+    for snap in snapshots:
+        for model, table in known.items():
+            for game, seed, status, warm in snap['screening'][model]:
+                if game not in GAMES or type(seed) is not int or status not in ('candidate', 'accepted', 'rejected'):
+                    raise ValueError(f'Invalid {model} decision from {snap["host"]}')
+                old = table[game].get(seed)
+                if old is not None and old != (status, warm):
+                    raise ValueError(f'Conflicting queue sources for {model}/{game}/{seed}: {old}, {(status, warm)}')
+                table[game][seed] = status, warm
+        for data in snap['storm']:
+            r = Score(**data)
+            if (identity(r.game, r.seed, r.warmup) != (r.game, r.seed, r.warmup)
+                    or r.branch not in VARIANTS.values() or not r.source.startswith('local/')
+                    or type(r.value) not in (int, float) or not math.isfinite(r.value)):
+                raise ValueError(f'Invalid local score from {snap["host"]}: {r.source}')
+            old = scores.get(r.source)
+            if old and replace(old, created=r.created) != r:
+                raise ValueError(f'Conflicting local evaluations for {r.source}')
+            scores[r.source] = r
+    for model, table in known.items():
+        for game, rows in decisions(model, extra.get(model, []), include_local=False).items():
+            table[game].update(rows)
+    return known, list(scores.values())
+
+
+def cohort(model, records, extra_dbs, *, known=None):
     if model == 'STORM':
         return registry()
-    known = decisions(model, extra_dbs)
+    if known is None:
+        known = decisions(model, extra_dbs)
     groups = defaultdict(lambda: defaultdict(set))
     for r in records:
         groups[r.game][r.seed, r.warmup].add(r.branch)
@@ -932,7 +1007,8 @@ def cohort(model, records, extra_dbs):
         if len(pairs) + len(pending) <= 5 and len(dict(pending)) == len(pending):
             pairs.update(pending)
         elif pending and len(pairs) < 5:
-            print(f'{model}/{game}: ambiguous candidates, supply --{model.lower()}-db. See _runs.')
+            print(f'{model}/{game}: ambiguous candidates. Sync source JSON via Git or supply '
+                  f'--{model.lower()}-db. See _runs.')
         for seed, values in pairs.items():
             chosen[game, seed] = values
     return chosen
@@ -1156,14 +1232,15 @@ def resolve(model, records, selected, previous, pins, resets):
     return cells
 
 
-def publish(path, original, data, entity, pins, resets, extra, allow_removed=False):
-    previous = read_book(path)[0] if original is not None else {}
+def publish(path, original, data, entity, pins, resets, extra, allow_removed=False, *, screening=None):
+    previous, prior_selection = read_book(path) if original is not None else ({}, {})
+    screening = screening or {}
     wb = Workbook()
     wb.remove(wb.active)
     wb.properties.creator = entity
     cells = {}
     for model, records in data.items():
-        chosen = cohort(model, records, extra.get(model, []))
+        chosen = cohort(model, records, extra.get(model, []), known=screening.get(model))
         resolved = resolve(model, records, chosen, previous, pins, resets)
         cells.update(resolved)
         make_sheet(wb, model, chosen, resolved)
@@ -1174,8 +1251,20 @@ def publish(path, original, data, entity, pins, resets, extra, allow_removed=Fal
     removed = [address(k) for k, v in previous.items() if k not in cells and v[1] != AUTO]
     if removed:
         raise ValueError(f'Selection changed for overridden cells: {removed}. Save a separate --output.')
-    dropped = [address(k) for k,v in previous.items() if v[0] is not None and v[1] == AUTO
-               and (k not in cells or cells[k][0] is None)]
+    dropped = []
+    for key, (value, mode, _) in previous.items():
+        if value is None or mode != AUTO or (key in cells and cells[key][0] is not None):
+            continue
+        model, game, seed, warm, branch = key
+        status = prior_selection[model, game, seed][1]
+        decision = screening.get(model, {}).get(game, {}).get(seed)
+        # Only retire provisional baselines with a confirmed rejection of this exact
+        # snapshot. A missing run, an ambiguous cohort or a changed warmup still fails.
+        if (branch == 'baseline' and status in ('선별 중', '등록 미확인')
+                and decision == ('rejected', warm)):
+            print(f'Queue rejected provisional baseline: {address(key)} ({warm})')
+            continue
+        dropped.append(address(key))
     if dropped and not allow_removed:
         raise ValueError(f'Previously available scores disappeared: {dropped}. Check sources, then --allow-removals.')
     sync = wb.create_sheet('_sync')
@@ -1210,8 +1299,7 @@ def publish(path, original, data, entity, pins, resets, extra, allow_removed=Fal
     print(path)
 
 
-def collect(api, args):
-    jobs = queue_jobs()
+def collect(api, args, jobs, verified_local):
     inspect = validator(jobs)
     records = {m: list(online(api, m, args.entity, args.workers, inspect)) for m in PROJECTS}
     storm = records['STORM']
@@ -1219,7 +1307,7 @@ def collect(api, args):
         archive = list(historical_baselines())
         storm.extend(legacy_wandb(api, args.entity + '/STORM', archive))
         if not args.wandb_only:
-            storm.extend(local_scores(jobs=jobs))
+            storm.extend(verified_local)
             storm.extend(archive)
             storm.extend(sweep_controls().values())
     aliases = storm_sources()
@@ -1236,6 +1324,10 @@ def main():
     p.add_argument('--pin', action='append', default=[], metavar='MODEL:GAME:SEED:BRANCH=RUN_ID')
     p.add_argument('--reset', action='append', default=[], metavar='MODEL:GAME:SEED:BRANCH')
     p.add_argument('--allow-removals', action='store_true', help='Allow previously automatic scores to disappear')
+    share = p.add_mutually_exclusive_group()
+    share.add_argument('--shared-dir', type=Path, help='Override the results/flash_scores_sources JSON directory')
+    share.add_argument('--no-share', action='store_true', help='Use only local sources and explicit DB snapshots')
+    p.add_argument('--sync-only', action='store_true', help='Write local source JSON for Git without W&B or XLSX changes')
     for m in ['drama','twister']:
         p.add_argument('--'+m+'-db', action='append', type=Path, default=[], help='Additional read-only queue snapshot')
     a = p.parse_args()
@@ -1249,12 +1341,23 @@ def main():
         pins[key] = run
     if a.output.suffix.lower() != '.xlsx':
         p.error('Expected .xlsx output')
+    if a.entity != 'choemj-kaist' and (a.shared_dir or a.sync_only):
+        p.error('The shared source directory is for the choemj-kaist projects only.')
+    shared = None if a.no_share or a.entity != 'choemj-kaist' else (a.shared_dir or SOURCE_DIR)
+    if a.sync_only and shared is None:
+        p.error('--sync-only cannot be used with --no-share')
+    jobs = queue_jobs()
+    extra = {'DRAMA': a.drama_db, 'TWISTER': a.twister_db}
+    snapshots = exchange_snapshots(shared, local_snapshot(jobs))
+    known, verified_local = merge_snapshots(snapshots, extra)
+    if a.sync_only:
+        return
     original = a.output.read_bytes() if a.output.exists() else None
     if original is not None:
         read_book(a.output)
-    records = collect(api_client(), a)
-    publish(a.output, original, records, a.entity, pins, set(a.reset),
-            {'DRAMA': a.drama_db, 'TWISTER': a.twister_db}, a.allow_removals)
+    records = collect(api_client(), a, jobs, verified_local)
+    publish(a.output, original, records, a.entity, pins, set(a.reset), extra,
+            a.allow_removals, screening=known)
 
 
 if __name__ == '__main__':

@@ -12,6 +12,69 @@ import export_flash_scores as sync
 from export_flash_scores import Score
 
 
+class SharedSourceTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        stream = contextlib.redirect_stdout(io.StringIO())
+        stream.__enter__()
+        self.addCleanup(stream.__exit__, None, None, None)
+
+    def test_two_hosts_preserve_exact_local_run_and_resolve_ambiguous_seeds(self):
+        warm = 'ckpt/Alien-42_Shared/shared_warmup_50100'
+        score = Score('Alien', 42, warm, 'value', 707.5, 'local/verified')
+        remote = dict(version=1, host='gpuserver3090', updated='2026-12-30',
+                      storm=[vars(score)], screening={'DRAMA': [], 'TWISTER': []})
+        records = [Score('Alien', i, f'w{i}', 'baseline', i, f'wandb/{i}') for i in range(6)]
+        self.assertEqual(sync.cohort('DRAMA', records, [], known={}), {})
+        remote['screening']['DRAMA'] = [
+            ['Alien', i, 'accepted' if i < 5 else 'rejected', f'w{i}'] for i in range(6)]
+        local = dict(version=1, host='a6000', updated='2026-12-31', storm=[],
+                     screening={'DRAMA': [], 'TWISTER': [['Pong', 7, 'candidate', 'w7']]})
+        sync.exchange_snapshots(self.folder, remote)
+        snapshots = sync.exchange_snapshots(self.folder, local)
+        original = (self.folder/'a6000.json').read_bytes()
+        sync.exchange_snapshots(self.folder, dict(local, updated='2027-01-01'))
+        self.assertEqual((self.folder/'a6000.json').read_bytes(), original)
+        self.assertEqual(snapshots, [local, remote])
+        known, scores = sync.merge_snapshots(snapshots, {})
+        self.assertEqual(scores, [score])
+        self.assertEqual(known['TWISTER']['Pong'][7], ('candidate', 'w7'))
+        chosen = sync.cohort('DRAMA', records, [], known=known['DRAMA'])
+        self.assertEqual(chosen, {('Alien', i): (f'w{i}', '채택') for i in range(5)})
+        self.assertEqual(sync.merge_snapshots(snapshots[::-1], {}), (known, scores))
+        local['screening']['DRAMA'] = [['Alien', 0, 'rejected', 'w0']]
+        with self.assertRaisesRegex(ValueError, 'Conflicting queue'):
+            sync.merge_snapshots([local, remote], {})
+
+    def test_only_exact_rejected_provisional_baseline_can_disappear(self):
+        path = self.folder/'scores.xlsx'
+        records = {'STORM': [], 'DRAMA': [], 'TWISTER': [Score('Alien', 7, 'warm', 'baseline', 10, 'wandb/a')]}
+        def publish(decision):
+            known = {'DRAMA': {}, 'TWISTER': {'Alien': {7: decision}}}
+            sync.publish(path, path.read_bytes() if path.exists() else None, records,
+                         'fixture', {}, set(), {}, screening=known)
+        with patch.object(sync, 'registry', return_value={}):
+            publish(('candidate', 'warm'))
+            original = path.read_bytes()
+            with self.assertRaisesRegex(ValueError, 'disappeared'):
+                publish(('rejected', 'other'))
+            self.assertEqual(path.read_bytes(), original)
+            publish(('rejected', 'warm'))
+            self.assertEqual(sync.read_book(path), ({}, {}))
+            self.assertEqual(path.with_suffix('.previous.xlsx').read_bytes(), original)
+            publish(('accepted', 'warm'))
+            with self.assertRaisesRegex(ValueError, 'disappeared'):
+                publish(('rejected', 'warm'))
+            wb = sync.load_workbook(path)
+            wb['TWISTER']['C5'] = 123
+            wb.save(path)
+            wb.close()
+            with self.assertRaisesRegex(ValueError, 'overridden'):
+                publish(('rejected', 'warm'))
+
+
 class WorkflowTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -167,7 +230,7 @@ class WorkflowTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 sync.read_book(self.path)
 
-    def test_partial_ablation_and_strict_main(self):
+    def test_partial_ablation_when_no_backbone_is_complete(self):
         old = tuple(b for b in sync.BRANCHES['STORM'] if b != 'separate')
         with patch.dict(sync.BRANCHES, STORM=old):
             self.refresh()
@@ -181,6 +244,41 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(tex.count(r'\shortstack[r]{Separate\\replay}'), 2)
         self.assertNotIn('777 &', tex.split('% BEGIN AUTO APPENDIX ABLATION')[1].split('% END AUTO')[0])
         self.assertFalse((dest / 'experiment').exists())
+
+    def test_storm_only_preserves_other_columns_and_graph_pairs(self):
+        # A single missing pair keeps all of DRAMA's previous results.
+        pairs = {(m, g): {n: (10+n, 20+n) for n in range(5)}
+                 for m in ('STORM', 'DRAMA') for g in sync.GAMES}
+        del pairs['DRAMA', 'Alien'][4]
+        models = paper.coverage(pairs)
+        self.assertEqual(models, ['STORM'])
+        original = paper.DEFAULT_TEX.read_text()
+        updated, refs = paper.update_main(original, pairs, models)
+        self.assertEqual(paper.update_main(updated, pairs, models)[0], updated)
+        before = paper.main_table_rows(original.splitlines(True))
+        after = paper.main_table_rows(updated.splitlines(True))
+        for (_, old, _), (_, new, _) in zip(before, after, strict=True):
+            self.assertEqual(old[:3] + old[6:], new[:3] + new[6:])
+        self.assertEqual([v.strip() for v in after[0][1][3:5]], ['12', '22'])
+        old = sync.Workbook()
+        old.active.title = 'Scores'
+        old.active.append(['Agent', 'Game', 'Pair_ID', 'Baseline', 'FLASH'])
+        old.create_sheet('References').append(['Game', 'Random', 'Human'])
+        old.create_sheet('Guide')
+        for game, values in refs.items():
+            old['References'].append([game, *values])
+            for model, count in [('STORM', 5), ('DRAMA', 5), ('TWISTER', 3)]:
+                for n in range(count):
+                    old.active.append([model, game, n, -1, 0])
+        old.save(self.path)
+        with patch.object(paper.chart, 'summarize', return_value={}), patch.object(paper.chart, 'plot'):
+            paper.figures(self.path.parent, pairs, refs, models, self.path)
+        new = sync.load_workbook(self.path.parent/'main_performance.xlsx')
+        self.addCleanup(new.close)
+        for model in ('DRAMA', 'TWISTER'):
+            self.assertEqual([r for r in new['Scores'].values if r[0] == model],
+                             [r for r in old['Scores'].values if r[0] == model])
+        self.assertEqual(sum(r[0] == 'STORM' and r[3] >= 10 for r in new['Scores'].values), 130)
 
     def test_three_backbones_and_bootstrap_inputs(self):
         pairs = {(m, g): {n: (i*100+n, i*100+n+2) for n in range(5)}
