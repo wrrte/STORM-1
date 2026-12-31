@@ -956,8 +956,13 @@ def merge_snapshots(snapshots, extra):
     for snap in snapshots:
         for model, table in known.items():
             for game, seed, status, warm in snap['screening'][model]:
-                if game not in GAMES or type(seed) is not int or status not in ('candidate', 'accepted', 'rejected'):
-                    raise ValueError(f'Invalid {model} decision from {snap["host"]}')
+                # TWISTER may exhaust its budget before a shared episode boundary.
+                # Keep that decision distinct from a rejected, scored baseline.
+                unavailable = model == 'TWISTER' and status == 'unavailable'
+                if (game not in GAMES or type(seed) is not int
+                        or (not unavailable and status not in ('candidate', 'accepted', 'rejected'))):
+                    raise ValueError(f'Invalid {model} decision from {snap["host"]}: '
+                                     f'game={game!r}, seed={seed!r}, status={status!r}')
                 old = table[game].get(seed)
                 if old is not None and old != (status, warm):
                     raise ValueError(f'Conflicting queue sources for {model}/{game}/{seed}: {old}, {(status, warm)}')
@@ -993,7 +998,7 @@ def cohort(model, records, extra_dbs, *, known=None):
         pairs, provisional = {}, {}
         for (seed, warm), methods in groups_by_seed.items():
             status, pinned = known.get(game, {}).get(seed, (None, None))
-            if status == 'rejected' or (pinned and pinned != warm):
+            if status in ('rejected', 'unavailable') or (pinned and pinned != warm):
                 continue
             if status == 'accepted' or 'retrieval' in methods:
                 if seed in pairs and pairs[seed][0] != warm:

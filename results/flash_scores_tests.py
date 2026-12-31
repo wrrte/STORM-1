@@ -48,6 +48,23 @@ class SharedSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Conflicting queue'):
             sync.merge_snapshots([local, remote], {})
 
+    def test_twister_unavailable_is_neither_a_candidate_nor_a_scored_rejection(self):
+        row = ['ChopperCommand', 1000025, 'unavailable', None]
+        snapshot = dict(host='a6000', storm=[], screening={'DRAMA': [], 'TWISTER': [row]})
+        known, _ = sync.merge_snapshots([snapshot], {})
+        self.assertEqual(known['TWISTER']['ChopperCommand'][1000025], ('unavailable', None))
+        records = [Score('ChopperCommand', n, 'warm', 'baseline', 1, 'wandb/test')
+                   for n in range(1000025, 1000031)]
+        selected = sync.cohort('TWISTER', records, [], known=known['TWISTER'])
+        self.assertEqual(set(selected), {('ChopperCommand', n) for n in range(1000026, 1000031)})
+        snapshot['screening']['DRAMA'] = [row]
+        with self.assertRaisesRegex(ValueError, 'DRAMA.*a6000.*ChopperCommand.*1000025.*unavailable'):
+            sync.merge_snapshots([snapshot], {})
+        snapshot['screening']['DRAMA'] = []
+        row[2] = 'unknown'
+        with self.assertRaisesRegex(ValueError, 'TWISTER.*a6000.*ChopperCommand.*1000025.*unknown'):
+            sync.merge_snapshots([snapshot], {})
+
     def test_only_exact_rejected_provisional_baseline_can_disappear(self):
         path = self.folder/'scores.xlsx'
         records = {'STORM': [], 'DRAMA': [], 'TWISTER': [Score('Alien', 7, 'warm', 'baseline', 10, 'wandb/a')]}
