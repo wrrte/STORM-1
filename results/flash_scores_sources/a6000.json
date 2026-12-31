@@ -1,0 +1,4228 @@
+{
+  "version": 1,
+  "host": "a6000",
+  "updated": "2026-12-31T01:57:20.424716+00:00",
+  "screening": {
+    "DRAMA": [
+      [
+        "Assault",
+        1000000,
+        "accepted",
+        "vdso3fv8"
+      ],
+      [
+        "Assault",
+        1000001,
+        "accepted",
+        "dhhkgaos"
+      ],
+      [
+        "Assault",
+        1000002,
+        "accepted",
+        "se04cs1c"
+      ],
+      [
+        "Assault",
+        1000003,
+        "accepted",
+        "kjnbgbax"
+      ],
+      [
+        "Assault",
+        1000004,
+        "accepted",
+        "hnag7084"
+      ],
+      [
+        "BankHeist",
+        1000000,
+        "accepted",
+        "v8rklt09"
+      ],
+      [
+        "BankHeist",
+        1000001,
+        "accepted",
+        "rm9w9sqd"
+      ],
+      [
+        "BankHeist",
+        1000002,
+        "accepted",
+        "tpu9s3cn"
+      ],
+      [
+        "BankHeist",
+        1000003,
+        "accepted",
+        "cvvtv5ue"
+      ],
+      [
+        "BankHeist",
+        1000004,
+        "accepted",
+        "gxcdb0bx"
+      ],
+      [
+        "BattleZone",
+        1000000,
+        "rejected",
+        "jbdzphvv"
+      ],
+      [
+        "BattleZone",
+        1000001,
+        "accepted",
+        "vduuv7gr"
+      ],
+      [
+        "BattleZone",
+        1000002,
+        "accepted",
+        "idgavnho"
+      ],
+      [
+        "BattleZone",
+        1000003,
+        "accepted",
+        "2whrl3if"
+      ],
+      [
+        "BattleZone",
+        1000004,
+        "accepted",
+        "k270wkcm"
+      ],
+      [
+        "BattleZone",
+        1000006,
+        "accepted",
+        "jivsd5ze"
+      ],
+      [
+        "Boxing",
+        1000000,
+        "rejected",
+        "qz0xvt7d"
+      ],
+      [
+        "Boxing",
+        1000001,
+        "candidate",
+        "njf9j91k"
+      ],
+      [
+        "Boxing",
+        1000002,
+        "candidate",
+        "z6sgw8ez"
+      ],
+      [
+        "Boxing",
+        1000003,
+        "candidate",
+        "x8nffb5m"
+      ],
+      [
+        "Boxing",
+        1000004,
+        "rejected",
+        "3hyf15yy"
+      ],
+      [
+        "Boxing",
+        1000005,
+        "candidate",
+        "092hm6hc"
+      ],
+      [
+        "Boxing",
+        1000007,
+        "rejected",
+        "27tmyrsq"
+      ],
+      [
+        "Boxing",
+        1000010,
+        "candidate",
+        null
+      ],
+      [
+        "Breakout",
+        1000000,
+        "accepted",
+        "6xonev6t"
+      ],
+      [
+        "Breakout",
+        1000001,
+        "accepted",
+        "b80gxelo"
+      ],
+      [
+        "Breakout",
+        1000002,
+        "accepted",
+        "qc2qu1fh"
+      ],
+      [
+        "Breakout",
+        1000003,
+        "accepted",
+        "dnu0zmpa"
+      ],
+      [
+        "Breakout",
+        1000004,
+        "accepted",
+        "xio17594"
+      ],
+      [
+        "ChopperCommand",
+        1000000,
+        "accepted",
+        "pl0xyjur"
+      ],
+      [
+        "ChopperCommand",
+        1000001,
+        "accepted",
+        "j3v73zgm"
+      ],
+      [
+        "ChopperCommand",
+        1000002,
+        "accepted",
+        "3u81gvoe"
+      ],
+      [
+        "ChopperCommand",
+        1000003,
+        "accepted",
+        "6e8tsjmb"
+      ],
+      [
+        "ChopperCommand",
+        1000004,
+        "accepted",
+        "1wgn66xt"
+      ],
+      [
+        "CrazyClimber",
+        1000000,
+        "candidate",
+        "1asdy1fm"
+      ],
+      [
+        "CrazyClimber",
+        1000001,
+        "candidate",
+        "s8bedliu"
+      ],
+      [
+        "CrazyClimber",
+        1000002,
+        "candidate",
+        null
+      ],
+      [
+        "CrazyClimber",
+        1000003,
+        "candidate",
+        null
+      ],
+      [
+        "CrazyClimber",
+        1000004,
+        "candidate",
+        null
+      ],
+      [
+        "Freeway",
+        1000000,
+        "candidate",
+        "zqd3x92r"
+      ],
+      [
+        "Freeway",
+        1000001,
+        "candidate",
+        "7b1dxu6f"
+      ],
+      [
+        "Freeway",
+        1000002,
+        "candidate",
+        null
+      ],
+      [
+        "Freeway",
+        1000003,
+        "candidate",
+        null
+      ],
+      [
+        "Freeway",
+        1000004,
+        "candidate",
+        null
+      ],
+      [
+        "Gopher",
+        1000000,
+        "rejected",
+        "j47juqac"
+      ],
+      [
+        "Gopher",
+        1000001,
+        "candidate",
+        "i557d05a"
+      ],
+      [
+        "Gopher",
+        1000002,
+        "candidate",
+        "vk967vqa"
+      ],
+      [
+        "Gopher",
+        1000003,
+        "rejected",
+        "zew3s5ny"
+      ],
+      [
+        "Gopher",
+        1000004,
+        "candidate",
+        "3k1njzzc"
+      ],
+      [
+        "Gopher",
+        1000005,
+        "candidate",
+        "lbl0v0tm"
+      ],
+      [
+        "Gopher",
+        1000008,
+        "candidate",
+        null
+      ],
+      [
+        "Krull",
+        1000000,
+        "candidate",
+        "mfoywwzh"
+      ],
+      [
+        "Krull",
+        1000001,
+        "rejected",
+        "u797tqdr"
+      ],
+      [
+        "Krull",
+        1000002,
+        "candidate",
+        "wyg292ra"
+      ],
+      [
+        "Krull",
+        1000003,
+        "rejected",
+        "dyuo7mcd"
+      ],
+      [
+        "Krull",
+        1000004,
+        "candidate",
+        "tcpi53dw"
+      ],
+      [
+        "Krull",
+        1000005,
+        "candidate",
+        "jbmxkw7j"
+      ],
+      [
+        "Krull",
+        1000009,
+        "candidate",
+        null
+      ],
+      [
+        "KungFuMaster",
+        1000000,
+        "candidate",
+        "dr60xhlh"
+      ],
+      [
+        "KungFuMaster",
+        1000001,
+        "candidate",
+        "8uvgytcq"
+      ],
+      [
+        "KungFuMaster",
+        1000002,
+        "candidate",
+        "7e7z3jis"
+      ],
+      [
+        "KungFuMaster",
+        1000003,
+        "candidate",
+        "4vexrle5"
+      ],
+      [
+        "KungFuMaster",
+        1000004,
+        "candidate",
+        null
+      ],
+      [
+        "KungFuMaster",
+        1000005,
+        "candidate",
+        null
+      ],
+      [
+        "MsPacman",
+        1000000,
+        "candidate",
+        "pfq42td7"
+      ],
+      [
+        "MsPacman",
+        1000001,
+        "candidate",
+        "cctuhwg1"
+      ],
+      [
+        "MsPacman",
+        1000002,
+        "candidate",
+        null
+      ],
+      [
+        "MsPacman",
+        1000003,
+        "candidate",
+        null
+      ],
+      [
+        "MsPacman",
+        1000004,
+        "candidate",
+        null
+      ],
+      [
+        "Pong",
+        1000000,
+        "candidate",
+        "8sn95rr6"
+      ],
+      [
+        "Pong",
+        1000001,
+        "candidate",
+        "kpk31gtk"
+      ],
+      [
+        "Pong",
+        1000002,
+        "candidate",
+        null
+      ],
+      [
+        "Pong",
+        1000003,
+        "candidate",
+        null
+      ],
+      [
+        "Pong",
+        1000004,
+        "candidate",
+        null
+      ],
+      [
+        "Qbert",
+        1000000,
+        "candidate",
+        "q83tw7k7"
+      ],
+      [
+        "Qbert",
+        1000001,
+        "candidate",
+        "25e1phk4"
+      ],
+      [
+        "Qbert",
+        1000002,
+        "candidate",
+        null
+      ],
+      [
+        "Qbert",
+        1000003,
+        "candidate",
+        null
+      ],
+      [
+        "Qbert",
+        1000004,
+        "candidate",
+        null
+      ],
+      [
+        "UpNDown",
+        1000000,
+        "candidate",
+        "c039haig"
+      ],
+      [
+        "UpNDown",
+        1000001,
+        "candidate",
+        "dfodl6ax"
+      ],
+      [
+        "UpNDown",
+        1000002,
+        "candidate",
+        null
+      ],
+      [
+        "UpNDown",
+        1000003,
+        "candidate",
+        null
+      ],
+      [
+        "UpNDown",
+        1000004,
+        "candidate",
+        null
+      ]
+    ],
+    "TWISTER": [
+      [
+        "Assault",
+        1000000,
+        "accepted",
+        "queue-assault-seed1000000-f6fb3bbb808f4e30be7e91a39d6ae94b_warmup"
+      ],
+      [
+        "Assault",
+        1000001,
+        "accepted",
+        "queue-assault-seed1000001-9750dde776e94dac81238a63135ac4b4_warmup"
+      ],
+      [
+        "Assault",
+        1000002,
+        "accepted",
+        "queue-assault-seed1000002-cee3dc75fe5740fa983ca8e88fb02c6d_warmup"
+      ],
+      [
+        "Assault",
+        1000003,
+        "accepted",
+        "queue-assault-seed1000003-e0d3f8e5db424f10949a876447afa6ff_warmup"
+      ],
+      [
+        "Assault",
+        1000004,
+        "accepted",
+        "queue-assault-seed1000004-e696f1c9889e4b48985f22d437d15157_warmup"
+      ],
+      [
+        "BankHeist",
+        1000005,
+        "candidate",
+        "queue-bank_heist-seed1000005-6bf0a65204f14f54825cede2bd7f2879_warmup"
+      ],
+      [
+        "BankHeist",
+        1000006,
+        "rejected",
+        "queue-bank_heist-seed1000006-048ee7bd0a844026bd6cc18a827a0cf5_warmup"
+      ],
+      [
+        "BankHeist",
+        1000007,
+        "candidate",
+        "queue-bank_heist-seed1000007-af8361ba4580484b93b4021baf05e84c_warmup"
+      ],
+      [
+        "BankHeist",
+        1000008,
+        "candidate",
+        "queue-bank_heist-seed1000008-d1bb84d9b06244499030bdfdb9cc0bd6_warmup"
+      ],
+      [
+        "BankHeist",
+        1000009,
+        "candidate",
+        "queue-bank_heist-seed1000009-58b1cee9fa024a5cbde705eef3cf6ca8_warmup"
+      ],
+      [
+        "BankHeist",
+        1000075,
+        "candidate",
+        null
+      ],
+      [
+        "BattleZone",
+        1000010,
+        "rejected",
+        "queue-battle_zone-seed1000010-89864e29e3ef401ea6b171954add5caa_warmup"
+      ],
+      [
+        "BattleZone",
+        1000011,
+        "candidate",
+        "queue-battle_zone-seed1000011-c0ee0ea9609d454bbb2f9cead60fca44_warmup"
+      ],
+      [
+        "BattleZone",
+        1000012,
+        "candidate",
+        "queue-battle_zone-seed1000012-b16a896f3a9547349fde0fcd26647a34_warmup"
+      ],
+      [
+        "BattleZone",
+        1000013,
+        "candidate",
+        "queue-battle_zone-seed1000013-58570016ae0a44e1aa81d2a97cfbe785_warmup"
+      ],
+      [
+        "BattleZone",
+        1000014,
+        "candidate",
+        "queue-battle_zone-seed1000014-2589920e122f46579af4179b88bc719a_warmup"
+      ],
+      [
+        "BattleZone",
+        1000076,
+        "candidate",
+        null
+      ],
+      [
+        "Boxing",
+        1000015,
+        "accepted",
+        "queue-boxing-seed1000015-428fb08e10974562809462b22e985f67_warmup"
+      ],
+      [
+        "Boxing",
+        1000016,
+        "accepted",
+        "queue-boxing-seed1000016-66a69c0478674412a123470b29eab097_warmup"
+      ],
+      [
+        "Boxing",
+        1000017,
+        "accepted",
+        "queue-boxing-seed1000017-0b6c0791bf8f46599bdfa36599031411_warmup"
+      ],
+      [
+        "Boxing",
+        1000018,
+        "accepted",
+        "queue-boxing-seed1000018-18a4622f63564167a4597687f897a461_warmup"
+      ],
+      [
+        "Boxing",
+        1000019,
+        "accepted",
+        "queue-boxing-seed1000019-f3f5ce6319a74c3c8ea1f8f025b6d0b3_warmup"
+      ],
+      [
+        "Breakout",
+        1000020,
+        "accepted",
+        "queue-breakout-seed1000020-8d9d9f4da486439c805de71fd4d76626_warmup"
+      ],
+      [
+        "Breakout",
+        1000021,
+        "accepted",
+        "queue-breakout-seed1000021-25b0b3cfdfb243889241cc2e0addac8b_warmup"
+      ],
+      [
+        "Breakout",
+        1000022,
+        "accepted",
+        "queue-breakout-seed1000022-85d00f2218284ac4955a50c6f47aff95_warmup"
+      ],
+      [
+        "Breakout",
+        1000023,
+        "accepted",
+        "queue-breakout-seed1000023-8b8668ae61dd4781a3d99cde0f4fba1b_warmup"
+      ],
+      [
+        "Breakout",
+        1000024,
+        "accepted",
+        "queue-breakout-seed1000024-a8780dc3a1b54e9aa804bb8819d72cef_warmup"
+      ],
+      [
+        "ChopperCommand",
+        1000025,
+        "unavailable",
+        null
+      ],
+      [
+        "ChopperCommand",
+        1000026,
+        "unavailable",
+        null
+      ],
+      [
+        "ChopperCommand",
+        1000027,
+        "unavailable",
+        null
+      ],
+      [
+        "ChopperCommand",
+        1000028,
+        "unavailable",
+        null
+      ],
+      [
+        "ChopperCommand",
+        1000029,
+        "unavailable",
+        null
+      ],
+      [
+        "ChopperCommand",
+        1000077,
+        "candidate",
+        null
+      ],
+      [
+        "ChopperCommand",
+        1000078,
+        "candidate",
+        null
+      ],
+      [
+        "ChopperCommand",
+        1000079,
+        "candidate",
+        null
+      ],
+      [
+        "ChopperCommand",
+        1000080,
+        "candidate",
+        null
+      ],
+      [
+        "ChopperCommand",
+        1000081,
+        "candidate",
+        null
+      ],
+      [
+        "CrazyClimber",
+        1000030,
+        "candidate",
+        "queue-crazy_climber-seed1000030-5879cc72ae62443b9f50725ed998880a_warmup"
+      ],
+      [
+        "CrazyClimber",
+        1000031,
+        "candidate",
+        "queue-crazy_climber-seed1000031-241f2b6de14a4aa6b67d3a931c92a1b6_warmup"
+      ],
+      [
+        "CrazyClimber",
+        1000032,
+        "candidate",
+        "queue-crazy_climber-seed1000032-2f0b4dd3b6914af7953a83680b3c6c0a_warmup"
+      ],
+      [
+        "CrazyClimber",
+        1000033,
+        "rejected",
+        "queue-crazy_climber-seed1000033-e0f18bf686404f9bbc177ebd444d10ea_warmup"
+      ],
+      [
+        "CrazyClimber",
+        1000034,
+        "candidate",
+        "queue-crazy_climber-seed1000034-bdc7fa2e61a54d5c83c57968de54be06_warmup"
+      ],
+      [
+        "CrazyClimber",
+        1000082,
+        "candidate",
+        null
+      ],
+      [
+        "Freeway",
+        1000035,
+        "candidate",
+        "queue-freeway-seed1000035-c5cbcdc807e042cc83657a270dacf1ea_warmup"
+      ],
+      [
+        "Freeway",
+        1000036,
+        "candidate",
+        "queue-freeway-seed1000036-d5570b3cafe24d029ce3503c29d6cf59_warmup"
+      ],
+      [
+        "Freeway",
+        1000037,
+        "candidate",
+        "queue-freeway-seed1000037-051fc877c0044842a90ed3f33106e151_warmup"
+      ],
+      [
+        "Freeway",
+        1000038,
+        "candidate",
+        "queue-freeway-seed1000038-fb96f6eabc394298ba02e033184b9f72_warmup"
+      ],
+      [
+        "Freeway",
+        1000039,
+        "candidate",
+        "queue-freeway-seed1000039-2d42395ae5884aa091dd14f0ee5b43d3_warmup"
+      ],
+      [
+        "Gopher",
+        1000040,
+        "candidate",
+        null
+      ],
+      [
+        "Gopher",
+        1000041,
+        "candidate",
+        null
+      ],
+      [
+        "Gopher",
+        1000042,
+        "candidate",
+        null
+      ],
+      [
+        "Gopher",
+        1000043,
+        "candidate",
+        null
+      ],
+      [
+        "Gopher",
+        1000044,
+        "candidate",
+        null
+      ],
+      [
+        "Krull",
+        1000045,
+        "candidate",
+        null
+      ],
+      [
+        "Krull",
+        1000046,
+        "candidate",
+        null
+      ],
+      [
+        "Krull",
+        1000047,
+        "candidate",
+        null
+      ],
+      [
+        "Krull",
+        1000048,
+        "candidate",
+        null
+      ],
+      [
+        "Krull",
+        1000049,
+        "candidate",
+        null
+      ],
+      [
+        "KungFuMaster",
+        1000050,
+        "candidate",
+        null
+      ],
+      [
+        "KungFuMaster",
+        1000051,
+        "candidate",
+        null
+      ],
+      [
+        "KungFuMaster",
+        1000052,
+        "candidate",
+        null
+      ],
+      [
+        "KungFuMaster",
+        1000053,
+        "candidate",
+        null
+      ],
+      [
+        "KungFuMaster",
+        1000054,
+        "candidate",
+        null
+      ],
+      [
+        "MsPacman",
+        1000055,
+        "candidate",
+        null
+      ],
+      [
+        "MsPacman",
+        1000056,
+        "candidate",
+        null
+      ],
+      [
+        "MsPacman",
+        1000057,
+        "candidate",
+        null
+      ],
+      [
+        "MsPacman",
+        1000058,
+        "candidate",
+        null
+      ],
+      [
+        "MsPacman",
+        1000059,
+        "candidate",
+        null
+      ],
+      [
+        "Pong",
+        1000060,
+        "candidate",
+        null
+      ],
+      [
+        "Pong",
+        1000061,
+        "candidate",
+        null
+      ],
+      [
+        "Pong",
+        1000062,
+        "candidate",
+        null
+      ],
+      [
+        "Pong",
+        1000063,
+        "candidate",
+        null
+      ],
+      [
+        "Pong",
+        1000064,
+        "candidate",
+        null
+      ],
+      [
+        "Qbert",
+        1000065,
+        "candidate",
+        null
+      ],
+      [
+        "Qbert",
+        1000066,
+        "candidate",
+        null
+      ],
+      [
+        "Qbert",
+        1000067,
+        "candidate",
+        null
+      ],
+      [
+        "Qbert",
+        1000068,
+        "candidate",
+        null
+      ],
+      [
+        "Qbert",
+        1000069,
+        "candidate",
+        null
+      ],
+      [
+        "UpNDown",
+        1000070,
+        "candidate",
+        null
+      ],
+      [
+        "UpNDown",
+        1000071,
+        "candidate",
+        null
+      ],
+      [
+        "UpNDown",
+        1000072,
+        "candidate",
+        null
+      ],
+      [
+        "UpNDown",
+        1000073,
+        "candidate",
+        null
+      ],
+      [
+        "UpNDown",
+        1000074,
+        "candidate",
+        null
+      ]
+    ]
+  },
+  "storm": [
+    {
+      "game": "Assault",
+      "seed": 1000001,
+      "warmup": "ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+      "branch": "target1",
+      "value": 722.7,
+      "source": "local/Assault-seed1000001-queue-509ffb2fce5143739f3cdccbafbe9d9a_target1",
+      "created": "2026-12-24T05:59:21.587243+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000001,
+      "warmup": "ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+      "branch": "randomneighor",
+      "value": 710.7,
+      "source": "local/Assault-seed1000001-queue-7cb9d16871614c2588b3cece3d5688b5_randomneighor",
+      "created": "2026-12-25T00:46:29.363193+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000001,
+      "warmup": "ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+      "branch": "value",
+      "value": 731.8,
+      "source": "local/Assault-seed1000001-queue-7e97c92e49a94f3aa4d93852d0d16f61_value",
+      "created": "2026-12-23T12:15:46.956217+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000001,
+      "warmup": "ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+      "branch": "add",
+      "value": 724.5,
+      "source": "local/Assault-seed1000001-queue-b26e6473d1f74b71827b27fd197a9f69_add",
+      "created": "2026-12-22T08:53:59.132528+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000001,
+      "warmup": "ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+      "branch": "td_error_only",
+      "value": 740.75,
+      "source": "local/Assault-seed1000001-queue-dd455e6a7ba8446eb86640c0789f7e8f_td_error_only",
+      "created": "2026-12-25T20:36:03.573447+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000001,
+      "warmup": "ckpt/Assault-seed1000001-queue-2ce62491679942ea8bb9b3f7ecacede9_collector_Shared/shared_warmup_50796",
+      "branch": "separate",
+      "value": 753.25,
+      "source": "local/Assault-seed1000001-queue-e3cd9440e6fa4cfbaa785ee7aefe679f_separate",
+      "created": "2026-12-30T10:11:15.726188+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000038,
+      "warmup": "ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+      "branch": "separate",
+      "value": 712.4,
+      "source": "local/Assault-seed1000038-queue-0fe166e09ada4e7da5d5b49eca5b099d_separate",
+      "created": "2026-12-30T10:09:21.563879+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000038,
+      "warmup": "ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+      "branch": "target1",
+      "value": 901.85,
+      "source": "local/Assault-seed1000038-queue-d2d1648d6f424f22b367d26634189f71_target1",
+      "created": "2026-12-24T06:24:29.823450+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000038,
+      "warmup": "ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+      "branch": "add",
+      "value": 757.75,
+      "source": "local/Assault-seed1000038-queue-d3eddcfed2114e6aad3de2d34295b56a_add",
+      "created": "2026-12-22T08:54:02.021515+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000038,
+      "warmup": "ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+      "branch": "td_error_only",
+      "value": 775.85,
+      "source": "local/Assault-seed1000038-queue-ee8d0030d27f4dba88e54fd2f9873153_td_error_only",
+      "created": "2026-12-25T21:04:46.208730+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000038,
+      "warmup": "ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+      "branch": "randomneighor",
+      "value": 813.7,
+      "source": "local/Assault-seed1000038-queue-f77b8d5ab54d46aa947ec748be35ab3f_randomneighor",
+      "created": "2026-12-25T01:24:54.830081+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000038,
+      "warmup": "ckpt/Assault-seed1000038-queue-f638834dd9f242e49cc94669b4b4cca7_collector_Shared/shared_warmup_51558",
+      "branch": "value",
+      "value": 728.15,
+      "source": "local/Assault-seed1000038-queue-fd535e726d004a0b93d74c5ff669a065_value",
+      "created": "2026-12-23T12:32:40.727501+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000181,
+      "warmup": "ckpt/Assault-seed1000181-queue-cc206e2f50134e58a001af4a7c63b202_collector_Shared/shared_warmup_50622",
+      "branch": "separate",
+      "value": 725.45,
+      "source": "local/Assault-seed1000181-queue-06f354de6a2045188407a5a062e5f28c_separate",
+      "created": "2026-12-30T10:43:24.838875+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000181,
+      "warmup": "ckpt/Assault-seed1000181-queue-cc206e2f50134e58a001af4a7c63b202_collector_Shared/shared_warmup_50622",
+      "branch": "add",
+      "value": 727.05,
+      "source": "local/Assault-seed1000181-queue-32e0ed8215ab4443a07a358dab4ab021_add",
+      "created": "2026-12-26T22:16:08.741940+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000181,
+      "warmup": "ckpt/Assault-seed1000181-queue-cc206e2f50134e58a001af4a7c63b202_collector_Shared/shared_warmup_50622",
+      "branch": "retrieval",
+      "value": 780.05,
+      "source": "local/Assault-seed1000181-queue-428777df07854bfe80f33801a9f0fa52_retrieval",
+      "created": "2026-12-26T16:02:17.224977+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000181,
+      "warmup": "ckpt/Assault-seed1000181-queue-cc206e2f50134e58a001af4a7c63b202_collector_Shared/shared_warmup_50622",
+      "branch": "target1",
+      "value": 727.6,
+      "source": "local/Assault-seed1000181-queue-5978cf549876477e802d98acb37bd821_target1",
+      "created": "2026-12-27T10:35:43.117230+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000181,
+      "warmup": "ckpt/Assault-seed1000181-queue-cc206e2f50134e58a001af4a7c63b202_collector_Shared/shared_warmup_50622",
+      "branch": "randomneighor",
+      "value": 726.0,
+      "source": "local/Assault-seed1000181-queue-9abc3a6473e249ff8a93cf366dd4bd80_randomneighor",
+      "created": "2026-12-27T16:35:37.003366+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000181,
+      "warmup": "ckpt/Assault-seed1000181-queue-cc206e2f50134e58a001af4a7c63b202_collector_Shared/shared_warmup_50622",
+      "branch": "td_error_only",
+      "value": 698.75,
+      "source": "local/Assault-seed1000181-queue-a771331ad75c48f3840f6e2003068af3_td_error_only",
+      "created": "2026-12-27T22:46:25.852161+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000181,
+      "warmup": "ckpt/Assault-seed1000181-queue-cc206e2f50134e58a001af4a7c63b202_collector_Shared/shared_warmup_50622",
+      "branch": "value",
+      "value": 731.25,
+      "source": "local/Assault-seed1000181-queue-a9a6db1ddf224d9f821b0e7fb4d6f7ea_value",
+      "created": "2026-12-27T04:32:42.945766+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000182,
+      "warmup": "ckpt/Assault-seed1000182-queue-9d6cdbdea68046b6a4737aab4990f10d_collector_Shared/shared_warmup_50640",
+      "branch": "separate",
+      "value": 749.15,
+      "source": "local/Assault-seed1000182-queue-37dd863dc92e4f1397907b223754f73f_separate",
+      "created": "2026-12-30T12:09:57.561449+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000182,
+      "warmup": "ckpt/Assault-seed1000182-queue-9d6cdbdea68046b6a4737aab4990f10d_collector_Shared/shared_warmup_50640",
+      "branch": "target1",
+      "value": 741.3,
+      "source": "local/Assault-seed1000182-queue-38eb5ba5da9a4015a8d80c2e3a117e48_target1",
+      "created": "2026-12-27T10:42:37.088592+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000182,
+      "warmup": "ckpt/Assault-seed1000182-queue-9d6cdbdea68046b6a4737aab4990f10d_collector_Shared/shared_warmup_50640",
+      "branch": "randomneighor",
+      "value": 787.85,
+      "source": "local/Assault-seed1000182-queue-5af880b8d1f74c06868ee22d85f75c08_randomneighor",
+      "created": "2026-12-27T16:41:21.544447+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000182,
+      "warmup": "ckpt/Assault-seed1000182-queue-9d6cdbdea68046b6a4737aab4990f10d_collector_Shared/shared_warmup_50640",
+      "branch": "add",
+      "value": 790.05,
+      "source": "local/Assault-seed1000182-queue-5ffa42a2775e4aa28f9c5c9fbabed77f_add",
+      "created": "2026-12-26T22:30:52.518137+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000182,
+      "warmup": "ckpt/Assault-seed1000182-queue-9d6cdbdea68046b6a4737aab4990f10d_collector_Shared/shared_warmup_50640",
+      "branch": "value",
+      "value": 795.8,
+      "source": "local/Assault-seed1000182-queue-67fc29e7bd0542d7ba6ee05b136a85f5_value",
+      "created": "2026-12-27T04:41:42.901168+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000182,
+      "warmup": "ckpt/Assault-seed1000182-queue-9d6cdbdea68046b6a4737aab4990f10d_collector_Shared/shared_warmup_50640",
+      "branch": "td_error_only",
+      "value": 699.3,
+      "source": "local/Assault-seed1000182-queue-abb1cd3fd5244d098eb95a0160a577d2_td_error_only",
+      "created": "2026-12-27T22:53:30.212817+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000182,
+      "warmup": "ckpt/Assault-seed1000182-queue-9d6cdbdea68046b6a4737aab4990f10d_collector_Shared/shared_warmup_50640",
+      "branch": "retrieval",
+      "value": 685.65,
+      "source": "local/Assault-seed1000182-queue-f88b9c4d0ef5434e8ef400c62b19af76_retrieval",
+      "created": "2026-12-26T16:21:13.406757+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000183,
+      "warmup": "ckpt/Assault-seed1000183-queue-45c67c8a892e4b548c19fab52958f0c9_collector_Shared/shared_warmup_50145",
+      "branch": "value",
+      "value": 681.4,
+      "source": "local/Assault-seed1000183-queue-207876d8f87444e19aa63683adf54213_value",
+      "created": "2026-12-27T05:54:58.259938+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000183,
+      "warmup": "ckpt/Assault-seed1000183-queue-45c67c8a892e4b548c19fab52958f0c9_collector_Shared/shared_warmup_50145",
+      "branch": "retrieval",
+      "value": 702.35,
+      "source": "local/Assault-seed1000183-queue-39a85b1127124978bfb0b8165b13cd0c_retrieval",
+      "created": "2026-12-26T17:23:28.752381+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000183,
+      "warmup": "ckpt/Assault-seed1000183-queue-45c67c8a892e4b548c19fab52958f0c9_collector_Shared/shared_warmup_50145",
+      "branch": "td_error_only",
+      "value": 718.5,
+      "source": "local/Assault-seed1000183-queue-a46faabf8b3042efba14593b062b47cb_td_error_only",
+      "created": "2026-12-27T23:51:22.915126+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000183,
+      "warmup": "ckpt/Assault-seed1000183-queue-45c67c8a892e4b548c19fab52958f0c9_collector_Shared/shared_warmup_50145",
+      "branch": "add",
+      "value": 700.6,
+      "source": "local/Assault-seed1000183-queue-cf6ef61c4e2c4ce2a18b16a6d9e4e715_add",
+      "created": "2026-12-26T23:42:58.518332+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000183,
+      "warmup": "ckpt/Assault-seed1000183-queue-45c67c8a892e4b548c19fab52958f0c9_collector_Shared/shared_warmup_50145",
+      "branch": "separate",
+      "value": 720.05,
+      "source": "local/Assault-seed1000183-queue-e8ba88f9f3154f33920620773e178317_separate",
+      "created": "2026-12-30T12:14:37.880913+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000183,
+      "warmup": "ckpt/Assault-seed1000183-queue-45c67c8a892e4b548c19fab52958f0c9_collector_Shared/shared_warmup_50145",
+      "branch": "target1",
+      "value": 711.85,
+      "source": "local/Assault-seed1000183-queue-ff1589a9fd05426d9e6fdd34f6a6773b_target1",
+      "created": "2026-12-27T11:47:24.689271+00:00"
+    },
+    {
+      "game": "Assault",
+      "seed": 1000183,
+      "warmup": "ckpt/Assault-seed1000183-queue-45c67c8a892e4b548c19fab52958f0c9_collector_Shared/shared_warmup_50145",
+      "branch": "randomneighor",
+      "value": 706.95,
+      "source": "local/Assault-seed1000183-queue-ff28162ddd114c1f94a5bd95c5c92c91_randomneighor",
+      "created": "2026-12-27T17:48:41.477138+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000002,
+      "warmup": "ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+      "branch": "separate",
+      "value": 656.5,
+      "source": "local/BankHeist-seed1000002-queue-008a0e0dcf9c44d6a518fd2f182e48e5_separate",
+      "created": "2026-12-30T12:16:56.539687+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000002,
+      "warmup": "ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+      "branch": "td_error_only",
+      "value": 639.5,
+      "source": "local/BankHeist-seed1000002-queue-379086f67ce74f3c9a097e3260c65c12_td_error_only",
+      "created": "2026-12-25T21:33:56.237405+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000002,
+      "warmup": "ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+      "branch": "randomneighor",
+      "value": 458.5,
+      "source": "local/BankHeist-seed1000002-queue-52948db22d2b4b1794c5c61760604837_randomneighor",
+      "created": "2026-12-25T02:01:00.841027+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000002,
+      "warmup": "ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+      "branch": "add",
+      "value": 488.5,
+      "source": "local/BankHeist-seed1000002-queue-6f9471ce08d2486bbfff03952f79ccbe_add",
+      "created": "2026-12-22T11:02:32.470206+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000002,
+      "warmup": "ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+      "branch": "value",
+      "value": 525.0,
+      "source": "local/BankHeist-seed1000002-queue-ab73118413ae4de49ac17bcec0af9791_value",
+      "created": "2026-12-23T13:34:17.173966+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000002,
+      "warmup": "ckpt/BankHeist-seed1000002-queue-44a5202af5c249bdaa0466c92423a742_collector_Shared/shared_warmup_50490",
+      "branch": "target1",
+      "value": 596.5,
+      "source": "local/BankHeist-seed1000002-queue-e5797f20cedc4545bdc31f4832009ade_target1",
+      "created": "2026-12-24T07:00:30.084175+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000029,
+      "warmup": "ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+      "branch": "separate",
+      "value": 607.0,
+      "source": "local/BankHeist-seed1000029-queue-05e548a5129b48acb9486c482287284d_separate",
+      "created": "2026-12-30T12:16:54.775692+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000029,
+      "warmup": "ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+      "branch": "value",
+      "value": 661.0,
+      "source": "local/BankHeist-seed1000029-queue-57475647da284d92a09b6cc1ddd79ac4_value",
+      "created": "2026-12-23T13:41:15.251592+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000029,
+      "warmup": "ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+      "branch": "add",
+      "value": 652.0,
+      "source": "local/BankHeist-seed1000029-queue-5f110e5a77bf443caf06c74e65499da9_add",
+      "created": "2026-12-22T12:11:17.396192+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000029,
+      "warmup": "ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+      "branch": "td_error_only",
+      "value": 617.5,
+      "source": "local/BankHeist-seed1000029-queue-61ec3213ca834b388179e863a359f00c_td_error_only",
+      "created": "2026-12-25T22:10:40.351768+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000029,
+      "warmup": "ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+      "branch": "randomneighor",
+      "value": 559.5,
+      "source": "local/BankHeist-seed1000029-queue-6f8b958c73994b158878f6df8fc343cf_randomneighor",
+      "created": "2026-12-25T02:39:45.753546+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000029,
+      "warmup": "ckpt/BankHeist-seed1000029-queue-e8da48b561c04a5890ec7c71cdfb583e_collector_Shared/shared_warmup_50146",
+      "branch": "target1",
+      "value": 694.0,
+      "source": "local/BankHeist-seed1000029-queue-bffdc0e7e6de4ec98b73ff921c85b236_target1",
+      "created": "2026-12-24T07:54:12.493011+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000030,
+      "warmup": "ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+      "branch": "target1",
+      "value": 704.0,
+      "source": "local/BankHeist-seed1000030-queue-2abed63f75db40e49eac1d357b34de34_target1",
+      "created": "2026-12-24T07:57:16.860826+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000030,
+      "warmup": "ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+      "branch": "td_error_only",
+      "value": 558.0,
+      "source": "local/BankHeist-seed1000030-queue-7d271ff97c8a4baba39c3e3b67b801d4_td_error_only",
+      "created": "2026-12-25T22:39:49.312268+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000030,
+      "warmup": "ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+      "branch": "add",
+      "value": 609.5,
+      "source": "local/BankHeist-seed1000030-queue-8c2758b42af14b7790c88523300641f1_add",
+      "created": "2026-12-22T13:10:42.820991+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000030,
+      "warmup": "ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+      "branch": "value",
+      "value": 585.5,
+      "source": "local/BankHeist-seed1000030-queue-dc32a76e5b6b4093b1a6e286caa78c42_value",
+      "created": "2026-12-23T14:20:35.955085+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000030,
+      "warmup": "ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+      "branch": "separate",
+      "value": 576.0,
+      "source": "local/BankHeist-seed1000030-queue-e01df3059d7342359b8b727e790a1b92_separate",
+      "created": "2026-12-30T12:46:57.375789+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000030,
+      "warmup": "ckpt/BankHeist-seed1000030-queue-c6da9352f5ce4b9b834519540eb26446_collector_Shared/shared_warmup_50649",
+      "branch": "randomneighor",
+      "value": 665.5,
+      "source": "local/BankHeist-seed1000030-queue-eeb698739ea24433a120b50a43cc8f8a_randomneighor",
+      "created": "2026-12-25T02:51:32.250456+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000041,
+      "warmup": "ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+      "branch": "td_error_only",
+      "value": 543.0,
+      "source": "local/BankHeist-seed1000041-queue-0ff6effe38d64bc7b691dff7a21a2ff1_td_error_only",
+      "created": "2026-12-25T23:08:11.988346+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000041,
+      "warmup": "ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+      "branch": "separate",
+      "value": 639.0,
+      "source": "local/BankHeist-seed1000041-queue-430b759f54014652a4d04e533d8c2e74_separate",
+      "created": "2026-12-30T14:13:54.637716+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000041,
+      "warmup": "ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+      "branch": "add",
+      "value": 683.0,
+      "source": "local/BankHeist-seed1000041-queue-670c3da2458c45a2b07271b5a2f6bfe8_add",
+      "created": "2026-12-22T14:17:51.611839+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000041,
+      "warmup": "ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+      "branch": "randomneighor",
+      "value": 654.0,
+      "source": "local/BankHeist-seed1000041-queue-751899c1cede4c989e45a5b8991f594a_randomneighor",
+      "created": "2026-12-25T03:28:49.106741+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000041,
+      "warmup": "ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+      "branch": "target1",
+      "value": 597.5,
+      "source": "local/BankHeist-seed1000041-queue-775db558ac9a44de96b49e90b7f92467_target1",
+      "created": "2026-12-24T08:23:07.015539+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000041,
+      "warmup": "ckpt/BankHeist-seed1000041-queue-79d31733e8e24a888738024b6f61248c_collector_Shared/shared_warmup_50285",
+      "branch": "value",
+      "value": 562.0,
+      "source": "local/BankHeist-seed1000041-queue-c077d90c24c54a309041c1693b624eb2_value",
+      "created": "2026-12-23T14:36:48.948264+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000214,
+      "warmup": "ckpt/BankHeist-seed1000214-queue-25ca6d6bc9ee41be9dfc75b70d719753_collector_Shared/shared_warmup_50162",
+      "branch": "value",
+      "value": 642.5,
+      "source": "local/BankHeist-seed1000214-queue-03b1c802d3f4400a921ce1da47506342_value",
+      "created": "2026-12-29T16:20:23.501382+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000214,
+      "warmup": "ckpt/BankHeist-seed1000214-queue-25ca6d6bc9ee41be9dfc75b70d719753_collector_Shared/shared_warmup_50162",
+      "branch": "add",
+      "value": 569.0,
+      "source": "local/BankHeist-seed1000214-queue-4ccd542789324d0d86228d2f10fdd948_add",
+      "created": "2026-12-29T12:14:12.386185+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000214,
+      "warmup": "ckpt/BankHeist-seed1000214-queue-25ca6d6bc9ee41be9dfc75b70d719753_collector_Shared/shared_warmup_50162",
+      "branch": "separate",
+      "value": 578.5,
+      "source": "local/BankHeist-seed1000214-queue-51a45c0d3a144dd690bf789cdcc1c4f1_separate",
+      "created": "2026-12-30T14:19:57.195132+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000214,
+      "warmup": "ckpt/BankHeist-seed1000214-queue-25ca6d6bc9ee41be9dfc75b70d719753_collector_Shared/shared_warmup_50162",
+      "branch": "randomneighor",
+      "value": 525.5,
+      "source": "local/BankHeist-seed1000214-queue-6488d6de783a4f65a00dc254e3277e73_randomneighor",
+      "created": "2026-12-30T00:23:25.146361+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000214,
+      "warmup": "ckpt/BankHeist-seed1000214-queue-25ca6d6bc9ee41be9dfc75b70d719753_collector_Shared/shared_warmup_50162",
+      "branch": "retrieval",
+      "value": 585.0,
+      "source": "local/BankHeist-seed1000214-queue-777cca1c2a6840348e6d1dea571b903f_retrieval",
+      "created": "2026-12-29T08:05:11.537847+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000214,
+      "warmup": "ckpt/BankHeist-seed1000214-queue-25ca6d6bc9ee41be9dfc75b70d719753_collector_Shared/shared_warmup_50162",
+      "branch": "target1",
+      "value": 549.0,
+      "source": "local/BankHeist-seed1000214-queue-a7e796a81f3049d6b0db029e62119918_target1",
+      "created": "2026-12-29T20:20:53.306703+00:00"
+    },
+    {
+      "game": "BankHeist",
+      "seed": 1000214,
+      "warmup": "ckpt/BankHeist-seed1000214-queue-25ca6d6bc9ee41be9dfc75b70d719753_collector_Shared/shared_warmup_50162",
+      "branch": "td_error_only",
+      "value": 496.5,
+      "source": "local/BankHeist-seed1000214-queue-d57ef811694f46a0a33448597a2ba38d_td_error_only",
+      "created": "2026-12-30T04:32:27.969640+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000006,
+      "warmup": "ckpt/BattleZone-seed1000006-queue-89407fd10f5546c8ade4f2e919a8bf41_collector_Shared/shared_warmup_50715",
+      "branch": "add",
+      "value": 6200.0,
+      "source": "local/BattleZone-seed1000006-queue-1eef4020528242d7a7a54e57ceedd8a8_add",
+      "created": "2026-12-22T16:21:05.386383+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000006,
+      "warmup": "ckpt/BattleZone-seed1000006-queue-89407fd10f5546c8ade4f2e919a8bf41_collector_Shared/shared_warmup_50715",
+      "branch": "randomneighor",
+      "value": 7600.0,
+      "source": "local/BattleZone-seed1000006-queue-1f3acd25873b4bfab4f1550ee08eeddb_randomneighor",
+      "created": "2026-12-25T04:52:13.046733+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000006,
+      "warmup": "ckpt/BattleZone-seed1000006-queue-89407fd10f5546c8ade4f2e919a8bf41_collector_Shared/shared_warmup_50715",
+      "branch": "separate",
+      "value": 8700.0,
+      "source": "local/BattleZone-seed1000006-queue-4d2228f117b44c13be51a3e39fb7e632_separate",
+      "created": "2026-12-30T14:47:27.519724+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000006,
+      "warmup": "ckpt/BattleZone-seed1000006-queue-89407fd10f5546c8ade4f2e919a8bf41_collector_Shared/shared_warmup_50715",
+      "branch": "target1",
+      "value": 7050.0,
+      "source": "local/BattleZone-seed1000006-queue-52f72dce62f6403ca2003d4c7c311b1e_target1",
+      "created": "2026-12-24T09:54:50.665831+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000006,
+      "warmup": "ckpt/BattleZone-seed1000006-queue-89407fd10f5546c8ade4f2e919a8bf41_collector_Shared/shared_warmup_50715",
+      "branch": "value",
+      "value": 6700.0,
+      "source": "local/BattleZone-seed1000006-queue-7addcc635d104bd2b6caeec6bd142558_value",
+      "created": "2026-12-23T16:22:49.803630+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000006,
+      "warmup": "ckpt/BattleZone-seed1000006-queue-89407fd10f5546c8ade4f2e919a8bf41_collector_Shared/shared_warmup_50715",
+      "branch": "td_error_only",
+      "value": 5950.0,
+      "source": "local/BattleZone-seed1000006-queue-967bd599b9fe4a5abefd8627eced9b91_td_error_only",
+      "created": "2026-12-26T00:39:55.908611+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000007,
+      "warmup": "ckpt/BattleZone-seed1000007-queue-13971c7d076f41e2ab71682abe3b1023_collector_Shared/shared_warmup_50370",
+      "branch": "add",
+      "value": 3450.0,
+      "source": "local/BattleZone-seed1000007-queue-191963f0d6994ed99d1bcefd6d91a7dc_add",
+      "created": "2026-12-22T17:16:41.905777+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000007,
+      "warmup": "ckpt/BattleZone-seed1000007-queue-13971c7d076f41e2ab71682abe3b1023_collector_Shared/shared_warmup_50370",
+      "branch": "td_error_only",
+      "value": 6100.0,
+      "source": "local/BattleZone-seed1000007-queue-2d600fc1087e41f49e46e9804709ab85_td_error_only",
+      "created": "2026-12-26T01:07:24.887289+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000007,
+      "warmup": "ckpt/BattleZone-seed1000007-queue-13971c7d076f41e2ab71682abe3b1023_collector_Shared/shared_warmup_50370",
+      "branch": "randomneighor",
+      "value": 4050.0,
+      "source": "local/BattleZone-seed1000007-queue-2fdb783beab548f488c62ff3866655bf_randomneighor",
+      "created": "2026-12-25T05:27:14.536471+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000007,
+      "warmup": "ckpt/BattleZone-seed1000007-queue-13971c7d076f41e2ab71682abe3b1023_collector_Shared/shared_warmup_50370",
+      "branch": "target1",
+      "value": 7300.0,
+      "source": "local/BattleZone-seed1000007-queue-a708b71cff684acbaa980229499c9b09_target1",
+      "created": "2026-12-24T10:20:48.698518+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000007,
+      "warmup": "ckpt/BattleZone-seed1000007-queue-13971c7d076f41e2ab71682abe3b1023_collector_Shared/shared_warmup_50370",
+      "branch": "separate",
+      "value": 3100.0,
+      "source": "local/BattleZone-seed1000007-queue-ea206bff69734711831195c54ac47190_separate",
+      "created": "2026-12-30T16:13:32.517108+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000007,
+      "warmup": "ckpt/BattleZone-seed1000007-queue-13971c7d076f41e2ab71682abe3b1023_collector_Shared/shared_warmup_50370",
+      "branch": "value",
+      "value": 3900.0,
+      "source": "local/BattleZone-seed1000007-queue-f2cb48ff74144c62a3dfa7ad2ca67819_value",
+      "created": "2026-12-23T16:37:47.334181+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000185,
+      "warmup": "ckpt/BattleZone-seed1000185-queue-680c3837c222413a870a926f6f513856_collector_Shared/shared_warmup_51260",
+      "branch": "td_error_only",
+      "value": 13950.0,
+      "source": "local/BattleZone-seed1000185-queue-0407d67716564e18819a5e203b2e8fe3_td_error_only",
+      "created": "2026-12-27T23:54:56.199521+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000185,
+      "warmup": "ckpt/BattleZone-seed1000185-queue-680c3837c222413a870a926f6f513856_collector_Shared/shared_warmup_51260",
+      "branch": "add",
+      "value": 13750.0,
+      "source": "local/BattleZone-seed1000185-queue-215cd27b78c04ee881f8fbdaf2567c06_add",
+      "created": "2026-12-26T23:48:51.549893+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000185,
+      "warmup": "ckpt/BattleZone-seed1000185-queue-680c3837c222413a870a926f6f513856_collector_Shared/shared_warmup_51260",
+      "branch": "value",
+      "value": 11550.0,
+      "source": "local/BattleZone-seed1000185-queue-21fda9daed2d440f9ca591ea2777e457_value",
+      "created": "2026-12-27T05:54:32.813095+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000185,
+      "warmup": "ckpt/BattleZone-seed1000185-queue-680c3837c222413a870a926f6f513856_collector_Shared/shared_warmup_51260",
+      "branch": "target1",
+      "value": 7850.0,
+      "source": "local/BattleZone-seed1000185-queue-2276428e5a1f46ab94b8a00fe5bfe52d_target1",
+      "created": "2026-12-27T11:56:42.876093+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000185,
+      "warmup": "ckpt/BattleZone-seed1000185-queue-680c3837c222413a870a926f6f513856_collector_Shared/shared_warmup_51260",
+      "branch": "separate",
+      "value": 10650.0,
+      "source": "local/BattleZone-seed1000185-queue-3e74520adac244dab21947439bbdaeb8_separate",
+      "created": "2026-12-30T16:19:23.343589+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000185,
+      "warmup": "ckpt/BattleZone-seed1000185-queue-680c3837c222413a870a926f6f513856_collector_Shared/shared_warmup_51260",
+      "branch": "retrieval",
+      "value": 13850.0,
+      "source": "local/BattleZone-seed1000185-queue-53996541a615481f8b9cf29671d46b15_retrieval",
+      "created": "2026-12-26T17:52:36.723729+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 1000185,
+      "warmup": "ckpt/BattleZone-seed1000185-queue-680c3837c222413a870a926f6f513856_collector_Shared/shared_warmup_51260",
+      "branch": "randomneighor",
+      "value": 12400.0,
+      "source": "local/BattleZone-seed1000185-queue-704a042cf09141ca9b20a782dea5a780_randomneighor",
+      "created": "2026-12-27T17:47:19.669347+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 6000,
+      "warmup": "training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+      "branch": "value",
+      "value": 21700.0,
+      "source": "local/BattleZone-seed6000-queue-0fe914667583414fb49a94112f25f5f0_value",
+      "created": "2026-12-23T15:38:06.426841+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 6000,
+      "warmup": "training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+      "branch": "separate",
+      "value": 20200.0,
+      "source": "local/BattleZone-seed6000-queue-15a30fc587db4b2282a3a22de35544d2_separate",
+      "created": "2026-12-30T14:19:17.801515+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 6000,
+      "warmup": "training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+      "branch": "target1",
+      "value": 22300.0,
+      "source": "local/BattleZone-seed6000-queue-6dc988fd7f81486297f7ec45f9e0765e_target1",
+      "created": "2026-12-24T08:58:28.005703+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 6000,
+      "warmup": "training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+      "branch": "add",
+      "value": 20400.0,
+      "source": "local/BattleZone-seed6000-queue-985689cfe36545d0b3bbf0bc8bad4a37_add",
+      "created": "2026-12-22T15:14:51.414854+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 6000,
+      "warmup": "training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+      "branch": "randomneighor",
+      "value": 18850.0,
+      "source": "local/BattleZone-seed6000-queue-b93b85184c4440c18051ce62523f44b5_randomneighor",
+      "created": "2026-12-25T04:03:36.401628+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 6000,
+      "warmup": "training_queue/imported_warmups/8057daadcd328a5434ac/snapshot",
+      "branch": "td_error_only",
+      "value": 22950.0,
+      "source": "local/BattleZone-seed6000-queue-dae093795d1d4581b809073840526507_td_error_only",
+      "created": "2026-12-25T23:35:24.615709+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 6020,
+      "warmup": "training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+      "branch": "separate",
+      "value": 7800.0,
+      "source": "local/BattleZone-seed6020-queue-a434bdaebff84b4abc0fa08f86e78cba_separate",
+      "created": "2026-12-30T14:17:56.219313+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 6020,
+      "warmup": "training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+      "branch": "value",
+      "value": 5600.0,
+      "source": "local/BattleZone-seed6020-queue-c90eab0f07ca46198aab911ec0454cca_value",
+      "created": "2026-12-23T15:44:47.057778+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 6020,
+      "warmup": "training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+      "branch": "target1",
+      "value": 8950.0,
+      "source": "local/BattleZone-seed6020-queue-d5b88c65089d4f8ebb482ef016fd6908_target1",
+      "created": "2026-12-24T09:50:13.162972+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 6020,
+      "warmup": "training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+      "branch": "td_error_only",
+      "value": 8600.0,
+      "source": "local/BattleZone-seed6020-queue-e27d2b3dd1c94bceafa661182464724c_td_error_only",
+      "created": "2026-12-26T00:10:32.185218+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 6020,
+      "warmup": "training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+      "branch": "randomneighor",
+      "value": 11000.0,
+      "source": "local/BattleZone-seed6020-queue-e60f051f178e4c7ba942b1a6e5fd40ea_randomneighor",
+      "created": "2026-12-25T04:40:50.530840+00:00"
+    },
+    {
+      "game": "BattleZone",
+      "seed": 6020,
+      "warmup": "training_queue/imported_warmups/7b5be75cd7e217d1662b/snapshot",
+      "branch": "add",
+      "value": 8900.0,
+      "source": "local/BattleZone-seed6020-queue-f6983325f3eb499a9aafbf32791b992d_add",
+      "created": "2026-12-22T15:30:34.987661+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 1000008,
+      "warmup": "ckpt/Boxing-seed1000008-queue-1443371c4b05402f908b8843746449a9_collector_Shared/shared_warmup_51277",
+      "branch": "target1",
+      "value": 68.75,
+      "source": "local/Boxing-seed1000008-queue-aa7b782dfb2c470896057eb4fbdcf279_target1",
+      "created": "2026-12-24T12:16:47.001278+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 1000008,
+      "warmup": "ckpt/Boxing-seed1000008-queue-1443371c4b05402f908b8843746449a9_collector_Shared/shared_warmup_51277",
+      "branch": "add",
+      "value": 71.75,
+      "source": "local/Boxing-seed1000008-queue-b0dc929a58c14a418f7f9426607641a9_add",
+      "created": "2026-12-22T19:44:47.637326+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 1000008,
+      "warmup": "ckpt/Boxing-seed1000008-queue-1443371c4b05402f908b8843746449a9_collector_Shared/shared_warmup_51277",
+      "branch": "td_error_only",
+      "value": 64.2,
+      "source": "local/Boxing-seed1000008-queue-b2a21f6995304609b3d89f2383d187f9_td_error_only",
+      "created": "2026-12-26T03:11:44.600588+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 1000008,
+      "warmup": "ckpt/Boxing-seed1000008-queue-1443371c4b05402f908b8843746449a9_collector_Shared/shared_warmup_51277",
+      "branch": "randomneighor",
+      "value": 72.65,
+      "source": "local/Boxing-seed1000008-queue-b2c7a8f138914379b7f64eac17b44d18_randomneighor",
+      "created": "2026-12-25T07:29:48.374964+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 1000008,
+      "warmup": "ckpt/Boxing-seed1000008-queue-1443371c4b05402f908b8843746449a9_collector_Shared/shared_warmup_51277",
+      "branch": "separate",
+      "value": 67.8,
+      "source": "local/Boxing-seed1000008-queue-f85d0ca595a04128a84509975978556c_separate",
+      "created": "2026-12-30T18:16:18.317263+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 1000008,
+      "warmup": "ckpt/Boxing-seed1000008-queue-1443371c4b05402f908b8843746449a9_collector_Shared/shared_warmup_51277",
+      "branch": "value",
+      "value": 77.45,
+      "source": "local/Boxing-seed1000008-queue-f9fe3c76a6d84955bc8f7600cdd51c6e_value",
+      "created": "2026-12-23T18:26:19.026250+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 1000210,
+      "warmup": "ckpt/Boxing-seed1000210-queue-d167762099c8495ea3ea519373da4668_collector_Shared/shared_warmup_50555",
+      "branch": "add",
+      "value": 76.1,
+      "source": "local/Boxing-seed1000210-queue-38910a01410c4984bacc0d27f157b5c0_add",
+      "created": "2026-12-29T12:13:58.498320+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 1000210,
+      "warmup": "ckpt/Boxing-seed1000210-queue-d167762099c8495ea3ea519373da4668_collector_Shared/shared_warmup_50555",
+      "branch": "value",
+      "value": 79.75,
+      "source": "local/Boxing-seed1000210-queue-5920b3b3bd6a4853b37bfeeb5907fcad_value",
+      "created": "2026-12-29T16:26:07.581801+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 1000210,
+      "warmup": "ckpt/Boxing-seed1000210-queue-d167762099c8495ea3ea519373da4668_collector_Shared/shared_warmup_50555",
+      "branch": "td_error_only",
+      "value": 75.35,
+      "source": "local/Boxing-seed1000210-queue-592a1c01c2f84bdd9ec4dc693324f725_td_error_only",
+      "created": "2026-12-30T04:42:11.128304+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 1000210,
+      "warmup": "ckpt/Boxing-seed1000210-queue-d167762099c8495ea3ea519373da4668_collector_Shared/shared_warmup_50555",
+      "branch": "retrieval",
+      "value": 76.4,
+      "source": "local/Boxing-seed1000210-queue-63560314b48745709da636ffa72f7b6b_retrieval",
+      "created": "2026-12-29T08:03:09.010524+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 1000210,
+      "warmup": "ckpt/Boxing-seed1000210-queue-d167762099c8495ea3ea519373da4668_collector_Shared/shared_warmup_50555",
+      "branch": "separate",
+      "value": 78.7,
+      "source": "local/Boxing-seed1000210-queue-93c2e292d53147198690f4904f1efcc9_separate",
+      "created": "2026-12-30T18:25:40.367546+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 1000210,
+      "warmup": "ckpt/Boxing-seed1000210-queue-d167762099c8495ea3ea519373da4668_collector_Shared/shared_warmup_50555",
+      "branch": "target1",
+      "value": 75.85,
+      "source": "local/Boxing-seed1000210-queue-ce58a958033242b1a3afdbf2d0c5069e_target1",
+      "created": "2026-12-29T20:26:51.502723+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 1000210,
+      "warmup": "ckpt/Boxing-seed1000210-queue-d167762099c8495ea3ea519373da4668_collector_Shared/shared_warmup_50555",
+      "branch": "randomneighor",
+      "value": 79.9,
+      "source": "local/Boxing-seed1000210-queue-e3f534ee58d743119944e02ab3d1fde5_randomneighor",
+      "created": "2026-12-30T00:28:56.001955+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6010,
+      "warmup": "training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+      "branch": "td_error_only",
+      "value": 83.85,
+      "source": "local/Boxing-seed6010-queue-0d98aab1b0f642d18cf20024051f070c_td_error_only",
+      "created": "2026-12-26T01:35:32.317480+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6010,
+      "warmup": "training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+      "branch": "target1",
+      "value": 79.75,
+      "source": "local/Boxing-seed6010-queue-2b30646af9ab4800bfa28d2f3383d7e0_target1",
+      "created": "2026-12-24T10:54:38.034335+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6010,
+      "warmup": "training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+      "branch": "value",
+      "value": 86.35,
+      "source": "local/Boxing-seed6010-queue-3cbef0c043924e5e959207cc578394f8_value",
+      "created": "2026-12-23T17:43:58.009873+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6010,
+      "warmup": "training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+      "branch": "separate",
+      "value": 82.5,
+      "source": "local/Boxing-seed6010-queue-99d2dab441bb4b59a70c3ce8334a31c5_separate",
+      "created": "2026-12-30T16:21:30.198663+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6010,
+      "warmup": "training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+      "branch": "add",
+      "value": 83.0,
+      "source": "local/Boxing-seed6010-queue-c3d32c80d903430897bbb190cf1d85a0_add",
+      "created": "2026-12-22T17:36:20.194164+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6010,
+      "warmup": "training_queue/imported_warmups/cd9818fdb0c66a1df958/snapshot",
+      "branch": "randomneighor",
+      "value": 81.35,
+      "source": "local/Boxing-seed6010-queue-e80f344d861d48c49a71cf42351c4119_randomneighor",
+      "created": "2026-12-25T06:07:54.919816+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6020,
+      "warmup": "training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+      "branch": "td_error_only",
+      "value": 90.9,
+      "source": "local/Boxing-seed6020-queue-3331f9c5532b4925abe6f4784cdeaf91_td_error_only",
+      "created": "2026-12-26T02:12:40.422484+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6020,
+      "warmup": "training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+      "branch": "add",
+      "value": 89.95,
+      "source": "local/Boxing-seed6020-queue-3d09b9b91bd84c0280930b963d686a4b_add",
+      "created": "2026-12-22T18:26:13.291734+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6020,
+      "warmup": "training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+      "branch": "separate",
+      "value": 88.7,
+      "source": "local/Boxing-seed6020-queue-4876d940a0d74446aff3c2e054631826_separate",
+      "created": "2026-12-30T16:22:53.469053+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6020,
+      "warmup": "training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+      "branch": "target1",
+      "value": 89.75,
+      "source": "local/Boxing-seed6020-queue-603cbc00df944286a44a611a1d85e667_target1",
+      "created": "2026-12-24T11:47:58.795498+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6020,
+      "warmup": "training_queue/imported_warmups/ce55b61c820a90642d2d/snapshot",
+      "branch": "randomneighor",
+      "value": 89.85,
+      "source": "local/Boxing-seed6020-queue-a941925d1afb4980a60d4b133fe8ba33_randomneighor",
+      "created": "2026-12-25T06:44:42.643334+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6040,
+      "warmup": "ckpt/Boxing-6040_Shared/shared_warmup_50048",
+      "branch": "add",
+      "value": 78.65,
+      "source": "local/Boxing-seed6040-queue-0850f58323ca4545bc61abf852e1c157_add",
+      "created": "2026-12-22T19:25:32.810715+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6040,
+      "warmup": "ckpt/Boxing-6040_Shared/shared_warmup_50048",
+      "branch": "value",
+      "value": 80.3,
+      "source": "local/Boxing-seed6040-queue-109b08714666494aabf40f4d8d457f8b_value",
+      "created": "2026-12-23T17:49:28.377406+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6040,
+      "warmup": "ckpt/Boxing-6040_Shared/shared_warmup_50048",
+      "branch": "randomneighor",
+      "value": 78.0,
+      "source": "local/Boxing-seed6040-queue-1519a4fff56b476c93d4b38afd6110d7_randomneighor",
+      "created": "2026-12-25T06:57:13.689959+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6040,
+      "warmup": "ckpt/Boxing-6040_Shared/shared_warmup_50048",
+      "branch": "target1",
+      "value": 76.4,
+      "source": "local/Boxing-seed6040-queue-1af016b7125a45cabd4b7269f961628f_target1",
+      "created": "2026-12-24T11:53:13.478090+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6040,
+      "warmup": "ckpt/Boxing-6040_Shared/shared_warmup_50048",
+      "branch": "separate",
+      "value": 78.25,
+      "source": "local/Boxing-seed6040-queue-8e3538c03c56480cb3c454ef952cfba4_separate",
+      "created": "2026-12-30T16:52:26.617306+00:00"
+    },
+    {
+      "game": "Boxing",
+      "seed": 6040,
+      "warmup": "ckpt/Boxing-6040_Shared/shared_warmup_50048",
+      "branch": "td_error_only",
+      "value": 73.9,
+      "source": "local/Boxing-seed6040-queue-a721d4d8c03044129b847235d10b2a37_td_error_only",
+      "created": "2026-12-26T02:43:10.903039+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000009,
+      "warmup": "ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+      "branch": "separate",
+      "value": 14.45,
+      "source": "local/Breakout-seed1000009-queue-1bc1983566af4707a22171642e8debc9_separate",
+      "created": "2026-12-30T18:25:13.759769+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000009,
+      "warmup": "ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+      "branch": "randomneighor",
+      "value": 12.4,
+      "source": "local/Breakout-seed1000009-queue-1e06ff1c619243afae30f951080dcdee_randomneighor",
+      "created": "2026-12-25T08:11:50.314421+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000009,
+      "warmup": "ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+      "branch": "td_error_only",
+      "value": 12.2,
+      "source": "local/Breakout-seed1000009-queue-47d3730a31094a998e725597a435e1cb_td_error_only",
+      "created": "2026-12-26T03:48:27.210907+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000009,
+      "warmup": "ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+      "branch": "value",
+      "value": 15.0,
+      "source": "local/Breakout-seed1000009-queue-67cb487c47d54c74809a25367896e642_value",
+      "created": "2026-12-23T18:43:36.882318+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000009,
+      "warmup": "ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+      "branch": "add",
+      "value": 13.75,
+      "source": "local/Breakout-seed1000009-queue-745eeba0b9fe47aa8256cd69be5876b9_add",
+      "created": "2026-12-22T20:31:49.108445+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000009,
+      "warmup": "ckpt/Breakout-seed1000009-queue-e7945c570ffe4ec2ac231c4780bf42ef_collector_Shared/shared_warmup_50167",
+      "branch": "target1",
+      "value": 13.25,
+      "source": "local/Breakout-seed1000009-queue-80685b12d37c409398b97abf645436ae_target1",
+      "created": "2026-12-24T12:52:36.864989+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000032,
+      "warmup": "ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+      "branch": "target1",
+      "value": 10.6,
+      "source": "local/Breakout-seed1000032-queue-0844d15a8cc44841893a2aa749e40c0a_target1",
+      "created": "2026-12-24T13:44:54.028301+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000032,
+      "warmup": "ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+      "branch": "add",
+      "value": 9.5,
+      "source": "local/Breakout-seed1000032-queue-1c67092c312e41fb92611d6c1f7d2651_add",
+      "created": "2026-12-22T21:34:08.476670+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000032,
+      "warmup": "ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+      "branch": "td_error_only",
+      "value": 8.7,
+      "source": "local/Breakout-seed1000032-queue-325628766ae84d7388a284b0b9c79e89_td_error_only",
+      "created": "2026-12-26T04:17:26.769777+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000032,
+      "warmup": "ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+      "branch": "value",
+      "value": 10.4,
+      "source": "local/Breakout-seed1000032-queue-5250e71329fe4164b6a4e5936777a4e3_value",
+      "created": "2026-12-23T19:50:26.889416+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000032,
+      "warmup": "ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+      "branch": "separate",
+      "value": 12.45,
+      "source": "local/Breakout-seed1000032-queue-c4321605a4b544309ae5bb03b6067e5f_separate",
+      "created": "2026-12-30T18:28:50.168964+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000032,
+      "warmup": "ckpt/Breakout-seed1000032-queue-7d5fdea5ad764466a971014d58312d6c_collector_Shared/shared_warmup_50124",
+      "branch": "randomneighor",
+      "value": 10.75,
+      "source": "local/Breakout-seed1000032-queue-cad7670ab466451786c88d1cd69c9c19_randomneighor",
+      "created": "2026-12-25T08:51:03.067088+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000187,
+      "warmup": "ckpt/Breakout-seed1000187-queue-7d9d282e17474f548feb307fe08c1eb1_collector_Shared/shared_warmup_50344",
+      "branch": "value",
+      "value": 12.05,
+      "source": "local/Breakout-seed1000187-queue-1febf0d604564a0a9bfa79d14963fe4b_value",
+      "created": "2026-12-27T06:37:16.629532+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000187,
+      "warmup": "ckpt/Breakout-seed1000187-queue-7d9d282e17474f548feb307fe08c1eb1_collector_Shared/shared_warmup_50344",
+      "branch": "td_error_only",
+      "value": 11.05,
+      "source": "local/Breakout-seed1000187-queue-3bdb1fcca68547a989658e7121a0966a_td_error_only",
+      "created": "2026-12-28T00:51:44.805312+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000187,
+      "warmup": "ckpt/Breakout-seed1000187-queue-7d9d282e17474f548feb307fe08c1eb1_collector_Shared/shared_warmup_50344",
+      "branch": "add",
+      "value": 10.85,
+      "source": "local/Breakout-seed1000187-queue-70cb5722bc3d47ad9c2c60c4fbaa389a_add",
+      "created": "2026-12-27T00:25:14.598284+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000187,
+      "warmup": "ckpt/Breakout-seed1000187-queue-7d9d282e17474f548feb307fe08c1eb1_collector_Shared/shared_warmup_50344",
+      "branch": "target1",
+      "value": 12.65,
+      "source": "local/Breakout-seed1000187-queue-9ff36fee0edf4ac1b788cc1ab807638d_target1",
+      "created": "2026-12-27T12:33:46.878325+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000187,
+      "warmup": "ckpt/Breakout-seed1000187-queue-7d9d282e17474f548feb307fe08c1eb1_collector_Shared/shared_warmup_50344",
+      "branch": "randomneighor",
+      "value": 11.75,
+      "source": "local/Breakout-seed1000187-queue-b67c9178dfd74f03a1515155e0a98ad1_randomneighor",
+      "created": "2026-12-27T18:41:14.054307+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000187,
+      "warmup": "ckpt/Breakout-seed1000187-queue-7d9d282e17474f548feb307fe08c1eb1_collector_Shared/shared_warmup_50344",
+      "branch": "separate",
+      "value": 11.65,
+      "source": "local/Breakout-seed1000187-queue-b7542d6bd825430eac8963e1276facfc_separate",
+      "created": "2026-12-30T18:57:29.330897+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000187,
+      "warmup": "ckpt/Breakout-seed1000187-queue-7d9d282e17474f548feb307fe08c1eb1_collector_Shared/shared_warmup_50344",
+      "branch": "retrieval",
+      "value": 13.15,
+      "source": "local/Breakout-seed1000187-queue-f358800030514319b1b964efeec8ca69_retrieval",
+      "created": "2026-12-26T18:08:04.396792+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000188,
+      "warmup": "ckpt/Breakout-seed1000188-queue-5f3982c3f0ad4c7e8488baad0066a77e_collector_Shared/shared_warmup_50210",
+      "branch": "randomneighor",
+      "value": 12.45,
+      "source": "local/Breakout-seed1000188-queue-90a53c4bc0e94d11a70380ae84836a35_randomneighor",
+      "created": "2026-12-27T18:50:33.967237+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000188,
+      "warmup": "ckpt/Breakout-seed1000188-queue-5f3982c3f0ad4c7e8488baad0066a77e_collector_Shared/shared_warmup_50210",
+      "branch": "value",
+      "value": 12.4,
+      "source": "local/Breakout-seed1000188-queue-94bf6b4776ad4dafa9551bfa5119566c_value",
+      "created": "2026-12-27T06:46:54.745744+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000188,
+      "warmup": "ckpt/Breakout-seed1000188-queue-5f3982c3f0ad4c7e8488baad0066a77e_collector_Shared/shared_warmup_50210",
+      "branch": "separate",
+      "value": 12.1,
+      "source": "local/Breakout-seed1000188-queue-983da5f79cc24079a560643a54d18cb8_separate",
+      "created": "2026-12-30T20:27:00.482053+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000188,
+      "warmup": "ckpt/Breakout-seed1000188-queue-5f3982c3f0ad4c7e8488baad0066a77e_collector_Shared/shared_warmup_50210",
+      "branch": "add",
+      "value": 10.7,
+      "source": "local/Breakout-seed1000188-queue-9883031f055846fc8ddb797395e0b5bb_add",
+      "created": "2026-12-27T00:37:15.630975+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000188,
+      "warmup": "ckpt/Breakout-seed1000188-queue-5f3982c3f0ad4c7e8488baad0066a77e_collector_Shared/shared_warmup_50210",
+      "branch": "target1",
+      "value": 12.25,
+      "source": "local/Breakout-seed1000188-queue-bb64a45060614e56ae39e30c1a8728a9_target1",
+      "created": "2026-12-27T12:40:31.839140+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000188,
+      "warmup": "ckpt/Breakout-seed1000188-queue-5f3982c3f0ad4c7e8488baad0066a77e_collector_Shared/shared_warmup_50210",
+      "branch": "retrieval",
+      "value": 10.7,
+      "source": "local/Breakout-seed1000188-queue-de29b7774dcf495589d515e9a2a188ca_retrieval",
+      "created": "2026-12-26T18:25:39.430899+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000188,
+      "warmup": "ckpt/Breakout-seed1000188-queue-5f3982c3f0ad4c7e8488baad0066a77e_collector_Shared/shared_warmup_50210",
+      "branch": "td_error_only",
+      "value": 10.35,
+      "source": "local/Breakout-seed1000188-queue-f32ab09a74a04de28b0f8635f5e3d1f5_td_error_only",
+      "created": "2026-12-28T00:58:13.547668+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000189,
+      "warmup": "ckpt/Breakout-seed1000189-queue-c015f7334c2247a6b29dbad293d69b54_collector_Shared/shared_warmup_50045",
+      "branch": "randomneighor",
+      "value": 14.35,
+      "source": "local/Breakout-seed1000189-queue-4058bea1d2cd4f7b86ba4b1d6999c401_randomneighor",
+      "created": "2026-12-27T19:53:00.708009+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000189,
+      "warmup": "ckpt/Breakout-seed1000189-queue-c015f7334c2247a6b29dbad293d69b54_collector_Shared/shared_warmup_50045",
+      "branch": "separate",
+      "value": 17.15,
+      "source": "local/Breakout-seed1000189-queue-5afe9a43e7ce4c7ebf9930b431be541b_separate",
+      "created": "2026-12-30T20:31:27.764716+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000189,
+      "warmup": "ckpt/Breakout-seed1000189-queue-c015f7334c2247a6b29dbad293d69b54_collector_Shared/shared_warmup_50045",
+      "branch": "target1",
+      "value": 16.9,
+      "source": "local/Breakout-seed1000189-queue-61f09bb4d0ed474c8fdfcddcc8cdcc9e_target1",
+      "created": "2026-12-27T13:46:14.558230+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000189,
+      "warmup": "ckpt/Breakout-seed1000189-queue-c015f7334c2247a6b29dbad293d69b54_collector_Shared/shared_warmup_50045",
+      "branch": "value",
+      "value": 14.4,
+      "source": "local/Breakout-seed1000189-queue-7f26360c2c5f41f9b388028296628acd_value",
+      "created": "2026-12-27T07:58:16.707660+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000189,
+      "warmup": "ckpt/Breakout-seed1000189-queue-c015f7334c2247a6b29dbad293d69b54_collector_Shared/shared_warmup_50045",
+      "branch": "add",
+      "value": 16.05,
+      "source": "local/Breakout-seed1000189-queue-83528851203e460aa70694cfc287164d_add",
+      "created": "2026-12-27T01:51:03.800976+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000189,
+      "warmup": "ckpt/Breakout-seed1000189-queue-c015f7334c2247a6b29dbad293d69b54_collector_Shared/shared_warmup_50045",
+      "branch": "td_error_only",
+      "value": 12.55,
+      "source": "local/Breakout-seed1000189-queue-910f8160acf5436dbc6fa2869b68e489_td_error_only",
+      "created": "2026-12-28T01:54:29.226116+00:00"
+    },
+    {
+      "game": "Breakout",
+      "seed": 1000189,
+      "warmup": "ckpt/Breakout-seed1000189-queue-c015f7334c2247a6b29dbad293d69b54_collector_Shared/shared_warmup_50045",
+      "branch": "retrieval",
+      "value": 14.7,
+      "source": "local/Breakout-seed1000189-queue-e3f3b19182f744b9b32173b206d94092_retrieval",
+      "created": "2026-12-26T19:29:05.116293+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000011,
+      "warmup": "ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+      "branch": "td_error_only",
+      "value": 57670.0,
+      "source": "local/CrazyClimber-seed1000011-queue-26c11ce9ccce41c18522c279d218e8bd_td_error_only",
+      "created": "2026-12-26T04:37:53.048301+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000011,
+      "warmup": "ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+      "branch": "target1",
+      "value": 59805.0,
+      "source": "local/CrazyClimber-seed1000011-queue-476834211c604c19b82e26db83ce27f0_target1",
+      "created": "2026-12-24T13:46:10.210757+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000011,
+      "warmup": "ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+      "branch": "value",
+      "value": 60765.0,
+      "source": "local/CrazyClimber-seed1000011-queue-485ffb1ec6ad44c4bdc73641af94ea2a_value",
+      "created": "2026-12-23T19:43:22.058741+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000011,
+      "warmup": "ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+      "branch": "add",
+      "value": 53200.0,
+      "source": "local/CrazyClimber-seed1000011-queue-76996257ce7a439e9e8406b8938526b4_add",
+      "created": "2026-12-22T21:43:53.295734+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000011,
+      "warmup": "ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+      "branch": "randomneighor",
+      "value": 60765.0,
+      "source": "local/CrazyClimber-seed1000011-queue-8a1640ce1bfd419aa0e24414e8c34e94_randomneighor",
+      "created": "2026-12-25T08:52:17.425669+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000011,
+      "warmup": "ckpt/CrazyClimber-seed1000011-queue-5577fd423e0a40aa95ffbca060dfe2db_collector_Shared/shared_warmup_52386",
+      "branch": "separate",
+      "value": 62985.0,
+      "source": "local/CrazyClimber-seed1000011-queue-c04ea09efbf7469eb13ee66eab94ba27_separate",
+      "created": "2026-12-30T20:21:11.921103+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000014,
+      "warmup": "ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+      "branch": "add",
+      "value": 51165.0,
+      "source": "local/CrazyClimber-seed1000014-queue-53feafda45154bb6a04c9f8b148a8266_add",
+      "created": "2026-12-22T22:30:14.295668+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000014,
+      "warmup": "ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+      "branch": "value",
+      "value": 49400.0,
+      "source": "local/CrazyClimber-seed1000014-queue-6c7a95afaea84fd38f1a86fb6944e7b8_value",
+      "created": "2026-12-23T20:21:54.515404+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000014,
+      "warmup": "ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+      "branch": "randomneighor",
+      "value": 48335.0,
+      "source": "local/CrazyClimber-seed1000014-queue-74d0391d16f54ff193f4e85e926f3415_randomneighor",
+      "created": "2026-12-25T09:26:21.200773+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000014,
+      "warmup": "ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+      "branch": "separate",
+      "value": 48590.0,
+      "source": "local/CrazyClimber-seed1000014-queue-9a4e106ecb5d4163b8393d434ff30566_separate",
+      "created": "2026-12-30T20:25:50.716663+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000014,
+      "warmup": "ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+      "branch": "td_error_only",
+      "value": 51785.0,
+      "source": "local/CrazyClimber-seed1000014-queue-b2fa866cb8ff4c78a2bc01f214b34c82_td_error_only",
+      "created": "2026-12-26T05:07:52.981367+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000014,
+      "warmup": "ckpt/CrazyClimber-seed1000014-queue-b86d8e4566b242618fbd7aade4283d14_collector_Shared/shared_warmup_51904",
+      "branch": "target1",
+      "value": 56140.0,
+      "source": "local/CrazyClimber-seed1000014-queue-e7149df929294d0b8207e86eaf519748_target1",
+      "created": "2026-12-24T14:11:27.067321+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000043,
+      "warmup": "ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+      "branch": "add",
+      "value": 47670.0,
+      "source": "local/CrazyClimber-seed1000043-queue-73fce00e49144510b2130afd671fe8c9_add",
+      "created": "2026-12-22T23:36:40.095410+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000043,
+      "warmup": "ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+      "branch": "target1",
+      "value": 52895.0,
+      "source": "local/CrazyClimber-seed1000043-queue-9a6071ddb5ef48cdb31a601040feb8a9_target1",
+      "created": "2026-12-24T14:49:57.517501+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000043,
+      "warmup": "ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+      "branch": "value",
+      "value": 52765.0,
+      "source": "local/CrazyClimber-seed1000043-queue-b0d1bfb512784e68b8d240e695262cfc_value",
+      "created": "2026-12-23T20:46:49.983900+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000043,
+      "warmup": "ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+      "branch": "td_error_only",
+      "value": 51695.0,
+      "source": "local/CrazyClimber-seed1000043-queue-b259dd8cb0354410b80d5133f357cd6f_td_error_only",
+      "created": "2026-12-26T05:47:49.888208+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000043,
+      "warmup": "ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+      "branch": "separate",
+      "value": 48255.0,
+      "source": "local/CrazyClimber-seed1000043-queue-c6ce028da2e5440b9d9af26a27014245_separate",
+      "created": "2026-12-30T20:57:24.165987+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000043,
+      "warmup": "ckpt/CrazyClimber-seed1000043-queue-4e80396e75cb4061b917b3546cefdca9_collector_Shared/shared_warmup_50502",
+      "branch": "randomneighor",
+      "value": 59350.0,
+      "source": "local/CrazyClimber-seed1000043-queue-d742ae60d82a460b88971304e687581a_randomneighor",
+      "created": "2026-12-25T10:19:01.539411+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000044,
+      "warmup": "ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+      "branch": "td_error_only",
+      "value": 46240.0,
+      "source": "local/CrazyClimber-seed1000044-queue-3aca23c94826416f96d78272c1ba9854_td_error_only",
+      "created": "2026-12-26T06:13:05.109566+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000044,
+      "warmup": "ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+      "branch": "separate",
+      "value": 57160.0,
+      "source": "local/CrazyClimber-seed1000044-queue-7a46b17a7a834df8ae6ed5acd4f613b2_separate",
+      "created": "2026-12-30T22:17:54.173710+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000044,
+      "warmup": "ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+      "branch": "randomneighor",
+      "value": 41265.0,
+      "source": "local/CrazyClimber-seed1000044-queue-b03a947cbcb644db982590e5ddfc1413_randomneighor",
+      "created": "2026-12-25T10:48:28.946692+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000044,
+      "warmup": "ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+      "branch": "add",
+      "value": 53285.0,
+      "source": "local/CrazyClimber-seed1000044-queue-c6d83e971ab64f0f96676facb1f74ff5_add",
+      "created": "2026-12-22T23:42:57.566836+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000044,
+      "warmup": "ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+      "branch": "value",
+      "value": 51210.0,
+      "source": "local/CrazyClimber-seed1000044-queue-d9171a62793144afb5d865053ee90971_value",
+      "created": "2026-12-23T21:36:53.792830+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000044,
+      "warmup": "ckpt/CrazyClimber-seed1000044-queue-1a75126c030848639bb7b13afe721af1_collector_Shared/shared_warmup_51768",
+      "branch": "target1",
+      "value": 48235.0,
+      "source": "local/CrazyClimber-seed1000044-queue-f5ccef513798407791456f4ee0c80ca2_target1",
+      "created": "2026-12-24T15:38:14.079131+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000190,
+      "warmup": "ckpt/CrazyClimber-seed1000190-queue-609ca732ca7647dca01cf4cdbaf1a4e9_collector_Shared/shared_warmup_54075",
+      "branch": "target1",
+      "value": 49425.0,
+      "source": "local/CrazyClimber-seed1000190-queue-1f68d6cd78274a6ebb20cb0efecb9c8f_target1",
+      "created": "2026-12-27T13:45:44.933522+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000190,
+      "warmup": "ckpt/CrazyClimber-seed1000190-queue-609ca732ca7647dca01cf4cdbaf1a4e9_collector_Shared/shared_warmup_54075",
+      "branch": "retrieval",
+      "value": 43185.0,
+      "source": "local/CrazyClimber-seed1000190-queue-2820e330adde434e99de8fd989d5c326_retrieval",
+      "created": "2026-12-26T19:45:13.713816+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000190,
+      "warmup": "ckpt/CrazyClimber-seed1000190-queue-609ca732ca7647dca01cf4cdbaf1a4e9_collector_Shared/shared_warmup_54075",
+      "branch": "add",
+      "value": 51115.0,
+      "source": "local/CrazyClimber-seed1000190-queue-66d08bdb336a444b89f0e70eb2bce934_add",
+      "created": "2026-12-27T01:43:15.986336+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000190,
+      "warmup": "ckpt/CrazyClimber-seed1000190-queue-609ca732ca7647dca01cf4cdbaf1a4e9_collector_Shared/shared_warmup_54075",
+      "branch": "randomneighor",
+      "value": 54140.0,
+      "source": "local/CrazyClimber-seed1000190-queue-72dd03fb94da496c87bf65c698846485_randomneighor",
+      "created": "2026-12-27T19:40:48.085056+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000190,
+      "warmup": "ckpt/CrazyClimber-seed1000190-queue-609ca732ca7647dca01cf4cdbaf1a4e9_collector_Shared/shared_warmup_54075",
+      "branch": "td_error_only",
+      "value": 60760.0,
+      "source": "local/CrazyClimber-seed1000190-queue-81416338dbf94ad1a2aa6490a41b20e0_td_error_only",
+      "created": "2026-12-28T01:47:45.057427+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000190,
+      "warmup": "ckpt/CrazyClimber-seed1000190-queue-609ca732ca7647dca01cf4cdbaf1a4e9_collector_Shared/shared_warmup_54075",
+      "branch": "separate",
+      "value": 53495.0,
+      "source": "local/CrazyClimber-seed1000190-queue-daf8f32f05ca4b91826e8cfa6e553ecb_separate",
+      "created": "2026-12-30T22:16:30.591325+00:00"
+    },
+    {
+      "game": "CrazyClimber",
+      "seed": 1000190,
+      "warmup": "ckpt/CrazyClimber-seed1000190-queue-609ca732ca7647dca01cf4cdbaf1a4e9_collector_Shared/shared_warmup_54075",
+      "branch": "value",
+      "value": 50845.0,
+      "source": "local/CrazyClimber-seed1000190-queue-dfe75fc4bb1e4e62a94e28b1b25cc323_value",
+      "created": "2026-12-27T07:45:49.940127+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000192,
+      "warmup": "ckpt/Freeway-seed1000192-queue-ab6960cfde36404d96bff6513a3ee7fe_collector_Shared/shared_warmup_51200",
+      "branch": "td_error_only",
+      "value": 32.5,
+      "source": "local/Freeway-seed1000192-queue-1d8cc3b4b24b435ca0d99ebef9ea5b8e_td_error_only",
+      "created": "2026-12-30T06:16:57.741953+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000192,
+      "warmup": "ckpt/Freeway-seed1000192-queue-ab6960cfde36404d96bff6513a3ee7fe_collector_Shared/shared_warmup_51200",
+      "branch": "target1",
+      "value": 32.75,
+      "source": "local/Freeway-seed1000192-queue-448e34f3e5014f1cbb926f11d8134faf_target1",
+      "created": "2026-12-29T21:35:38.301961+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000192,
+      "warmup": "ckpt/Freeway-seed1000192-queue-ab6960cfde36404d96bff6513a3ee7fe_collector_Shared/shared_warmup_51200",
+      "branch": "randomneighor",
+      "value": 32.85,
+      "source": "local/Freeway-seed1000192-queue-64ee43e8aca64634964d6e105d719e37_randomneighor",
+      "created": "2026-12-30T01:53:06.192765+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000192,
+      "warmup": "ckpt/Freeway-seed1000192-queue-ab6960cfde36404d96bff6513a3ee7fe_collector_Shared/shared_warmup_51200",
+      "branch": "retrieval",
+      "value": 33.2,
+      "source": "local/Freeway-seed1000192-queue-97a99e3e897a45b293c8441e5524fa58_retrieval",
+      "created": "2026-12-29T08:27:42.032522+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000192,
+      "warmup": "ckpt/Freeway-seed1000192-queue-ab6960cfde36404d96bff6513a3ee7fe_collector_Shared/shared_warmup_51200",
+      "branch": "separate",
+      "value": 33.15,
+      "source": "local/Freeway-seed1000192-queue-d4155793ca0544098c0e21abe679b23c_separate",
+      "created": "2026-12-30T23:20:54.949078+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000192,
+      "warmup": "ckpt/Freeway-seed1000192-queue-ab6960cfde36404d96bff6513a3ee7fe_collector_Shared/shared_warmup_51200",
+      "branch": "add",
+      "value": 33.2,
+      "source": "local/Freeway-seed1000192-queue-ef59851c2fec4a42afb86a6eb5ec2fac_add",
+      "created": "2026-12-29T12:50:33.235373+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000192,
+      "warmup": "ckpt/Freeway-seed1000192-queue-ab6960cfde36404d96bff6513a3ee7fe_collector_Shared/shared_warmup_51200",
+      "branch": "value",
+      "value": 33.4,
+      "source": "local/Freeway-seed1000192-queue-f2c1cc3d91174c70a76a3331472c3151_value",
+      "created": "2026-12-29T17:17:57.498327+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000193,
+      "warmup": "ckpt/Freeway-seed1000193-queue-0d43a1e85e784399b6b17f5e93342b69_collector_Shared/shared_warmup_51200",
+      "branch": "td_error_only",
+      "value": 33.4,
+      "source": "local/Freeway-seed1000193-queue-39843f27c623417ea5494b76e9f5b3da_td_error_only",
+      "created": "2026-12-30T06:30:25.434542+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000193,
+      "warmup": "ckpt/Freeway-seed1000193-queue-0d43a1e85e784399b6b17f5e93342b69_collector_Shared/shared_warmup_51200",
+      "branch": "value",
+      "value": 32.75,
+      "source": "local/Freeway-seed1000193-queue-4322a3c17ca940f18eb1fbdbc7647817_value",
+      "created": "2026-12-29T17:23:01.797987+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000193,
+      "warmup": "ckpt/Freeway-seed1000193-queue-0d43a1e85e784399b6b17f5e93342b69_collector_Shared/shared_warmup_51200",
+      "branch": "target1",
+      "value": 32.65,
+      "source": "local/Freeway-seed1000193-queue-56d3e0ed5f504e78991fae54503b273d_target1",
+      "created": "2026-12-29T21:41:46.001085+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000193,
+      "warmup": "ckpt/Freeway-seed1000193-queue-0d43a1e85e784399b6b17f5e93342b69_collector_Shared/shared_warmup_51200",
+      "branch": "add",
+      "value": 33.65,
+      "source": "local/Freeway-seed1000193-queue-873302eb663a4805b3d6d972a95753f7_add",
+      "created": "2026-12-29T12:54:29.520710+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000193,
+      "warmup": "ckpt/Freeway-seed1000193-queue-0d43a1e85e784399b6b17f5e93342b69_collector_Shared/shared_warmup_51200",
+      "branch": "separate",
+      "value": 33.05,
+      "source": "local/Freeway-seed1000193-queue-8d5dc73ffb3e48eeadd0f7edbdf00daf_separate",
+      "created": "2026-12-31T00:37:38.362668+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000193,
+      "warmup": "ckpt/Freeway-seed1000193-queue-0d43a1e85e784399b6b17f5e93342b69_collector_Shared/shared_warmup_51200",
+      "branch": "retrieval",
+      "value": 33.3,
+      "source": "local/Freeway-seed1000193-queue-95eba3f183514e6984b5751984745b43_retrieval",
+      "created": "2026-12-29T08:25:17.768780+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000193,
+      "warmup": "ckpt/Freeway-seed1000193-queue-0d43a1e85e784399b6b17f5e93342b69_collector_Shared/shared_warmup_51200",
+      "branch": "randomneighor",
+      "value": 33.25,
+      "source": "local/Freeway-seed1000193-queue-a750095701e547afa8ae5436c98dd2db_randomneighor",
+      "created": "2026-12-30T02:04:32.943986+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000206,
+      "warmup": "ckpt/Freeway-seed1000206-queue-bb52c065e52546808341cea884ede5a5_collector_Shared/shared_warmup_51200",
+      "branch": "target1",
+      "value": 32.05,
+      "source": "local/Freeway-seed1000206-queue-15a8fae8e98b434a83914360487f99ee_target1",
+      "created": "2026-12-29T22:16:39.028251+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000206,
+      "warmup": "ckpt/Freeway-seed1000206-queue-bb52c065e52546808341cea884ede5a5_collector_Shared/shared_warmup_51200",
+      "branch": "retrieval",
+      "value": 32.7,
+      "source": "local/Freeway-seed1000206-queue-3b9b1b0db08e40d895b552a24621646b_retrieval",
+      "created": "2026-12-29T08:51:46.810091+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000206,
+      "warmup": "ckpt/Freeway-seed1000206-queue-bb52c065e52546808341cea884ede5a5_collector_Shared/shared_warmup_51200",
+      "branch": "value",
+      "value": 32.55,
+      "source": "local/Freeway-seed1000206-queue-42569ed7898c4dcaab456acdb89fa23b_value",
+      "created": "2026-12-29T17:53:47.008723+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000206,
+      "warmup": "ckpt/Freeway-seed1000206-queue-bb52c065e52546808341cea884ede5a5_collector_Shared/shared_warmup_51200",
+      "branch": "td_error_only",
+      "value": 31.55,
+      "source": "local/Freeway-seed1000206-queue-5057ac2a442f4611888f34605a46d4d6_td_error_only",
+      "created": "2026-12-30T06:53:45.117254+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000206,
+      "warmup": "ckpt/Freeway-seed1000206-queue-bb52c065e52546808341cea884ede5a5_collector_Shared/shared_warmup_51200",
+      "branch": "separate",
+      "value": 32.6,
+      "source": "local/Freeway-seed1000206-queue-77e8ac3f957240f1845eca820b9f68d0_separate",
+      "created": "2026-12-31T00:40:40.955131+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000206,
+      "warmup": "ckpt/Freeway-seed1000206-queue-bb52c065e52546808341cea884ede5a5_collector_Shared/shared_warmup_51200",
+      "branch": "add",
+      "value": 32.3,
+      "source": "local/Freeway-seed1000206-queue-7a4a948e457e446695b9b009de5e8ed8_add",
+      "created": "2026-12-29T13:22:10.766239+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 1000206,
+      "warmup": "ckpt/Freeway-seed1000206-queue-bb52c065e52546808341cea884ede5a5_collector_Shared/shared_warmup_51200",
+      "branch": "randomneighor",
+      "value": 32.55,
+      "source": "local/Freeway-seed1000206-queue-820680ee88ab44a68e5de0389b748a58_randomneighor",
+      "created": "2026-12-30T02:39:52.220523+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 6000,
+      "warmup": "training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+      "branch": "add",
+      "value": 31.95,
+      "source": "local/Freeway-seed6000-queue-037ac192210840dd951a36f4400ae5a4_add",
+      "created": "2026-12-23T01:00:55.219455+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 6000,
+      "warmup": "training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+      "branch": "td_error_only",
+      "value": 33.55,
+      "source": "local/Freeway-seed6000-queue-8cb4e9323cd04e7dab192d3093799f38_td_error_only",
+      "created": "2026-12-26T07:08:10.583490+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 6000,
+      "warmup": "training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+      "branch": "separate",
+      "value": 32.95,
+      "source": "local/Freeway-seed6000-queue-b11dbca5337e4019bd738b1f1be82d5e_separate",
+      "created": "2026-12-30T22:56:57.688226+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 6000,
+      "warmup": "training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+      "branch": "randomneighor",
+      "value": 31.75,
+      "source": "local/Freeway-seed6000-queue-b46d3f581ca449dab8ca3ac9dbfa9119_randomneighor",
+      "created": "2026-12-25T11:20:43.923351+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 6000,
+      "warmup": "training_queue/imported_warmups/3bf66161afcfb5ce368d/snapshot",
+      "branch": "target1",
+      "value": 33.25,
+      "source": "local/Freeway-seed6000-queue-f70108d5d45546b1bfaea9d4afceba1c_target1",
+      "created": "2026-12-24T16:06:56.195670+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 6010,
+      "warmup": "training_queue/imported_warmups/da8048d217780637d184/snapshot",
+      "branch": "add",
+      "value": 32.7,
+      "source": "local/Freeway-seed6010-queue-077b945c30b84b7898968c7dd08b5632_add",
+      "created": "2026-12-23T02:09:21.748629+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 6010,
+      "warmup": "training_queue/imported_warmups/da8048d217780637d184/snapshot",
+      "branch": "td_error_only",
+      "value": 32.7,
+      "source": "local/Freeway-seed6010-queue-8057ed77dd564baaa61a92f6a0529a61_td_error_only",
+      "created": "2026-12-26T07:37:16.815948+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 6010,
+      "warmup": "training_queue/imported_warmups/da8048d217780637d184/snapshot",
+      "branch": "separate",
+      "value": 32.85,
+      "source": "local/Freeway-seed6010-queue-926378731272465f91e56e028f7d2707_separate",
+      "created": "2026-12-30T23:01:00.981311+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 6010,
+      "warmup": "training_queue/imported_warmups/da8048d217780637d184/snapshot",
+      "branch": "target1",
+      "value": 33.7,
+      "source": "local/Freeway-seed6010-queue-d5a0e3b63eb54f71ad71a75afee52340_target1",
+      "created": "2026-12-24T16:32:27.594577+00:00"
+    },
+    {
+      "game": "Freeway",
+      "seed": 6010,
+      "warmup": "training_queue/imported_warmups/da8048d217780637d184/snapshot",
+      "branch": "randomneighor",
+      "value": 32.5,
+      "source": "local/Freeway-seed6010-queue-e0f7c7bb3e8844db855f636c00f126e7_randomneighor",
+      "created": "2026-12-25T11:55:24.878357+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 1000205,
+      "warmup": "ckpt/Krull-seed1000205-queue-ec58064892bd469d93a542241c76610b_collector_Shared/shared_warmup_50583",
+      "branch": "randomneighor",
+      "value": 6914.0,
+      "source": "local/Krull-seed1000205-queue-1be84926c3e54924a705f12716940b27_randomneighor",
+      "created": "2026-12-27T20:44:08.955285+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 1000205,
+      "warmup": "ckpt/Krull-seed1000205-queue-ec58064892bd469d93a542241c76610b_collector_Shared/shared_warmup_50583",
+      "branch": "target1",
+      "value": 6463.5,
+      "source": "local/Krull-seed1000205-queue-3a1496c603e94bd684ed6d118d78b974_target1",
+      "created": "2026-12-27T14:31:50.114779+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 1000205,
+      "warmup": "ckpt/Krull-seed1000205-queue-ec58064892bd469d93a542241c76610b_collector_Shared/shared_warmup_50583",
+      "branch": "add",
+      "value": 6870.5,
+      "source": "local/Krull-seed1000205-queue-5344ec771a9b4be9a1d6ed89c3957ebb_add",
+      "created": "2026-12-27T02:29:08.956537+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 1000205,
+      "warmup": "ckpt/Krull-seed1000205-queue-ec58064892bd469d93a542241c76610b_collector_Shared/shared_warmup_50583",
+      "branch": "value",
+      "value": 6496.5,
+      "source": "local/Krull-seed1000205-queue-8188ca4809514e529a3403b71eb7378c_value",
+      "created": "2026-12-27T08:38:15.820748+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 1000205,
+      "warmup": "ckpt/Krull-seed1000205-queue-ec58064892bd469d93a542241c76610b_collector_Shared/shared_warmup_50583",
+      "branch": "retrieval",
+      "value": 7147.0,
+      "source": "local/Krull-seed1000205-queue-89ca9300c35a4539a943f19e905dd87e_retrieval",
+      "created": "2026-12-26T20:11:11.289329+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 1000205,
+      "warmup": "ckpt/Krull-seed1000205-queue-ec58064892bd469d93a542241c76610b_collector_Shared/shared_warmup_50583",
+      "branch": "td_error_only",
+      "value": 7376.0,
+      "source": "local/Krull-seed1000205-queue-9a0f1a6c92744f2692201e0f1a1ca16d_td_error_only",
+      "created": "2026-12-28T02:56:52.695223+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 6050,
+      "warmup": "ckpt/Krull-6050_Shared/shared_warmup_50452",
+      "branch": "add",
+      "value": 7180.5,
+      "source": "local/Krull-seed6050-queue-050209e048bd45d599bcdc1b5535d3b0_add",
+      "created": "2026-12-23T01:47:43.735860+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 6050,
+      "warmup": "ckpt/Krull-6050_Shared/shared_warmup_50452",
+      "branch": "td_error_only",
+      "value": 7048.0,
+      "source": "local/Krull-seed6050-queue-257ad4202121488fa971707187a2bddc_td_error_only",
+      "created": "2026-12-26T07:48:44.570157+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 6050,
+      "warmup": "ckpt/Krull-6050_Shared/shared_warmup_50452",
+      "branch": "randomneighor",
+      "value": 7595.0,
+      "source": "local/Krull-seed6050-queue-4641c19bea1a448ea5c1cdfa606a9e87_randomneighor",
+      "created": "2026-12-25T12:21:18.437007+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 6050,
+      "warmup": "ckpt/Krull-6050_Shared/shared_warmup_50452",
+      "branch": "value",
+      "value": 6762.5,
+      "source": "local/Krull-seed6050-queue-7cc35bc3637a4c73ac9df16c947e04ff_value",
+      "created": "2026-12-23T21:52:47.140503+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 6050,
+      "warmup": "ckpt/Krull-6050_Shared/shared_warmup_50452",
+      "branch": "separate",
+      "value": 6114.0,
+      "source": "local/Krull-seed6050-queue-bcabdcd417fe4b029817db1788c080de_separate",
+      "created": "2026-12-31T00:59:59.449808+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 6050,
+      "warmup": "ckpt/Krull-6050_Shared/shared_warmup_50452",
+      "branch": "target1",
+      "value": 7074.0,
+      "source": "local/Krull-seed6050-queue-c5a5478cbff2437b85ed70bcde8e6c81_target1",
+      "created": "2026-12-24T16:48:55.506067+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 6070,
+      "warmup": "ckpt/Krull-6070_Shared/shared_warmup_51367",
+      "branch": "target1",
+      "value": 6473.0,
+      "source": "local/Krull-seed6070-queue-13464ae9865b49f288b6323890c8d595_target1",
+      "created": "2026-12-24T17:32:13.650601+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 6070,
+      "warmup": "ckpt/Krull-6070_Shared/shared_warmup_51367",
+      "branch": "randomneighor",
+      "value": 7196.0,
+      "source": "local/Krull-seed6070-queue-959a44035da44dc7928066d550535187_randomneighor",
+      "created": "2026-12-25T12:49:19.424654+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 6070,
+      "warmup": "ckpt/Krull-6070_Shared/shared_warmup_51367",
+      "branch": "separate",
+      "value": 7595.0,
+      "source": "local/Krull-seed6070-queue-9a20ba7a351d445fa058ebacc09fc08c_separate",
+      "created": "2026-12-31T01:01:28.158102+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 6070,
+      "warmup": "ckpt/Krull-6070_Shared/shared_warmup_51367",
+      "branch": "td_error_only",
+      "value": 7138.0,
+      "source": "local/Krull-seed6070-queue-c686dda5d9d84861bb415e7afae8a08f_td_error_only",
+      "created": "2026-12-26T08:10:56.136105+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 6070,
+      "warmup": "ckpt/Krull-6070_Shared/shared_warmup_51367",
+      "branch": "add",
+      "value": 6235.5,
+      "source": "local/Krull-seed6070-queue-c7c42fbd61eb4c0ca44fe13ec3745ba1_add",
+      "created": "2026-12-23T03:01:54.309949+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 6070,
+      "warmup": "ckpt/Krull-6070_Shared/shared_warmup_51367",
+      "branch": "value",
+      "value": 6235.0,
+      "source": "local/Krull-seed6070-queue-c8d1eac0a2514d03bf791cacc5ce2dbf_value",
+      "created": "2026-12-23T22:21:58.300499+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 7000,
+      "warmup": "ckpt/Krull-7000_Shared/shared_warmup_51060",
+      "branch": "separate",
+      "value": 6998.0,
+      "source": "local/Krull-seed7000-queue-65378fe3ad8648928a00eaae3ff2e0c5_separate",
+      "created": "2026-12-31T01:21:58.088848+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 7000,
+      "warmup": "ckpt/Krull-7000_Shared/shared_warmup_51060",
+      "branch": "value",
+      "value": 5754.5,
+      "source": "local/Krull-seed7000-queue-7c0e305ae5534366adb1fd8544ad97bd_value",
+      "created": "2026-12-23T22:46:32.658443+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 7000,
+      "warmup": "ckpt/Krull-7000_Shared/shared_warmup_51060",
+      "branch": "add",
+      "value": 5634.5,
+      "source": "local/Krull-seed7000-queue-9701bc40ef7a41eba80002a5fc909229_add",
+      "created": "2026-12-23T03:50:52.205206+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 7000,
+      "warmup": "ckpt/Krull-7000_Shared/shared_warmup_51060",
+      "branch": "target1",
+      "value": 5916.5,
+      "source": "local/Krull-seed7000-queue-97109168673c4c31bceb64ff21a83019_target1",
+      "created": "2026-12-24T18:02:37.087513+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 7000,
+      "warmup": "ckpt/Krull-7000_Shared/shared_warmup_51060",
+      "branch": "randomneighor",
+      "value": 6638.0,
+      "source": "local/Krull-seed7000-queue-deda13fcbe68402c85314b20c333d26a_randomneighor",
+      "created": "2026-12-25T13:21:43.670231+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 7000,
+      "warmup": "ckpt/Krull-7000_Shared/shared_warmup_51060",
+      "branch": "td_error_only",
+      "value": 6008.5,
+      "source": "local/Krull-seed7000-queue-e5ff3ee5c4d640b68333419f6516037f_td_error_only",
+      "created": "2026-12-26T09:06:35.776644+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 7020,
+      "warmup": "ckpt/Krull-7020_Shared/shared_warmup_50529",
+      "branch": "randomneighor",
+      "value": 6756.0,
+      "source": "local/Krull-seed7020-queue-35664a885033489da2c03099b511da76_randomneighor",
+      "created": "2026-12-25T13:56:36.801271+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 7020,
+      "warmup": "ckpt/Krull-7020_Shared/shared_warmup_50529",
+      "branch": "add",
+      "value": 6403.5,
+      "source": "local/Krull-seed7020-queue-3c98e766fc474245a08d4c8ee27c0996_add",
+      "created": "2026-12-23T04:13:37.759253+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 7020,
+      "warmup": "ckpt/Krull-7020_Shared/shared_warmup_50529",
+      "branch": "value",
+      "value": 7116.0,
+      "source": "local/Krull-seed7020-queue-72d9d0a76ea24de3a2dd16df4b27b155_value",
+      "created": "2026-12-23T23:37:41.527902+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 7020,
+      "warmup": "ckpt/Krull-7020_Shared/shared_warmup_50529",
+      "branch": "td_error_only",
+      "value": 6525.0,
+      "source": "local/Krull-seed7020-queue-b175bd4a23fa4a58a2243c50b5b05091_td_error_only",
+      "created": "2026-12-26T09:37:18.416698+00:00"
+    },
+    {
+      "game": "Krull",
+      "seed": 7020,
+      "warmup": "ckpt/Krull-7020_Shared/shared_warmup_50529",
+      "branch": "target1",
+      "value": 7279.0,
+      "source": "local/Krull-seed7020-queue-d1b6976874d84c928eef9d06c05a97fd_target1",
+      "created": "2026-12-24T18:29:54.792869+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000195,
+      "warmup": "ckpt/MsPacman-seed1000195-queue-8d71ff30aa1f40ee9e79bb67f90fecf9_collector_Shared/shared_warmup_50687",
+      "branch": "td_error_only",
+      "value": 1900.5,
+      "source": "local/MsPacman-seed1000195-queue-9b19b4f787904dc48da116d939fd05a0_td_error_only",
+      "created": "2026-12-28T03:48:43.386481+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000195,
+      "warmup": "ckpt/MsPacman-seed1000195-queue-8d71ff30aa1f40ee9e79bb67f90fecf9_collector_Shared/shared_warmup_50687",
+      "branch": "value",
+      "value": 2418.5,
+      "source": "local/MsPacman-seed1000195-queue-aa5a310ccb6a4cae8c15a0a6764924d5_value",
+      "created": "2026-12-27T08:45:55.835084+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000195,
+      "warmup": "ckpt/MsPacman-seed1000195-queue-8d71ff30aa1f40ee9e79bb67f90fecf9_collector_Shared/shared_warmup_50687",
+      "branch": "retrieval",
+      "value": 2290.0,
+      "source": "local/MsPacman-seed1000195-queue-d0168d719d9647e498b25ad872226b18_retrieval",
+      "created": "2026-12-26T20:26:08.499751+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000195,
+      "warmup": "ckpt/MsPacman-seed1000195-queue-8d71ff30aa1f40ee9e79bb67f90fecf9_collector_Shared/shared_warmup_50687",
+      "branch": "target1",
+      "value": 2378.5,
+      "source": "local/MsPacman-seed1000195-queue-d63bc65496c143e3b344a3dd063d86b1_target1",
+      "created": "2026-12-27T14:37:15.334851+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000195,
+      "warmup": "ckpt/MsPacman-seed1000195-queue-8d71ff30aa1f40ee9e79bb67f90fecf9_collector_Shared/shared_warmup_50687",
+      "branch": "randomneighor",
+      "value": 1681.5,
+      "source": "local/MsPacman-seed1000195-queue-db34adffa8dd4de987aaf78f7341e6f5_randomneighor",
+      "created": "2026-12-27T20:50:30.477445+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000195,
+      "warmup": "ckpt/MsPacman-seed1000195-queue-8d71ff30aa1f40ee9e79bb67f90fecf9_collector_Shared/shared_warmup_50687",
+      "branch": "add",
+      "value": 1869.0,
+      "source": "local/MsPacman-seed1000195-queue-fbb6bab5b5874b86b43a6b70ebacb7ba_add",
+      "created": "2026-12-27T02:38:09.468736+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000196,
+      "warmup": "ckpt/MsPacman-seed1000196-queue-2174d89f61294e338ba553f83b8b42ad_collector_Shared/shared_warmup_50198",
+      "branch": "add",
+      "value": 1383.5,
+      "source": "local/MsPacman-seed1000196-queue-043406e1ea874251893f700b15000ab9_add",
+      "created": "2026-12-27T03:48:28.062031+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000196,
+      "warmup": "ckpt/MsPacman-seed1000196-queue-2174d89f61294e338ba553f83b8b42ad_collector_Shared/shared_warmup_50198",
+      "branch": "retrieval",
+      "value": 1660.5,
+      "source": "local/MsPacman-seed1000196-queue-11d545eb45ab486eb9b7dbd83b2284aa_retrieval",
+      "created": "2026-12-26T21:33:57.354282+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000196,
+      "warmup": "ckpt/MsPacman-seed1000196-queue-2174d89f61294e338ba553f83b8b42ad_collector_Shared/shared_warmup_50198",
+      "branch": "value",
+      "value": 1892.5,
+      "source": "local/MsPacman-seed1000196-queue-3c8a9c8266064a4191ad8c89bc067185_value",
+      "created": "2026-12-27T09:48:38.288548+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000196,
+      "warmup": "ckpt/MsPacman-seed1000196-queue-2174d89f61294e338ba553f83b8b42ad_collector_Shared/shared_warmup_50198",
+      "branch": "randomneighor",
+      "value": 1601.0,
+      "source": "local/MsPacman-seed1000196-queue-5e10502a85094daab08ec83445c7971d_randomneighor",
+      "created": "2026-12-27T21:44:29.684465+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000196,
+      "warmup": "ckpt/MsPacman-seed1000196-queue-2174d89f61294e338ba553f83b8b42ad_collector_Shared/shared_warmup_50198",
+      "branch": "td_error_only",
+      "value": 1437.0,
+      "source": "local/MsPacman-seed1000196-queue-78e888b0808a4cd9bb081320af1201bc_td_error_only",
+      "created": "2026-12-28T03:58:42.983905+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000196,
+      "warmup": "ckpt/MsPacman-seed1000196-queue-2174d89f61294e338ba553f83b8b42ad_collector_Shared/shared_warmup_50198",
+      "branch": "target1",
+      "value": 2194.5,
+      "source": "local/MsPacman-seed1000196-queue-9df8579dba3f462bb8c69438389f5895_target1",
+      "created": "2026-12-27T15:43:48.636688+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000197,
+      "warmup": "ckpt/MsPacman-seed1000197-queue-09e1483ea7ff4b229ba077a652e72ed6_collector_Shared/shared_warmup_50011",
+      "branch": "td_error_only",
+      "value": 2153.0,
+      "source": "local/MsPacman-seed1000197-queue-003d93d0c56743e381f3e64639bfa0b2_td_error_only",
+      "created": "2026-12-28T04:58:50.813131+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000197,
+      "warmup": "ckpt/MsPacman-seed1000197-queue-09e1483ea7ff4b229ba077a652e72ed6_collector_Shared/shared_warmup_50011",
+      "branch": "retrieval",
+      "value": 1740.0,
+      "source": "local/MsPacman-seed1000197-queue-1cab006b82754c558ab4ccf748046e7a_retrieval",
+      "created": "2026-12-26T21:48:08.870006+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000197,
+      "warmup": "ckpt/MsPacman-seed1000197-queue-09e1483ea7ff4b229ba077a652e72ed6_collector_Shared/shared_warmup_50011",
+      "branch": "value",
+      "value": 2246.0,
+      "source": "local/MsPacman-seed1000197-queue-3f1cfd4094de49149941e313ddc5f2b3_value",
+      "created": "2026-12-27T10:00:00.598980+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000197,
+      "warmup": "ckpt/MsPacman-seed1000197-queue-09e1483ea7ff4b229ba077a652e72ed6_collector_Shared/shared_warmup_50011",
+      "branch": "randomneighor",
+      "value": 1947.5,
+      "source": "local/MsPacman-seed1000197-queue-93997e6d69ed462f8f47adb07cc7f3e7_randomneighor",
+      "created": "2026-12-27T21:54:20.999524+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000197,
+      "warmup": "ckpt/MsPacman-seed1000197-queue-09e1483ea7ff4b229ba077a652e72ed6_collector_Shared/shared_warmup_50011",
+      "branch": "target1",
+      "value": 2376.5,
+      "source": "local/MsPacman-seed1000197-queue-a2f7fe6034cb4d558467ade2e87c6193_target1",
+      "created": "2026-12-27T15:45:05.747798+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 1000197,
+      "warmup": "ckpt/MsPacman-seed1000197-queue-09e1483ea7ff4b229ba077a652e72ed6_collector_Shared/shared_warmup_50011",
+      "branch": "add",
+      "value": 2298.0,
+      "source": "local/MsPacman-seed1000197-queue-c43f48afd6464db7a8403d3e5d909c7c_add",
+      "created": "2026-12-27T03:53:54.355805+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 6010,
+      "warmup": "ckpt/MsPacman-seed6010-queue-ff0a2c288c8148dd846c4988e91e4503_collector_Shared/shared_warmup_50159",
+      "branch": "target1",
+      "value": 1657.0,
+      "source": "local/MsPacman-seed6010-queue-3b198e7ffbcc4dbb8f679b6adc70cd21_target1",
+      "created": "2026-12-24T18:48:31.264036+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 6010,
+      "warmup": "ckpt/MsPacman-seed6010-queue-ff0a2c288c8148dd846c4988e91e4503_collector_Shared/shared_warmup_50159",
+      "branch": "td_error_only",
+      "value": 1838.5,
+      "source": "local/MsPacman-seed6010-queue-6594f099cd894a77ab48404809af50f1_td_error_only",
+      "created": "2026-12-26T09:51:05.288400+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 6010,
+      "warmup": "ckpt/MsPacman-seed6010-queue-ff0a2c288c8148dd846c4988e91e4503_collector_Shared/shared_warmup_50159",
+      "branch": "value",
+      "value": 2474.5,
+      "source": "local/MsPacman-seed6010-queue-7c64d996a486434a9c04b75416a89732_value",
+      "created": "2026-12-23T23:55:03.432361+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 6010,
+      "warmup": "ckpt/MsPacman-seed6010-queue-ff0a2c288c8148dd846c4988e91e4503_collector_Shared/shared_warmup_50159",
+      "branch": "randomneighor",
+      "value": 2379.0,
+      "source": "local/MsPacman-seed6010-queue-c8b0a840298747d68bdeba0024ae6211_randomneighor",
+      "created": "2026-12-25T14:22:47.047246+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 6010,
+      "warmup": "ckpt/MsPacman-seed6010-queue-ff0a2c288c8148dd846c4988e91e4503_collector_Shared/shared_warmup_50159",
+      "branch": "add",
+      "value": 2015.5,
+      "source": "local/MsPacman-seed6010-queue-e216e3c0a35a4a20a3e4051835ccd061_add",
+      "created": "2026-12-23T05:06:46.735253+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 6020,
+      "warmup": "ckpt/MsPacman-seed6020-queue-4d9ccc7bd75546b68014dcf552c9b4f0_collector_Shared/shared_warmup_50388",
+      "branch": "randomneighor",
+      "value": 2428.5,
+      "source": "local/MsPacman-seed6020-queue-3b8d87611f274d3083d87bebb2ed5e7d_randomneighor",
+      "created": "2026-12-25T14:52:12.622930+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 6020,
+      "warmup": "ckpt/MsPacman-seed6020-queue-4d9ccc7bd75546b68014dcf552c9b4f0_collector_Shared/shared_warmup_50388",
+      "branch": "td_error_only",
+      "value": 3092.5,
+      "source": "local/MsPacman-seed6020-queue-65d3a57314454cb2a829fe0f0fa83e11_td_error_only",
+      "created": "2026-12-26T10:11:39.889251+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 6020,
+      "warmup": "ckpt/MsPacman-seed6020-queue-4d9ccc7bd75546b68014dcf552c9b4f0_collector_Shared/shared_warmup_50388",
+      "branch": "add",
+      "value": 3111.5,
+      "source": "local/MsPacman-seed6020-queue-6daa7bfc28cb42d9accc54e6c557b0c9_add",
+      "created": "2026-12-23T05:56:31.520627+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 6020,
+      "warmup": "ckpt/MsPacman-seed6020-queue-4d9ccc7bd75546b68014dcf552c9b4f0_collector_Shared/shared_warmup_50388",
+      "branch": "target1",
+      "value": 2566.0,
+      "source": "local/MsPacman-seed6020-queue-9f9993961ecb42009b03113971c09daa_target1",
+      "created": "2026-12-24T19:29:56.419951+00:00"
+    },
+    {
+      "game": "MsPacman",
+      "seed": 6020,
+      "warmup": "ckpt/MsPacman-seed6020-queue-4d9ccc7bd75546b68014dcf552c9b4f0_collector_Shared/shared_warmup_50388",
+      "branch": "value",
+      "value": 2050.0,
+      "source": "local/MsPacman-seed6020-queue-f601ce71f9fc4989bb3ec240c669b873_value",
+      "created": "2026-12-24T00:25:05.263140+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000015,
+      "warmup": "ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+      "branch": "target1",
+      "value": -5.5,
+      "source": "local/Pong-seed1000015-queue-1c48e8e7b6c24cc0be8ef1b03ee55996_target1",
+      "created": "2026-12-24T19:58:32.633872+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000015,
+      "warmup": "ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+      "branch": "add",
+      "value": 4.1,
+      "source": "local/Pong-seed1000015-queue-527f6fecd9c44eea9fe370715fbc5fbf_add",
+      "created": "2026-12-23T06:19:37.654697+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000015,
+      "warmup": "ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+      "branch": "randomneighor",
+      "value": -0.4,
+      "source": "local/Pong-seed1000015-queue-7ff9ddd3f7a34d079a0b46618d1ec370_randomneighor",
+      "created": "2026-12-25T15:24:48.847591+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000015,
+      "warmup": "ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+      "branch": "value",
+      "value": -5.1,
+      "source": "local/Pong-seed1000015-queue-834e4f1db6c84f46afd3b395654cbb73_value",
+      "created": "2026-12-24T00:49:56.270939+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000015,
+      "warmup": "ckpt/Pong-seed1000015-queue-e745df66990145a5ac0410369e036925_collector_Shared/shared_warmup_51691",
+      "branch": "td_error_only",
+      "value": -6.65,
+      "source": "local/Pong-seed1000015-queue-bd77c8c72b964ea091724eda3eed6bc6_td_error_only",
+      "created": "2026-12-26T11:08:52.826839+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000017,
+      "warmup": "ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+      "branch": "td_error_only",
+      "value": 16.55,
+      "source": "local/Pong-seed1000017-queue-4098cafadc864595bff37dc7938b319b_td_error_only",
+      "created": "2026-12-26T11:42:17.668308+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000017,
+      "warmup": "ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+      "branch": "randomneighor",
+      "value": 9.85,
+      "source": "local/Pong-seed1000017-queue-7d31be3b452b4d7095b923c8064e2bc4_randomneighor",
+      "created": "2026-12-25T16:02:21.956755+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000017,
+      "warmup": "ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+      "branch": "value",
+      "value": 19.5,
+      "source": "local/Pong-seed1000017-queue-d4498125e2184d7993bd631064cb24f1_value",
+      "created": "2026-12-24T01:44:02.255676+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000017,
+      "warmup": "ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+      "branch": "target1",
+      "value": 4.2,
+      "source": "local/Pong-seed1000017-queue-e1b6a7a4bb5746d1bc164977ead17cc4_target1",
+      "created": "2026-12-24T20:28:00.797493+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000017,
+      "warmup": "ckpt/Pong-seed1000017-queue-8d84f9b3719d4ecdb4c64c0bc9e5b684_collector_Shared/shared_warmup_50274",
+      "branch": "add",
+      "value": 10.65,
+      "source": "local/Pong-seed1000017-queue-f0a2043efac045ecab58d5d2745bd8a0_add",
+      "created": "2026-12-23T07:15:30.100077+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000018,
+      "warmup": "ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+      "branch": "td_error_only",
+      "value": 1.3,
+      "source": "local/Pong-seed1000018-queue-00f6a02840f7464d95fa4996c0b3400c_td_error_only",
+      "created": "2026-12-26T11:51:38.768625+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000018,
+      "warmup": "ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+      "branch": "add",
+      "value": 6.75,
+      "source": "local/Pong-seed1000018-queue-03315a48de2c448688175f00b8fb1244_add",
+      "created": "2026-12-23T08:00:30.705033+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000018,
+      "warmup": "ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+      "branch": "randomneighor",
+      "value": -3.15,
+      "source": "local/Pong-seed1000018-queue-0dc7727e5ede4f888b6810db0e869d92_randomneighor",
+      "created": "2026-12-25T16:23:53.360285+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000018,
+      "warmup": "ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+      "branch": "target1",
+      "value": 3.0,
+      "source": "local/Pong-seed1000018-queue-109f64a96f7049799df9debac66ed0a3_target1",
+      "created": "2026-12-24T20:41:42.542175+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000018,
+      "warmup": "ckpt/Pong-seed1000018-queue-299910e20e3547838a555b3041b5cdf5_collector_Shared/shared_warmup_52894",
+      "branch": "value",
+      "value": 5.25,
+      "source": "local/Pong-seed1000018-queue-dca00426b09f4231ae4ca7b4b1864cc7_value",
+      "created": "2026-12-24T01:55:26.370871+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000047,
+      "warmup": "ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+      "branch": "randomneighor",
+      "value": 5.4,
+      "source": "local/Pong-seed1000047-queue-42bf4a8d04934ecfb4b73dc485bddd68_randomneighor",
+      "created": "2026-12-25T16:55:31.925392+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000047,
+      "warmup": "ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+      "branch": "value",
+      "value": 13.85,
+      "source": "local/Pong-seed1000047-queue-92207c1305f04a24a213af855013985b_value",
+      "created": "2026-12-24T02:25:13.248863+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000047,
+      "warmup": "ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+      "branch": "target1",
+      "value": 14.1,
+      "source": "local/Pong-seed1000047-queue-ce3976de58a6451bbf73412c0a70b061_target1",
+      "created": "2026-12-24T21:24:34.122214+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000047,
+      "warmup": "ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+      "branch": "td_error_only",
+      "value": 8.2,
+      "source": "local/Pong-seed1000047-queue-eda2cd3f308647a88f13498bb9894ad0_td_error_only",
+      "created": "2026-12-26T12:13:30.769094+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000047,
+      "warmup": "ckpt/Pong-seed1000047-queue-ad62b8757666491983976eccca0b8640_collector_Shared/shared_warmup_52049",
+      "branch": "add",
+      "value": 2.9,
+      "source": "local/Pong-seed1000047-queue-fbe9e7cb6cca49a3ae5ed274ef132c8f_add",
+      "created": "2026-12-23T08:23:40.321195+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000220,
+      "warmup": "ckpt/Pong-seed1000220-queue-a9caf0a465844cebbc0e6853e5cde709_collector_Shared/shared_warmup_50886",
+      "branch": "value",
+      "value": 13.05,
+      "source": "local/Pong-seed1000220-queue-4a04132e603846b7bad0199899ffacfa_value",
+      "created": "2026-12-29T18:22:46.075584+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000220,
+      "warmup": "ckpt/Pong-seed1000220-queue-a9caf0a465844cebbc0e6853e5cde709_collector_Shared/shared_warmup_50886",
+      "branch": "td_error_only",
+      "value": 11.05,
+      "source": "local/Pong-seed1000220-queue-598fb7e3c4fa41f3961215cab46d39fb_td_error_only",
+      "created": "2026-12-30T06:36:02.362897+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000220,
+      "warmup": "ckpt/Pong-seed1000220-queue-a9caf0a465844cebbc0e6853e5cde709_collector_Shared/shared_warmup_50886",
+      "branch": "randomneighor",
+      "value": 7.25,
+      "source": "local/Pong-seed1000220-queue-5e43757803da47ef996e4db92037af96_randomneighor",
+      "created": "2026-12-30T02:27:45.021764+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000220,
+      "warmup": "ckpt/Pong-seed1000220-queue-a9caf0a465844cebbc0e6853e5cde709_collector_Shared/shared_warmup_50886",
+      "branch": "retrieval",
+      "value": 10.85,
+      "source": "local/Pong-seed1000220-queue-acd493c64bdc45b2b48fc892c6794aba_retrieval",
+      "created": "2026-12-29T10:07:14.216733+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000220,
+      "warmup": "ckpt/Pong-seed1000220-queue-a9caf0a465844cebbc0e6853e5cde709_collector_Shared/shared_warmup_50886",
+      "branch": "add",
+      "value": 12.45,
+      "source": "local/Pong-seed1000220-queue-adbac8c108ff4c90bff7ad420e474405_add",
+      "created": "2026-12-29T14:21:41.229584+00:00"
+    },
+    {
+      "game": "Pong",
+      "seed": 1000220,
+      "warmup": "ckpt/Pong-seed1000220-queue-a9caf0a465844cebbc0e6853e5cde709_collector_Shared/shared_warmup_50886",
+      "branch": "target1",
+      "value": 10.15,
+      "source": "local/Pong-seed1000220-queue-ee376dfa10e847a6ba157d0754572b67_target1",
+      "created": "2026-12-29T22:17:46.728678+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000019,
+      "warmup": "ckpt/Qbert-seed1000019-queue-7b75162c998c454abbf34e05f7dca959_collector_Shared/shared_warmup_50021",
+      "branch": "value",
+      "value": 3426.25,
+      "source": "local/Qbert-seed1000019-queue-0e276a3e79b1484ea3c03ef9be2551a6_value",
+      "created": "2026-12-24T02:52:58.021021+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000019,
+      "warmup": "ckpt/Qbert-seed1000019-queue-7b75162c998c454abbf34e05f7dca959_collector_Shared/shared_warmup_50021",
+      "branch": "add",
+      "value": 2925.0,
+      "source": "local/Qbert-seed1000019-queue-149284dfb4164100b67604ff8dc15b6e_add",
+      "created": "2026-12-23T09:18:20.081998+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000019,
+      "warmup": "ckpt/Qbert-seed1000019-queue-7b75162c998c454abbf34e05f7dca959_collector_Shared/shared_warmup_50021",
+      "branch": "target1",
+      "value": 2568.75,
+      "source": "local/Qbert-seed1000019-queue-79a0193523c14265941142c00da3d6b5_target1",
+      "created": "2026-12-24T21:56:15.663513+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000019,
+      "warmup": "ckpt/Qbert-seed1000019-queue-7b75162c998c454abbf34e05f7dca959_collector_Shared/shared_warmup_50021",
+      "branch": "randomneighor",
+      "value": 2190.0,
+      "source": "local/Qbert-seed1000019-queue-aeab5f6f2c0d41079f88d8c75dadf983_randomneighor",
+      "created": "2026-12-25T17:25:59.577765+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000019,
+      "warmup": "ckpt/Qbert-seed1000019-queue-7b75162c998c454abbf34e05f7dca959_collector_Shared/shared_warmup_50021",
+      "branch": "td_error_only",
+      "value": 2788.75,
+      "source": "local/Qbert-seed1000019-queue-ca554b501a20466b809ab1d80443fd71_td_error_only",
+      "created": "2026-12-26T13:10:23.040630+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000023,
+      "warmup": "ckpt/Qbert-seed1000023-queue-cbe8759bb5a64d55a9ba324e7d54bdcb_collector_Shared/shared_warmup_50586",
+      "branch": "target1",
+      "value": 3812.5,
+      "source": "local/Qbert-seed1000023-queue-444dede492c94f6684f666908100418a_target1",
+      "created": "2026-12-24T22:35:02.737262+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000023,
+      "warmup": "ckpt/Qbert-seed1000023-queue-cbe8759bb5a64d55a9ba324e7d54bdcb_collector_Shared/shared_warmup_50586",
+      "branch": "randomneighor",
+      "value": 3525.0,
+      "source": "local/Qbert-seed1000023-queue-7344bb4039d24cf888ee331c7b154bb7_randomneighor",
+      "created": "2026-12-25T18:01:10.901393+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000023,
+      "warmup": "ckpt/Qbert-seed1000023-queue-cbe8759bb5a64d55a9ba324e7d54bdcb_collector_Shared/shared_warmup_50586",
+      "branch": "td_error_only",
+      "value": 2982.5,
+      "source": "local/Qbert-seed1000023-queue-73709a0913164746be7406691b33d994_td_error_only",
+      "created": "2026-12-26T13:42:20.495331+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000023,
+      "warmup": "ckpt/Qbert-seed1000023-queue-cbe8759bb5a64d55a9ba324e7d54bdcb_collector_Shared/shared_warmup_50586",
+      "branch": "value",
+      "value": 3431.25,
+      "source": "local/Qbert-seed1000023-queue-9317c0357ed943e4b4814e5c0dede36b_value",
+      "created": "2026-12-24T03:45:31.838540+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000023,
+      "warmup": "ckpt/Qbert-seed1000023-queue-cbe8759bb5a64d55a9ba324e7d54bdcb_collector_Shared/shared_warmup_50586",
+      "branch": "add",
+      "value": 3833.75,
+      "source": "local/Qbert-seed1000023-queue-edb78f76099b449aa88a1411c51a0a3a_add",
+      "created": "2026-12-23T09:28:12.499244+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000199,
+      "warmup": "ckpt/Qbert-seed1000199-queue-5fbe0e19c2674341b062753fdab5f575_collector_Shared/shared_warmup_50304",
+      "branch": "td_error_only",
+      "value": 3017.5,
+      "source": "local/Qbert-seed1000199-queue-1c5d90982b5347b89b9dcaecb9e41ba0_td_error_only",
+      "created": "2026-12-30T06:42:22.406103+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000199,
+      "warmup": "ckpt/Qbert-seed1000199-queue-5fbe0e19c2674341b062753fdab5f575_collector_Shared/shared_warmup_50304",
+      "branch": "target1",
+      "value": 2351.25,
+      "source": "local/Qbert-seed1000199-queue-3a2cfd82d209462cab3561eb8d3fa757_target1",
+      "created": "2026-12-29T22:24:10.491527+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000199,
+      "warmup": "ckpt/Qbert-seed1000199-queue-5fbe0e19c2674341b062753fdab5f575_collector_Shared/shared_warmup_50304",
+      "branch": "value",
+      "value": 2608.75,
+      "source": "local/Qbert-seed1000199-queue-4f151b28b300435ab1b42753083c33ab_value",
+      "created": "2026-12-29T18:28:29.800498+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000199,
+      "warmup": "ckpt/Qbert-seed1000199-queue-5fbe0e19c2674341b062753fdab5f575_collector_Shared/shared_warmup_50304",
+      "branch": "add",
+      "value": 2725.0,
+      "source": "local/Qbert-seed1000199-queue-848bb5495779435d8b034029662a771b_add",
+      "created": "2026-12-29T14:14:46.381307+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000199,
+      "warmup": "ckpt/Qbert-seed1000199-queue-5fbe0e19c2674341b062753fdab5f575_collector_Shared/shared_warmup_50304",
+      "branch": "randomneighor",
+      "value": 2311.25,
+      "source": "local/Qbert-seed1000199-queue-8618645aaddc470199694d3c1ecf5439_randomneighor",
+      "created": "2026-12-30T02:28:27.656565+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000199,
+      "warmup": "ckpt/Qbert-seed1000199-queue-5fbe0e19c2674341b062753fdab5f575_collector_Shared/shared_warmup_50304",
+      "branch": "retrieval",
+      "value": 2653.75,
+      "source": "local/Qbert-seed1000199-queue-c2e1e5b1ed7640be8d9c30a7a1789a90_retrieval",
+      "created": "2026-12-29T10:05:06.341219+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000200,
+      "warmup": "ckpt/Qbert-seed1000200-queue-f638a850864944088e63f937f0942289_collector_Shared/shared_warmup_50003",
+      "branch": "retrieval",
+      "value": 2281.25,
+      "source": "local/Qbert-seed1000200-queue-119e58eb1303416f99b778de4bb0de26_retrieval",
+      "created": "2026-12-29T10:26:30.670779+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000200,
+      "warmup": "ckpt/Qbert-seed1000200-queue-f638a850864944088e63f937f0942289_collector_Shared/shared_warmup_50003",
+      "branch": "randomneighor",
+      "value": 2986.25,
+      "source": "local/Qbert-seed1000200-queue-31a05c763fc248f7bc96f9c0ca9be1b6_randomneighor",
+      "created": "2026-12-30T03:54:40.107447+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000200,
+      "warmup": "ckpt/Qbert-seed1000200-queue-f638a850864944088e63f937f0942289_collector_Shared/shared_warmup_50003",
+      "branch": "value",
+      "value": 3125.0,
+      "source": "local/Qbert-seed1000200-queue-384e3254cdc643148e9059e904b41c94_value",
+      "created": "2026-12-29T19:20:37.080292+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000200,
+      "warmup": "ckpt/Qbert-seed1000200-queue-f638a850864944088e63f937f0942289_collector_Shared/shared_warmup_50003",
+      "branch": "td_error_only",
+      "value": 2411.25,
+      "source": "local/Qbert-seed1000200-queue-5275338d5f734091b2fe7c855b7d2123_td_error_only",
+      "created": "2026-12-30T08:41:02.559042+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000200,
+      "warmup": "ckpt/Qbert-seed1000200-queue-f638a850864944088e63f937f0942289_collector_Shared/shared_warmup_50003",
+      "branch": "add",
+      "value": 1972.5,
+      "source": "local/Qbert-seed1000200-queue-90f6238c52e34d71a19abab043402c30_add",
+      "created": "2026-12-29T14:53:29.812795+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000200,
+      "warmup": "ckpt/Qbert-seed1000200-queue-f638a850864944088e63f937f0942289_collector_Shared/shared_warmup_50003",
+      "branch": "target1",
+      "value": 2918.75,
+      "source": "local/Qbert-seed1000200-queue-c384eeaea8f04d93934ce0a033cd8bba_target1",
+      "created": "2026-12-29T23:31:33.073198+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000208,
+      "warmup": "ckpt/Qbert-seed1000208-queue-4e25288bf69c4b8c8e6101e4cad67d78_collector_Shared/shared_warmup_50113",
+      "branch": "value",
+      "value": 2132.5,
+      "source": "local/Qbert-seed1000208-queue-181688e2a85848dfbc71c1396dc2e127_value",
+      "created": "2026-12-29T19:24:37.648670+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000208,
+      "warmup": "ckpt/Qbert-seed1000208-queue-4e25288bf69c4b8c8e6101e4cad67d78_collector_Shared/shared_warmup_50113",
+      "branch": "retrieval",
+      "value": 2975.0,
+      "source": "local/Qbert-seed1000208-queue-3c80cd42110a4a869704f13076899c01_retrieval",
+      "created": "2026-12-29T10:29:10.494671+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000208,
+      "warmup": "ckpt/Qbert-seed1000208-queue-4e25288bf69c4b8c8e6101e4cad67d78_collector_Shared/shared_warmup_50113",
+      "branch": "randomneighor",
+      "value": 3201.25,
+      "source": "local/Qbert-seed1000208-queue-778291dc49c8495a8180747cde44f5fa_randomneighor",
+      "created": "2026-12-30T04:06:39.037109+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000208,
+      "warmup": "ckpt/Qbert-seed1000208-queue-4e25288bf69c4b8c8e6101e4cad67d78_collector_Shared/shared_warmup_50113",
+      "branch": "td_error_only",
+      "value": 2791.25,
+      "source": "local/Qbert-seed1000208-queue-ba61571450b949479155f74b1cd27fdd_td_error_only",
+      "created": "2026-12-30T10:06:25.597903+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000208,
+      "warmup": "ckpt/Qbert-seed1000208-queue-4e25288bf69c4b8c8e6101e4cad67d78_collector_Shared/shared_warmup_50113",
+      "branch": "target1",
+      "value": 2818.75,
+      "source": "local/Qbert-seed1000208-queue-db6ad9d927264255a34a8852e5bc51fa_target1",
+      "created": "2026-12-29T23:39:57.844664+00:00"
+    },
+    {
+      "game": "Qbert",
+      "seed": 1000208,
+      "warmup": "ckpt/Qbert-seed1000208-queue-4e25288bf69c4b8c8e6101e4cad67d78_collector_Shared/shared_warmup_50113",
+      "branch": "add",
+      "value": 3588.75,
+      "source": "local/Qbert-seed1000208-queue-e6aa4a389f654dcfb0b2f35315f47e73_add",
+      "created": "2026-12-29T14:56:49.196419+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000034,
+      "warmup": "ckpt/UpNDown-seed1000034-queue-16f3c7e2e9dc47e48253665b7b5d5fbd_collector_Shared/shared_warmup_50859",
+      "branch": "add",
+      "value": 7255.0,
+      "source": "local/UpNDown-seed1000034-queue-2c5fc9aaeb464f40a18ba40a1bad1147_add",
+      "created": "2026-12-23T10:30:15.213409+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000034,
+      "warmup": "ckpt/UpNDown-seed1000034-queue-16f3c7e2e9dc47e48253665b7b5d5fbd_collector_Shared/shared_warmup_50859",
+      "branch": "td_error_only",
+      "value": 7417.5,
+      "source": "local/UpNDown-seed1000034-queue-363829a2e0a347d3b1be08b3fd10978e_td_error_only",
+      "created": "2026-12-26T14:18:20.563049+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000034,
+      "warmup": "ckpt/UpNDown-seed1000034-queue-16f3c7e2e9dc47e48253665b7b5d5fbd_collector_Shared/shared_warmup_50859",
+      "branch": "value",
+      "value": 7162.0,
+      "source": "local/UpNDown-seed1000034-queue-5981e4d5419e4e049f1d774aafa13726_value",
+      "created": "2026-12-24T04:28:52.024457+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000034,
+      "warmup": "ckpt/UpNDown-seed1000034-queue-16f3c7e2e9dc47e48253665b7b5d5fbd_collector_Shared/shared_warmup_50859",
+      "branch": "randomneighor",
+      "value": 9450.5,
+      "source": "local/UpNDown-seed1000034-queue-6fc9d62b15f54e6d8914e359c037b7a0_randomneighor",
+      "created": "2026-12-25T19:00:01.476158+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000034,
+      "warmup": "ckpt/UpNDown-seed1000034-queue-16f3c7e2e9dc47e48253665b7b5d5fbd_collector_Shared/shared_warmup_50859",
+      "branch": "target1",
+      "value": 7358.5,
+      "source": "local/UpNDown-seed1000034-queue-f1e21595628b4ed2842e377a97834177_target1",
+      "created": "2026-12-24T23:22:52.251723+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000035,
+      "warmup": "ckpt/UpNDown-seed1000035-queue-692fc5dfd5b643858a9d6c4f2c9ea962_collector_Shared/shared_warmup_50069",
+      "branch": "td_error_only",
+      "value": 3369.0,
+      "source": "local/UpNDown-seed1000035-queue-406fac0380ff4677b449204eae7d5c72_td_error_only",
+      "created": "2026-12-26T15:17:49.814283+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000035,
+      "warmup": "ckpt/UpNDown-seed1000035-queue-692fc5dfd5b643858a9d6c4f2c9ea962_collector_Shared/shared_warmup_50069",
+      "branch": "value",
+      "value": 4021.5,
+      "source": "local/UpNDown-seed1000035-queue-686778a0db0144a8bba7cd1e651b9c27_value",
+      "created": "2026-12-24T05:00:28.915641+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000035,
+      "warmup": "ckpt/UpNDown-seed1000035-queue-692fc5dfd5b643858a9d6c4f2c9ea962_collector_Shared/shared_warmup_50069",
+      "branch": "add",
+      "value": 4937.5,
+      "source": "local/UpNDown-seed1000035-queue-a93f528dd35b40d6a3d3a399d652cb43_add",
+      "created": "2026-12-23T11:28:52.420897+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000035,
+      "warmup": "ckpt/UpNDown-seed1000035-queue-692fc5dfd5b643858a9d6c4f2c9ea962_collector_Shared/shared_warmup_50069",
+      "branch": "target1",
+      "value": 4391.5,
+      "source": "local/UpNDown-seed1000035-queue-d3c919af25a048ad8a664c1a90cadeed_target1",
+      "created": "2026-12-24T23:56:00.333498+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000035,
+      "warmup": "ckpt/UpNDown-seed1000035-queue-692fc5dfd5b643858a9d6c4f2c9ea962_collector_Shared/shared_warmup_50069",
+      "branch": "randomneighor",
+      "value": 4168.5,
+      "source": "local/UpNDown-seed1000035-queue-edecafa2e9af4657a8e6fdbdc45d31f6_randomneighor",
+      "created": "2026-12-25T19:31:05.821780+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000037,
+      "warmup": "ckpt/UpNDown-seed1000037-queue-80b8b58aa2444c168f177b20bfb2b2e4_collector_Shared/shared_warmup_50098",
+      "branch": "value",
+      "value": 12192.0,
+      "source": "local/UpNDown-seed1000037-queue-4db05792668d41c5ac0fbf4573aced4e_value",
+      "created": "2026-12-24T05:54:21.457633+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000037,
+      "warmup": "ckpt/UpNDown-seed1000037-queue-80b8b58aa2444c168f177b20bfb2b2e4_collector_Shared/shared_warmup_50098",
+      "branch": "add",
+      "value": 13384.0,
+      "source": "local/UpNDown-seed1000037-queue-be2314830b4942278cc32e4672609c68_add",
+      "created": "2026-12-23T11:37:54.846007+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000037,
+      "warmup": "ckpt/UpNDown-seed1000037-queue-80b8b58aa2444c168f177b20bfb2b2e4_collector_Shared/shared_warmup_50098",
+      "branch": "target1",
+      "value": 14375.5,
+      "source": "local/UpNDown-seed1000037-queue-c79ab79c7b2b48eda8bdde0ca8dd0bd7_target1",
+      "created": "2026-12-25T00:34:15.981689+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000037,
+      "warmup": "ckpt/UpNDown-seed1000037-queue-80b8b58aa2444c168f177b20bfb2b2e4_collector_Shared/shared_warmup_50098",
+      "branch": "td_error_only",
+      "value": 11581.5,
+      "source": "local/UpNDown-seed1000037-queue-ef6bdad2fdf44e40a642be45397dd890_td_error_only",
+      "created": "2026-12-26T15:51:00.796998+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000037,
+      "warmup": "ckpt/UpNDown-seed1000037-queue-80b8b58aa2444c168f177b20bfb2b2e4_collector_Shared/shared_warmup_50098",
+      "branch": "randomneighor",
+      "value": 12128.5,
+      "source": "local/UpNDown-seed1000037-queue-fb6fb21aa7ce468f9a885eb30344b7fd_randomneighor",
+      "created": "2026-12-25T20:07:18.688644+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000213,
+      "warmup": "ckpt/UpNDown-seed1000213-queue-ae83c072f2c440968e2c0fc73c42db19_collector_Shared/shared_warmup_50185",
+      "branch": "target1",
+      "value": 6772.0,
+      "source": "local/UpNDown-seed1000213-queue-2bb866be502d4c7eb93111df1f5f5e50_target1",
+      "created": "2026-12-30T00:16:31.469222+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000213,
+      "warmup": "ckpt/UpNDown-seed1000213-queue-ae83c072f2c440968e2c0fc73c42db19_collector_Shared/shared_warmup_50185",
+      "branch": "add",
+      "value": 5318.0,
+      "source": "local/UpNDown-seed1000213-queue-35ed9df93d174bfdb297f2797459923f_add",
+      "created": "2026-12-29T15:29:49.974579+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000213,
+      "warmup": "ckpt/UpNDown-seed1000213-queue-ae83c072f2c440968e2c0fc73c42db19_collector_Shared/shared_warmup_50185",
+      "branch": "retrieval",
+      "value": 7526.5,
+      "source": "local/UpNDown-seed1000213-queue-3ee7bc4975c14ec4a693830b75b6df06_retrieval",
+      "created": "2026-12-29T10:57:03.841105+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000213,
+      "warmup": "ckpt/UpNDown-seed1000213-queue-ae83c072f2c440968e2c0fc73c42db19_collector_Shared/shared_warmup_50185",
+      "branch": "value",
+      "value": 7299.5,
+      "source": "local/UpNDown-seed1000213-queue-a4fb6b930005445e86c82800217b6927_value",
+      "created": "2026-12-29T19:59:24.478124+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000213,
+      "warmup": "ckpt/UpNDown-seed1000213-queue-ae83c072f2c440968e2c0fc73c42db19_collector_Shared/shared_warmup_50185",
+      "branch": "randomneighor",
+      "value": 6899.5,
+      "source": "local/UpNDown-seed1000213-queue-d6f990222f424f16a6adc9219e40f5f0_randomneighor",
+      "created": "2026-12-30T04:31:51.186991+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 1000213,
+      "warmup": "ckpt/UpNDown-seed1000213-queue-ae83c072f2c440968e2c0fc73c42db19_collector_Shared/shared_warmup_50185",
+      "branch": "td_error_only",
+      "value": 7860.5,
+      "source": "local/UpNDown-seed1000213-queue-fc1783472eaa4656a7f443657db912ea_td_error_only",
+      "created": "2026-12-30T10:11:40.143039+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 6030,
+      "warmup": "ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+      "branch": "target1",
+      "value": 9755.5,
+      "source": "local/UpNDown-seed6030-queue-0342995f05384aa69607b233fef7626f_target1",
+      "created": "2026-12-24T22:42:25.967796+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 6030,
+      "warmup": "ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+      "branch": "value",
+      "value": 8241.0,
+      "source": "local/UpNDown-seed6030-queue-0cfe01c93bef4f3ca455176a56e17146_value",
+      "created": "2026-12-24T04:02:28.113202+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 6030,
+      "warmup": "ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+      "branch": "randomneighor",
+      "value": 5704.0,
+      "source": "local/UpNDown-seed6030-queue-1c3ec1d751e04f688e883b69890465c2_randomneighor",
+      "created": "2026-12-25T18:30:59.640254+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 6030,
+      "warmup": "ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+      "branch": "add",
+      "value": 5999.5,
+      "source": "local/UpNDown-seed6030-queue-c9f12253afbb4c818a0814ab44b40693_add",
+      "created": "2026-12-23T10:11:19.803791+00:00"
+    },
+    {
+      "game": "UpNDown",
+      "seed": 6030,
+      "warmup": "ckpt/UpNDown-6030_Shared/shared_warmup_50056",
+      "branch": "td_error_only",
+      "value": 7140.5,
+      "source": "local/UpNDown-seed6030-queue-e8a6c40eef92473faafc58d1b6b753cb_td_error_only",
+      "created": "2026-12-26T13:58:42.873275+00:00"
+    }
+  ]
+}
