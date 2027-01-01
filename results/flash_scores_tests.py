@@ -303,9 +303,15 @@ class WorkflowTests(unittest.TestCase):
         self.assertFalse(dest.exists())
         paper.main(['--input', str(self.path), '--preview-dir', str(dest), '--ablation-only'])
         tex = (dest / 'FLASH.tex').read_text()
-        self.assertEqual(tex.count('Games / runs & 1 / 1'), 2)
+        main = tex.split(paper.MAIN_BEGIN_MARKER)[1].split(paper.MAIN_END_MARKER)[0]
+        rows = [line.split(' & ')[0] for line in main.splitlines() if ' & ' in line]
+        self.assertEqual(rows[0], 'Metric')
+        self.assertEqual(tuple(map(paper.metric_name, rows[1:])), paper.METRICS)
+        appendix = tex.split(paper.APPENDIX_BEGIN)[1].split(paper.APPENDIX_END)[0]
+        self.assertIn('Games / runs & 1 / 1', appendix)
+        self.assertIn('Alien & -3 &', appendix)
         self.assertEqual(tex.count(r'\shortstack[r]{Separate\\replay}'), 2)
-        self.assertNotIn('777 &', tex.split('% BEGIN AUTO APPENDIX ABLATION')[1].split('% END AUTO')[0])
+        self.assertNotIn('777 &', appendix)
         self.assertFalse((dest / 'experiment').exists())
 
     def test_storm_only_preserves_other_columns_and_graph_pairs(self):

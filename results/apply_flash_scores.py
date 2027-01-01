@@ -300,19 +300,8 @@ METRICS = ('#Superhuman', 'Mean', 'Median', 'IQM', 'Optimality Gap')
 
 
 DEFAULT_TEX = source.HOME / 'ICML_paper' / 'FLASH.tex'
-# 본문에 표시할 게임을 원하는 순서로 지정하세요. CLI --main-games로도 변경 가능합니다.
-MAIN_GAMES = [
-    'Assault',
-    'BankHeist',
-    'Boxing',
-    'ChopperCommand',
-    'Gopher',
-    'Kangaroo',
-    'Krull',
-    'KungFuMaster',
-    'MsPacman',
-    'Pong',
-]
+# The main table reports aggregates unless game rows are explicitly requested.
+MAIN_GAMES = ()
 ATARI_GAME_COUNT = 26
 MAIN_BEGIN_MARKER = '% BEGIN AUTO MAIN ABLATION'
 MAIN_END_MARKER = '% END AUTO MAIN ABLATION'
@@ -409,41 +398,43 @@ def render_table(columns, source_rows, main_games=None):
     labels = [parts[0].strip() for _, parts, _ in source_rows]
     games = main_games if main else [label for label in labels if not metric_name(label)]
     metrics = [label for label in labels if metric_name(label)]
+    summary_only = main and not games
     environment = 'table*' if main else 'table'
     label = 'tab:ablation_main' if main else APPENDIX_LABEL
     caption = (
-        r'STORM ablations. Aggregate metrics cover the same games as Table~\ref{tab:ablation_appendix}. '
+        r'STORM ablations on Atari 100k. The Full FLASH column includes all eligible runs. We compare each variant with Full FLASH '
+        r'on the same games, training seeds, and warmup checkpoints. Bold marks variants that win their matched '
+        r'comparison or Full FLASH if it wins all comparisons in a row. Table~\ref{tab:ablation_appendix} reports '
+        r'per-game returns and run counts.'
         if main else
         rf'STORM ablations on Atari 100k. Full FLASH uses {SETTINGS["hash_bits"]}-bit PCA-ITQ, '
         rf'$n={SETTINGS["target"]}$, $r={SETTINGS["anchor_weight_r"]}$ and threshold '
         rf'{SETTINGS["z_score_threshold"]}. '
         rf'Additive uses $\tau_{{\mathrm{{add}}}}={SETTINGS["additive_z_score_threshold"]}$ '
         rf'and TD-error only uses $\tau_{{\mathrm{{TD}}}}={SETTINGS["td_error_z_score_threshold"]}$. '
-    )
-    caption += (
         r'Full FLASH includes all eligible runs. Each variant uses runs matched by game, '
         r'training seed and warmup checkpoint. Bold marks every variant that beats its '
         r'matched Full FLASH score, or Full FLASH when it wins all comparisons in the row. '
+        r'Game rows show mean returns. '
+        r'Aggregate metrics use unrounded game means in HNS. IQM pools individual run HNS values.'
     )
-    if not main:
-        caption += (
-            r'Game rows show mean returns. '
-            r'Aggregate metrics use unrounded game means in HNS. IQM pools individual run HNS values.'
-        )
     table = [
         rf'\begin{{{environment}}}' + ('[!t]' if main else '[!htbp]'),
         r'\centering', r'\small', r'\setlength{\tabcolsep}{4pt}', r'\renewcommand{\arraystretch}{1.15}',
         r'\caption{' + caption.rstrip() + '}', rf'\label{{{label}}}',
         r'\resizebox{\linewidth}{!}{%',
         r'\begin{tabular}{@{}lr' + 'r' * len(keys) + r'@{}}', r'\toprule',
-        ' & '.join(['Game / Metric', 'Full FLASH', *(variant_header(k, main) for k in keys)]) + r' \\',
-        r'\midrule',
+        ' & '.join(['Metric' if summary_only else 'Game / Metric', 'Full FLASH',
+                    *(variant_header(k, main) for k in keys)]) + r' \\',
     ]
-    for name in ['Games / runs', *games, *metrics]:
-        if name == metrics[0] or (games and name == games[0]):
-            table.append(r'\midrule')
-        table.append(' & '.join(row_cells(columns, keys, name)) + r' \\')
-    table.extend([r'\bottomrule', r'\end{tabular}', '}', rf'\end{{{environment}}}', r'\FloatBarrier'])
+    sections = [metrics] if summary_only else [['Games / runs'], games, metrics]
+    for section in sections:
+        table.append(r'\midrule')
+        for name in section:
+            table.append(' & '.join(row_cells(columns, keys, name)) + r' \\')
+    table.extend([r'\bottomrule', r'\end{tabular}', '}', rf'\end{{{environment}}}'])
+    if not main:
+        table.append(r'\FloatBarrier')
     return '\n'.join(table) + '\n'
 
 
@@ -802,7 +793,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--input', type=Path, default=source.BOOK)
     p.add_argument('--tex', type=Path, default=DEFAULT_TEX)
-    p.add_argument('--main-games', nargs='*', default=MAIN_GAMES)
+    p.add_argument('--main-games', nargs='*', default=MAIN_GAMES,
+                   help='Optionally include selected games in the aggregate-only main table')
     p.add_argument('--ablation-only', action='store_true', help='Refresh only the two STORM ablation tables')
     p.add_argument('--check', action='store_true', help='Report coverage without writing or plotting')
     mode = p.add_mutually_exclusive_group()
