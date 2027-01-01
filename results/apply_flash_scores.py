@@ -610,6 +610,25 @@ def panel(cells):
     return paired, storm
 
 
+def twister_protocol(text, cells):
+    """Keep the methods sentence consistent with the pairs in the completed table."""
+    games = sorted({game for model, game, _, warm, branch in cells
+                    if model == 'TWISTER' and branch == 'baseline' and source.INDEPENDENT_PAIR.fullmatch(warm)})
+    original = (r'To reduce the impact of seed variability, each baseline--FLASH pair shares a '
+                r'50,000-step retrieval warmup (see Appendix~\ref{app:storm_baseline} for STORM).')
+    prefix = 'We match baseline and FLASH runs by training seed. For TWISTER on '
+    suffix = (r', we train the two agents separately because the training budget ended before '
+              r'all environments reached an episode boundary after the warmup target. '
+              r'All other pairs share a 50,000-step retrieval warmup '
+              r'(see Appendix~\ref{app:storm_baseline} for STORM).')
+    text = re.sub(re.escape(prefix) + r'[A-Za-z0-9, ]+' + re.escape(suffix), lambda _: original, text)
+    if not games:
+        return text
+    if original not in text:
+        raise ValueError('Review the TWISTER warmup description before applying independent pairs.')
+    return text.replace(original, prefix + ', '.join(games) + suffix, 1)
+
+
 def coverage(paired):
     complete = []
     for m in source.PROJECTS:
@@ -793,6 +812,11 @@ def main(argv=None):
     original = args.input.read_bytes()
     cells, _ = source.read_book(args.input)
     paired, scores = panel(cells)
+    independent = Counter(game for model, game, seed, warm, branch in cells
+                          if model == 'TWISTER' and branch == 'baseline' and source.INDEPENDENT_PAIR.fullmatch(warm)
+                          and seed in paired.get((model, game), {}))
+    for game, count in sorted(independent.items()):
+        print(f'TWISTER {game}: {count} independently trained pairs matched by seed.')
     ready = coverage(paired)
     tex = args.tex.resolve()
     root = args.preview_dir.resolve() if args.preview_dir else tex.parent
@@ -816,6 +840,8 @@ def main(argv=None):
         folder = Path(tmp)
         if not args.ablation_only:
             text, refs = update_main(text, paired, ready)
+            if 'TWISTER' in ready:
+                text = twister_protocol(text, cells)
             figures(folder, paired, refs, ready, tex.parent/'experiment/main_performance.xlsx')
         if args.ablation_only or 'STORM' in ready:
             text = ablation_text(text, scores, args.main_games)

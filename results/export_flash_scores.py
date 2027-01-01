@@ -83,7 +83,7 @@ FILTERS = {
 }
 CACHE = Path.home() / '.cache/flash-paper/launches'
 FLAGS = {'--resume_from', '--branch_experiment', '-config_path', '-n', '-seed', '-env_name',
-         '--checkpoint', '--seed'}
+         '--checkpoint', '--seed', '--mode'}
 
 
 # STORM evaluation protocol and active retrieval settings.
@@ -844,6 +844,41 @@ def drama_score(run):
                     run.created_at)
 
 
+INDEPENDENT_PAIR = re.compile(r'independent:([a-f0-9]{32}):([a-f0-9]{32})')
+
+
+def independent_twister_score(run, commands, game, seed, env, on):
+    """An explicitly pinned pair has no shared checkpoint. Validate each launch separately."""
+    c, s = run.config, run.summary
+    pair = c['independent_pair']
+    match = INDEPENDENT_PAIR.fullmatch(pair)
+    if (not match or match[1] == match[2] or not commands or not env.startswith('atari100k-')
+            or s.get('Evaluation-final/model_step') != 100000
+            or c.get('epochs') != 50 or c.get('epoch_length') != 2000):
+        return None
+    job = match[2 if on else 1]
+    name = f"queue-{env.removeprefix('atari100k-')}-seed{seed}-{job}_{'O' if on else 'X'}"
+    directory = f'callbacks/{name}/{env}'
+    expected = directory + '/checkpoints_epoch_50_step_100000.ckpt'
+    if (path_key(run.name, 'callbacks') != directory
+            or path_key(s['Evaluation-final/checkpoint'], 'callbacks') != expected):
+        return None
+    for cmd in commands:
+        flags = arguments(cmd, FLAGS)
+        if flags.get('--seed') != str(seed):
+            return None
+        if on:
+            if ('--checkpoint' in flags or flags.get('--mode', 'training') != 'training'
+                    or c.get('evaluation_only')):
+                return None
+        elif (flags.get('--mode') != 'final_evaluation' or c.get('evaluation_only') is not True
+              or path_key(flags.get('--checkpoint'), 'callbacks') != expected
+              or path_key(c.get('checkpoint'), 'callbacks') != expected):
+            return None
+    return Score(game, seed, pair, 'retrieval' if on else 'baseline',
+                 s['Evaluation-final/score'], 'wandb/' + run.id, run.created_at)
+
+
 def twister_score(run, commands):
     c, s = run.config, run.summary
     env, seed = c['env_name'], c['seed']
@@ -854,6 +889,8 @@ def twister_score(run, commands):
             or not run.name.endswith(('_O/' if on else '_X/') + env)
             or not str(s['Evaluation-final/checkpoint']).endswith('_step_100000.ckpt')):
         return None
+    if 'independent_pair' in c:
+        return independent_twister_score(run, commands, game, seed, env, on)
     warmups = set()
     for cmd in commands:
         flags = arguments(cmd, FLAGS)
@@ -898,7 +935,9 @@ def decisions(model, paths, *, include_local=True):
         try:
             for game, seed, decision, source in db.execute(sql):
                 warm = None
-                if source:
+                if model == 'TWISTER' and decision == 'independent':
+                    warm = source
+                elif source:
                     warm = Path(source).parent.name if model == 'DRAMA' else Path(source).parent.parent.name
                 by_game[canonical(game)][seed] = (decision, warm)
         finally:
@@ -959,8 +998,10 @@ def merge_snapshots(snapshots, extra):
                 # TWISTER may exhaust its budget before a shared episode boundary.
                 # Keep that decision distinct from a rejected, scored baseline.
                 unavailable = model == 'TWISTER' and status == 'unavailable'
+                independent = (model == 'TWISTER' and status == 'independent'
+                               and INDEPENDENT_PAIR.fullmatch(warm or ''))
                 if (game not in GAMES or type(seed) is not int
-                        or (not unavailable and status not in ('candidate', 'accepted', 'rejected'))):
+                        or (not unavailable and not independent and status not in ('candidate', 'accepted', 'rejected'))):
                     raise ValueError(f'Invalid {model} decision from {snap["host"]}: '
                                      f'game={game!r}, seed={seed!r}, status={status!r}')
                 old = table[game].get(seed)
@@ -998,6 +1039,10 @@ def cohort(model, records, extra_dbs, *, known=None):
         pairs, provisional = {}, {}
         for (seed, warm), methods in groups_by_seed.items():
             status, pinned = known.get(game, {}).get(seed, (None, None))
+            if model == 'TWISTER' and (status == 'independent' or warm.startswith('independent:')):
+                if status == 'independent' and warm == pinned and INDEPENDENT_PAIR.fullmatch(warm):
+                    pairs[seed] = (warm, '독립 학습')
+                continue
             if status in ('rejected', 'unavailable') or (pinned and pinned != warm):
                 continue
             if status == 'accepted' or 'retrieval' in methods:

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "host": "a6000",
-  "updated": "2026-12-31T01:57:20.424716+00:00",
+  "updated": "2027-01-01T01:49:24.721793+00:00",
   "screening": {
     "DRAMA": [
       [
@@ -675,62 +675,32 @@
       [
         "ChopperCommand",
         1000025,
-        "unavailable",
-        null
+        "independent",
+        "independent:507a760571194052a6b03f3419b085b6:ff892a1cd1b0433faf9804495abdcee8"
       ],
       [
         "ChopperCommand",
         1000026,
-        "unavailable",
-        null
+        "independent",
+        "independent:87502e5c660b40e2b9df7d54b11a2c05:72cd14d3500b413eb0307168c5b704f7"
       ],
       [
         "ChopperCommand",
         1000027,
-        "unavailable",
-        null
+        "independent",
+        "independent:538e12fb8e174e2eb843ac3d445daa8d:2df84d9caf6f4b69bc1014344c32a39c"
       ],
       [
         "ChopperCommand",
         1000028,
-        "unavailable",
-        null
+        "independent",
+        "independent:bfa6f3d8579d41f2982d1fa1b896d967:2ba06031751b43b2a71b24823533be3b"
       ],
       [
         "ChopperCommand",
         1000029,
-        "unavailable",
-        null
-      ],
-      [
-        "ChopperCommand",
-        1000077,
-        "candidate",
-        null
-      ],
-      [
-        "ChopperCommand",
-        1000078,
-        "candidate",
-        null
-      ],
-      [
-        "ChopperCommand",
-        1000079,
-        "candidate",
-        null
-      ],
-      [
-        "ChopperCommand",
-        1000080,
-        "candidate",
-        null
-      ],
-      [
-        "ChopperCommand",
-        1000081,
-        "candidate",
-        null
+        "independent",
+        "independent:f28a228b4e3547e2bd01608223985da4:c3aaf079871048fb98f3c40132976bde"
       ],
       [
         "CrazyClimber",

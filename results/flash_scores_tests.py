@@ -91,6 +91,52 @@ class SharedSourceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'overridden'):
                 publish(('rejected', 'warm'))
 
+    def test_twister_independent_evaluation_and_training_reach_paper_as_pinned_pairs(self):
+        rows, scores = [], []
+        env = 'atari100k-chopper_command'
+        for seed in range(1000025, 1000030):
+            off_id, on_id = f'{seed:032x}', f'{seed+10:032x}'
+            pair = f'independent:{off_id}:{on_id}'
+            rows.append(['ChopperCommand', seed, 'independent', pair])
+            for on in (False, True):
+                ident = on_id if on else off_id
+                name = f"callbacks/queue-chopper_command-seed{seed}-{ident}_{'O' if on else 'X'}/{env}"
+                checkpoint = name + '/checkpoints_epoch_50_step_100000.ckpt'
+                cfg = dict(env_name=env, seed=seed, retrieval_enabled=on, final_eval_episodes=100,
+                           final_eval_enabled=True, epochs=50, epoch_length=2000, independent_pair=pair,
+                           retrieval=dict(sync.SETTINGS, batch_size_reduction='retrieved'))
+                cmd = ['--seed', str(seed)]
+                if not on:
+                    cfg.update(evaluation_only=True, checkpoint=checkpoint)
+                    cmd.extend(['--mode', 'final_evaluation', '--checkpoint', checkpoint])
+                summary = {'Evaluation-final/episodes': 100, 'Evaluation-final/model_step': 100000,
+                           'Evaluation-final/checkpoint': checkpoint, 'Evaluation-final/score': seed % 10 + int(on)}
+                run = SimpleNamespace(config=cfg, summary=summary, id=ident, name=name, created_at='2027')
+                scores.append(sync.twister_score(run, [cmd]))
+                self.assertIsNotNone(scores[-1])
+                self.assertIsNone(sync.twister_score(run, [cmd + ['--checkpoint', 'foreign.ckpt']]))
+                run.name = name.replace(ident, 'f'*32)
+                self.assertIsNone(sync.twister_score(run, [cmd]))
+        snap = dict(host='a6000', storm=[], screening={'DRAMA': [], 'TWISTER': rows})
+        known, _ = sync.merge_snapshots([snap], {})
+        self.assertEqual(sync.cohort('TWISTER', scores, [], known={}), {})
+        self.assertEqual(sync.cohort('TWISTER', [Score('ChopperCommand', 1000025, rows[1][-1],
+                         'retrieval', 99, 'wandb/foreign')], [], known=known['TWISTER']), {})
+        book = self.folder / 'scores.xlsx'
+        with patch.object(sync, 'registry', return_value={}):
+            sync.publish(book, None, {'STORM': [], 'DRAMA': [], 'TWISTER': scores}, 'fixture',
+                         {}, set(), {}, screening=known)
+        cells, chosen = sync.read_book(book)
+        self.assertEqual({v[1] for v in chosen.values()}, {'독립 학습'})
+        paired, _ = paper.panel(cells)
+        self.assertEqual(paired['TWISTER', 'ChopperCommand'],
+                         {n: (n % 10, n % 10 + 1) for n in range(1000025, 1000030)})
+        original = paper.DEFAULT_TEX.read_text()
+        updated = paper.twister_protocol(original, cells)
+        self.assertIn('For TWISTER on ChopperCommand, we train the two agents separately', updated)
+        self.assertEqual(paper.twister_protocol(updated, cells), updated)
+        self.assertEqual(paper.twister_protocol(updated, {}), original)
+
 
 class WorkflowTests(unittest.TestCase):
     def setUp(self):
